@@ -31,7 +31,7 @@ export const InspectorDock: React.FC = () => {
       <div className="flex-1 flex flex-col overflow-hidden">
         {rightPanelTab === 'outline' && <OutlineNavigator />}
         {rightPanelTab === 'explorer' && <ProjectExplorer />}
-        {rightPanelTab === ('comments' as any) && (
+        {rightPanelTab === 'comments' && (
           <div className="flex-1 overflow-y-auto">
             <CommentsPanel />
           </div>

@@ -26,7 +26,7 @@ export const parseTheoremBlock = (
 
   const node: LatexASTNode = {
     type: 'theorem',
-    theoremType,
+    theoremType: thmType,
     theoremTitle,
     theoremNumber,
     content: thmBody.replace(/\\label\{[^}]+\}/g, '').trim(),

@@ -32,7 +32,7 @@ export function useHomeHub() {
 
   const handleSelectTemplate = (template: TemplateItem) => {
     openDocument({
-      name: `${template.name}.md`,
+      name: `${template.title}.${template.fileExtension}`,
       content: template.content,
     });
     setIsHomeOpen(false);

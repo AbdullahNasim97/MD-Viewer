@@ -9,14 +9,12 @@ import {
 
 export interface UseCodeCompletionOptions {
   editorTextareaRef: React.RefObject<HTMLTextAreaElement | null>;
-  lineGutterRef: React.RefObject<HTMLDivElement | null>;
   isLatex: boolean;
   updateActiveContent: (content: string) => void;
 }
 
 export function useCodeCompletion({
   editorTextareaRef,
-  lineGutterRef,
   isLatex,
   updateActiveContent,
 }: UseCodeCompletionOptions) {
@@ -59,13 +57,22 @@ export function useCodeCompletion({
 
     document.body.appendChild(div);
 
-    const gutterWidth = lineGutterRef.current ? lineGutterRef.current.offsetWidth : 0;
-    const top = span.offsetTop - textarea.scrollTop;
-    const left = span.offsetLeft - textarea.scrollLeft + gutterWidth;
+    // The popup is position:fixed, so convert to viewport coordinates
+    const rect = textarea.getBoundingClientRect();
+    const caretTop = rect.top + span.offsetTop - textarea.scrollTop;
+    const caretLeft = rect.left + span.offsetLeft - textarea.scrollLeft;
 
     document.body.removeChild(div);
+    const POPUP_WIDTH = 256;
+    const POPUP_HEIGHT = 224;
+    const LINE_HEIGHT = 24;
+    // Open below the caret, or above it when there is no room at the bottom
+    const top = caretTop + LINE_HEIGHT + POPUP_HEIGHT > window.innerHeight
+      ? Math.max(0, caretTop - POPUP_HEIGHT - 4)
+      : caretTop + LINE_HEIGHT;
+    const left = Math.max(0, Math.min(caretLeft, window.innerWidth - POPUP_WIDTH - 8));
     return { top, left };
-  }, [lineGutterRef]);
+  }, []);
 
   // Check for autocomplete triggers around cursor (only during active typing or explicit invocation)
   const checkForSuggestions = useCallback((explicitTrigger = false) => {
@@ -105,7 +112,7 @@ export function useCodeCompletion({
         setSelectedIndex(0);
 
         const coords = getCaretCoordinates(textarea, pos);
-        setSuggestionsPosition({ top: Math.min(coords.top + 28, 400), left: Math.min(coords.left, 500) });
+        setSuggestionsPosition(coords);
         setIsSuggestionsVisible(true);
         return;
       }
@@ -127,7 +134,7 @@ export function useCodeCompletion({
         setSelectedIndex(0);
 
         const coords = getCaretCoordinates(textarea, pos);
-        setSuggestionsPosition({ top: Math.min(coords.top + 28, 400), left: Math.min(coords.left, 500) });
+        setSuggestionsPosition(coords);
         setIsSuggestionsVisible(true);
         return;
       }
@@ -148,7 +155,7 @@ export function useCodeCompletion({
         setSelectedIndex(0);
 
         const coords = getCaretCoordinates(textarea, pos);
-        setSuggestionsPosition({ top: Math.min(coords.top + 28, 400), left: Math.min(coords.left, 500) });
+        setSuggestionsPosition(coords);
         setIsSuggestionsVisible(true);
         return;
       }
@@ -170,7 +177,7 @@ export function useCodeCompletion({
           setSelectedIndex(0);
 
           const coords = getCaretCoordinates(textarea, pos);
-          setSuggestionsPosition({ top: Math.min(coords.top + 28, 400), left: Math.min(coords.left, 500) });
+          setSuggestionsPosition(coords);
           setIsSuggestionsVisible(true);
           return;
         }

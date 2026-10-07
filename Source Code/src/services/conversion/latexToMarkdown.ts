@@ -80,7 +80,7 @@ export function transpileLatexToMarkdown(
   // 6. Extract Tables (tabular environments)
   content = content.replace(/\\begin\{tabular\}\{([^}]+)\}([\s\S]*?)\\end\{tabular\}/g, (match, colSpec, tableBody) => {
     stats.tables++;
-    const cleanSpecs = colSpec.replace(/[^lcr]/gi, '').split('');
+    const cleanSpecs: string[] = colSpec.replace(/[^lcr]/gi, '').split('');
     const rawRows = tableBody.split(/\\\\/);
 
     const rows: string[][] = [];

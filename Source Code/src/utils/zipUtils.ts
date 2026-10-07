@@ -139,7 +139,8 @@ export function createZipArchive(files: ZipFileEntry[]): Uint8Array {
 
 export function downloadZipFile(filename: string, files: ZipFileEntry[]) {
   const zipBytes = createZipArchive(files);
-  const blob = new Blob([zipBytes], { type: 'application/zip' });
+  // createZipArchive allocates plain ArrayBuffers, never SharedArrayBuffers
+  const blob = new Blob([zipBytes as Uint8Array<ArrayBuffer>], { type: 'application/zip' });
   const url = URL.createObjectURL(blob);
 
   const a = document.createElement('a');

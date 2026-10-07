@@ -44,9 +44,9 @@ export const InspectorHeader: React.FC<InspectorHeaderProps> = ({
         </button>
 
         <button
-          onClick={() => onTabChange('comments' as any)}
+          onClick={() => onTabChange('comments')}
           className={`relative px-2 py-1 rounded text-xs font-medium flex items-center space-x-1.5 transition-colors ${
-            activeTab === ('comments' as any)
+            activeTab === 'comments'
               ? 'bg-white dark:bg-[#1a1e28] text-neutral-900 dark:text-white shadow-xs font-semibold'
               : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
           }`}

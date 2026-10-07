@@ -191,7 +191,7 @@ export class LatexParser {
 
               symbolTable.set(lbl, {
                 key: lbl,
-                type: (prev.type === 'figure' || prev.type === 'table' || prev.type === 'equation' ? prev.type : 'section') as any,
+                type: prev.type === 'figure' || prev.type === 'table' ? prev.type : prev.type === 'math' ? 'equation' : 'section',
                 number: num,
                 title: prev.title || prev.caption,
                 page: pageCounter,

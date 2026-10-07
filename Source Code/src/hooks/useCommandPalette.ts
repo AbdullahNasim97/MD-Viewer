@@ -8,7 +8,7 @@ export function useCommandPalette() {
   const viewer = useViewer();
   const { activeModal, setActiveModal, tabs, activeTabId, setActiveTabId, recentDocuments, openDocument, outline, scrollToHeading } = viewer;
 
-  const isOpen = activeModal === 'palette' || activeModal === 'commandPalette';
+  const isOpen = activeModal === 'commandPalette';
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -33,13 +33,13 @@ export function useCommandPalette() {
     const commands = commandRegistry.getAllCommands();
     const keybindings = commandRegistry.getKeybindings();
     commands.forEach((cmd) => {
-      const binding = keybindings.find((kb) => kb.command === cmd.id);
+      const binding = keybindings.find((kb) => kb.commandId === cmd.id);
       items.push({
         id: `cmd-${cmd.id}`,
         category: 'Commands',
         title: cmd.title,
         subtitle: cmd.category || 'General',
-        badge: binding?.key,
+        badge: binding?.keyChord,
         icon: React.createElement(Terminal, { className: 'w-3.5 h-3.5 text-purple-500' }),
         action: () => { handleClose(); setTimeout(() => cmd.run(viewer as any), 10); },
       });

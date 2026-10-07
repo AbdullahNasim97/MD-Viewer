@@ -9,16 +9,20 @@ export const TechnicalCodeEditor: React.FC<{
   const {
     isLatex, docContent, lines, wordWrap, setWordWrap, isPaletteOpen, setIsPaletteOpen,
     syntaxHighlighting, setSyntaxHighlighting, editorContainerRef, lineGutterRef,
-    editorTextareaRef, fontSizeClass, foldableBlocks, foldedStarts, toggleFold,
-    lineHeights, measurementMirrorRef, handleScroll, handleKeyDown,
+    mirrorContainerRef, syntaxOverlayRef, editorTextareaRef, fontSizeClass,
+    foldableBlocks, foldedStarts, toggleFold, lineHeights, handleScroll, handleKeyDown,
     checkForSuggestions, isSuggestionsVisible, setIsSuggestionsVisible,
     suggestions, selectedIndex, applySuggestion, suggestionsPosition, settings, updateActiveContent,
   } = useTechnicalEditor(onScroll);
 
+  const showOverlay = syntaxHighlighting && isLatex;
+  const wrapClass = wordWrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre';
+
   return (
     <div ref={editorContainerRef} className="flex-1 flex flex-col h-full bg-white dark:bg-[#0f1115] overflow-hidden select-text relative">
-      <div ref={measurementMirrorRef} aria-hidden="true" className={`absolute -left-[9999px] -top-[9999px] font-mono leading-6 p-4 invisible pointer-events-none ${fontSizeClass} ${wordWrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'}`}>
-        {lines.map((line, i) => <div key={i}>{line || '\u00A0'}</div>)}
+      {/* Off-screen mirror used to measure wrapped line heights for the gutter */}
+      <div ref={mirrorContainerRef} aria-hidden="true" className={`absolute -left-[9999px] -top-[9999px] font-mono leading-6 invisible pointer-events-none ${fontSizeClass} ${wrapClass}`}>
+        {lines.map((line, i) => <div key={i}>{line || ' '}</div>)}
       </div>
 
       <EditorActionBar
@@ -33,7 +37,7 @@ export const TechnicalCodeEditor: React.FC<{
       />
 
       <div className="flex-1 flex overflow-hidden relative">
-        {settings.showLineNumbers && (
+        {settings.lineNumbers && (
           <EditorLineGutter
             gutterRef={lineGutterRef}
             lines={lines}
@@ -45,22 +49,25 @@ export const TechnicalCodeEditor: React.FC<{
           />
         )}
 
-        {syntaxHighlighting && isLatex && (
-          <SyntaxOverlay lines={lines} fontSizeClass={fontSizeClass} wordWrap={wordWrap} />
-        )}
+        {/* Overlay and textarea share this box so their text lines up exactly */}
+        <div className="flex-1 flex relative overflow-hidden">
+          {showOverlay && (
+            <SyntaxOverlay ref={syntaxOverlayRef} lines={lines} fontSizeClass={fontSizeClass} wordWrap={wordWrap} />
+          )}
 
-        <textarea
-          ref={editorTextareaRef}
-          value={docContent}
-          onChange={(e) => { updateActiveContent(e.target.value); checkForSuggestions(e.target); }}
-          onKeyDown={handleKeyDown}
-          onClick={() => isSuggestionsVisible && setIsSuggestionsVisible(false)}
-          onScroll={handleScroll}
-          placeholder={isLatex ? 'Type LaTeX code here... (Type \\ for suggestions)' : 'Type markdown code here...'}
-          spellCheck={!!settings.spellCheck}
-          wrap={wordWrap ? 'soft' : 'off'}
-          className={`flex-1 p-4 bg-transparent outline-none resize-none font-mono leading-6 ${syntaxHighlighting && isLatex ? 'text-transparent caret-neutral-900 dark:caret-white selection:bg-blue-400/35 selection:text-transparent' : 'text-neutral-900 dark:text-neutral-100 selection:bg-blue-100 dark:selection:bg-blue-900/60'} ${fontSizeClass} ${wordWrap ? '' : 'whitespace-pre overflow-x-auto'}`}
-        />
+          <textarea
+            ref={editorTextareaRef}
+            value={docContent}
+            onChange={(e) => { updateActiveContent(e.target.value); checkForSuggestions(); }}
+            onKeyDown={handleKeyDown}
+            onClick={() => isSuggestionsVisible && setIsSuggestionsVisible(false)}
+            onScroll={handleScroll}
+            placeholder={isLatex ? 'Type LaTeX code here... (Type \\ for suggestions)' : 'Type markdown code here...'}
+            spellCheck={!!settings.spellCheck}
+            wrap={wordWrap ? 'soft' : 'off'}
+            className={`relative flex-1 p-4 bg-transparent outline-none resize-none font-mono leading-6 [scrollbar-gutter:stable] ${showOverlay ? 'text-transparent caret-neutral-900 dark:caret-white selection:bg-blue-400/35 selection:text-transparent' : 'text-neutral-900 dark:text-neutral-100 selection:bg-blue-100 dark:selection:bg-blue-900/60'} ${fontSizeClass} ${wordWrap ? '' : 'whitespace-pre overflow-x-auto'}`}
+          />
+        </div>
 
         <FloatingBubbleMenu textareaRef={editorTextareaRef} />
         <SymbolPaletteDrawer isOpen={isPaletteOpen} onClose={() => setIsPaletteOpen(false)} />

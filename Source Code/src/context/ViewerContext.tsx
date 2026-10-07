@@ -33,6 +33,7 @@ export interface ViewerContextType {
   closeTab: (id: string) => void;
   closeOtherTabs: (keepTabId: string) => void;
   closeTabsToRight: (targetTabId: string) => void;
+  renameTab: (tabId: string, name: string) => void;
   updateActiveContent: (content: string, pushToHistory?: boolean) => void;
   createNewDocument: () => void;
   saveCurrentDocument: (saveAs?: boolean) => Promise<boolean>;
@@ -47,7 +48,7 @@ export interface ViewerContextType {
 
   // Insert Text Helper
   insertTextAtCursor: (text: string, wrapSelection?: { prefix: string; suffix: string }) => void;
-  editorTextareaRef: React.RefObject<HTMLTextAreaElement | null>;
+  editorTextareaRef: React.RefObject<HTMLTextAreaElement>;
 
   // Outline
   outline: OutlineItem[];
@@ -146,7 +147,7 @@ export const ViewerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
 
-  const editorTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const editorTextareaRef = useRef<HTMLTextAreaElement>(null);
 
   // 4. Undo / Redo Setup
   const [activeTabIdState, setActiveTabIdState] = useState<string>('');
@@ -164,6 +165,7 @@ export const ViewerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     closeTab,
     closeOtherTabs,
     closeTabsToRight,
+    renameTab,
     createNewDocument,
     updateActiveContent,
     saveCurrentDocument,
@@ -238,16 +240,16 @@ export const ViewerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   } = useDocumentOutline(activeDocument?.content);
 
   // Backward-compatible getters and setters for isOutlineOpen and isProjectExplorerOpen
-  const isOutlineOpen = isRightPanelOpen && rightPanelTab === 'toc';
+  const isOutlineOpen = isRightPanelOpen && rightPanelTab === 'outline';
   const setIsOutlineOpen = useCallback((open: boolean | ((prev: boolean) => boolean)) => {
     setIsRightPanelOpen((prev) => {
-      const current = prev && rightPanelTab === 'toc';
+      const current = prev && rightPanelTab === 'outline';
       const next = typeof open === 'function' ? open(current) : open;
       if (next) {
-        setRightPanelTab('toc');
+        setRightPanelTab('outline');
         return true;
       } else {
-        if (rightPanelTab === 'toc') return false;
+        if (rightPanelTab === 'outline') return false;
         return prev;
       }
     });
@@ -324,6 +326,7 @@ export const ViewerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         closeTab,
         closeOtherTabs,
         closeTabsToRight,
+        renameTab,
         updateActiveContent,
         createNewDocument,
         saveCurrentDocument,

@@ -16,7 +16,7 @@ import { convertDocument, ConversionResult } from '../../services/conversion';
 import { isLatexDocument } from '../../utils/formatDetector';
 
 export const ConvertDocumentModal: React.FC = () => {
-  const { activeDocument, updateActiveContent, openDocument, setActiveModal, setTabs } = useViewer();
+  const { activeDocument, updateActiveContent, openDocument, setActiveModal, renameTab } = useViewer();
 
   const [activeTab, setActiveTab] = useState<'code' | 'warnings' | 'stats'>('code');
   const [copied, setCopied] = useState(false);
@@ -43,13 +43,7 @@ export const ConvertDocumentModal: React.FC = () => {
   const handleConvertInPlace = () => {
     if (!activeDocument) return;
     updateActiveContent(conversionResult.targetContent);
-    setTabs((prev) =>
-      prev.map((t) =>
-        t.id === activeDocument.id
-          ? { ...t, name: targetName, content: conversionResult.targetContent, isDirty: true }
-          : t
-      )
-    );
+    renameTab(activeDocument.id, targetName);
     setActiveModal(null);
   };
 

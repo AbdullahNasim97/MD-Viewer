@@ -4,22 +4,25 @@ import { ViewerSettings, ThemeMode } from '../types';
 const STORAGE_SETTINGS_KEY = 'luminamd_settings_v1';
 const STORAGE_THEME_KEY = 'luminamd_theme_v1';
 
+const DEFAULT_SETTINGS: ViewerSettings = {
+  fontSize: 'md',
+  fontFamily: 'sans',
+  contentWidth: 'standard',
+  lineNumbers: true,
+  showWordCount: true,
+  autoSave: true,
+  pageMargin: 'normal',
+  pageSize: 'a4',
+};
+
 export function useViewerSettings() {
   const [settings, setSettings] = useState<ViewerSettings>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_SETTINGS_KEY);
-      if (saved) return JSON.parse(saved);
+      // Merge so keys added in newer versions fall back to their defaults
+      if (saved) return { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
     } catch {}
-    return {
-      fontSize: 'md',
-      fontFamily: 'sans',
-      contentWidth: 'standard',
-      lineNumbers: true,
-      showWordCount: true,
-      autoSave: true,
-      pageMargin: 'normal',
-      pageSize: 'a4',
-    };
+    return DEFAULT_SETTINGS;
   });
 
   const [theme, setThemeState] = useState<ThemeMode>(() => {

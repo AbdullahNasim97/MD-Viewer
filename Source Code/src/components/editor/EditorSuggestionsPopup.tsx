@@ -1,17 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { Terminal, Hash } from 'lucide-react';
-
-export interface EditorSuggestion {
-  label: string;
-  insertText: string;
-  detail?: string;
-  kind?: 'command' | 'environment';
-}
+import { CompletionItem } from '../../utils/completionData';
 
 export interface EditorSuggestionsPopupProps {
-  suggestions: EditorSuggestion[];
+  suggestions: CompletionItem[];
   selectedIndex: number;
-  onSelect: (item: EditorSuggestion) => void;
+  onSelect: (item: CompletionItem) => void;
   position: { top: number; left: number };
   onClose: () => void;
 }

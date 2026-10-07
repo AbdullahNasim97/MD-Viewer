@@ -14,6 +14,7 @@ import { ProjectSettingsModal } from './ProjectSettingsModal';
 import { VersionHistoryModal } from './VersionHistoryModal';
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
 import { ConvertDocumentModal } from './ConvertDocumentModal';
+import { CommandPaletteModal } from './CommandPaletteModal';
 import { SettingsModal } from '../SettingsModal';
 import { SearchBar } from '../SearchBar';
 import { AddCommentModal } from '../AddCommentModal';
@@ -52,6 +53,7 @@ export const ModalHost: React.FC = () => {
       {activeModal === 'versionHistory' && <VersionHistoryModal />}
       {activeModal === 'shortcuts' && <KeyboardShortcutsModal />}
       {activeModal === 'convert' && <ConvertDocumentModal />}
+      {activeModal === 'commandPalette' && <CommandPaletteModal />}
     </>
   );
 };

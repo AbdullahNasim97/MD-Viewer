@@ -138,26 +138,29 @@ export class CommandRegistry {
       id: 'workbench.action.files.save',
       title: 'File: Save',
       category: 'File',
-      run: (ctx) => ctx.saveCurrentDocument(false),
+      run: async (ctx) => { await ctx.saveCurrentDocument(false); },
     });
     this.registerCommand({
       id: 'workbench.action.files.saveAs',
       title: 'File: Save As...',
       category: 'File',
-      run: (ctx) => ctx.saveCurrentDocument(true),
+      run: async (ctx) => { await ctx.saveCurrentDocument(true); },
     });
     this.registerCommand({
       id: 'workbench.action.files.openFile',
       title: 'File: Open File...',
       category: 'File',
       run: async (ctx) => {
-        if (window.electronAPI?.openFileDialog) {
-          const res = await window.electronAPI.openFileDialog();
-          if (res?.success && res.content !== undefined) {
-            ctx.openDocument({ name: res.name, path: res.path, content: res.content });
-          }
-        }
+        // The dialog allows multi-select and resolves to an array of files (or null)
+        const files = await window.electronAPI?.openFileDialog();
+        files?.forEach((file) => ctx.openDocument(file));
       },
+    });
+    this.registerCommand({
+      id: 'workbench.action.quickOpen',
+      title: 'Go to File / Quick Open',
+      category: 'Navigation',
+      run: (ctx) => ctx.setActiveModal('commandPalette'),
     });
     this.registerCommand({
       id: 'workbench.action.files.newUntitledFile',
@@ -367,7 +370,7 @@ export class CommandRegistry {
       id: 'workbench.action.showCommands',
       title: 'Help: Show All Commands (Command Palette)',
       category: 'Help',
-      run: (ctx) => ctx.setActiveModal('palette' as any),
+      run: (ctx) => ctx.setActiveModal('commandPalette'),
     });
     this.registerCommand({
       id: 'workbench.action.openSettings',

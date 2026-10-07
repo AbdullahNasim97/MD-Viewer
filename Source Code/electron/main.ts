@@ -153,6 +153,7 @@ function createWindow() {
   } catch (err) {
     console.error('[MAIN] Exception creating window:', err);
   }
+  if (!mainWindow) return;
 
   mainWindow.on('maximize', () => {
     mainWindow?.webContents.send('window:maximized-change', true);

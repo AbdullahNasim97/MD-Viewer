@@ -45,6 +45,8 @@ export const EditorLineGutter: React.FC<EditorLineGutterProps> = ({
           </div>
         );
       })}
+      {/* Slack so the gutter can always scroll as far as the textarea */}
+      <div className="h-6" />
     </div>
   );
 };

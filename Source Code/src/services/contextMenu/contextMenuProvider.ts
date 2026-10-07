@@ -525,8 +525,8 @@ export function getContextMenuItems(ctx: ContextMenuProviderContext): ContextMen
             .substring(0, editorTextarea.selectionStart)
             .split('\n');
           ctx.setActiveCommentTarget({
-            text: selectedText,
-            lineNumber: linesBefore.length,
+            selectedText,
+            line: linesBefore.length,
           });
         }
         closeMenu();
@@ -786,8 +786,7 @@ export function getContextMenuItems(ctx: ContextMenuProviderContext): ContextMen
                 .substring(0, editorTextarea.selectionStart)
                 .split('\n');
               ctx.setActiveCommentTarget({
-                text: 'Note at line ' + linesBefore.length,
-                lineNumber: linesBefore.length,
+                line: linesBefore.length,
               });
             }
             closeMenu();

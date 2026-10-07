@@ -48,5 +48,5 @@ export interface ContextMenuProviderContext {
   setViewMode: (mode: 'split' | 'source' | 'continuous') => void;
   zoomLevel: number;
   setZoomLevel: (updater: (prev: number) => number) => void;
-  setActiveCommentTarget?: (target: { text: string; lineNumber: number } | null) => void;
+  setActiveCommentTarget?: (target: { line?: number; selectedText?: string } | null) => void;
 }

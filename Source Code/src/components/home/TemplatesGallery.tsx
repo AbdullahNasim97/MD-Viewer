@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { TemplateItem, TEMPLATES } from '../../utils/templates';
 import { TemplateCard } from './TemplateCard';
 
-export type TemplateCategory = 'all' | 'academic' | 'technical' | 'creative';
+export type TemplateCategory = 'all' | TemplateItem['category'];
 
 export interface TemplatesGalleryProps {
   onSelectTemplate: (template: TemplateItem) => void;
@@ -10,9 +10,9 @@ export interface TemplatesGalleryProps {
 
 const CATEGORIES: { id: TemplateCategory; label: string }[] = [
   { id: 'all', label: 'All Templates' },
-  { id: 'academic', label: 'Academic & Papers' },
-  { id: 'technical', label: 'Technical & Engineering' },
-  { id: 'creative', label: 'Prose & Notes' },
+  { id: 'Academic LaTeX', label: 'Academic LaTeX' },
+  { id: 'Markdown', label: 'Markdown' },
+  { id: 'Custom', label: 'Custom' },
 ];
 
 export const TemplatesGallery: React.FC<TemplatesGalleryProps> = ({ onSelectTemplate }) => {

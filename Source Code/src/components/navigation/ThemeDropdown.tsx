@@ -10,7 +10,7 @@ export interface ThemeDropdownProps {
 export const ThemeDropdown: React.FC<ThemeDropdownProps> = ({ theme, onThemeChange }) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const icons = {
+  const icons: Record<string, React.ReactNode> = {
     dark: <Moon className="w-3.5 h-3.5 stroke-[1.75]" />,
     light: <Sun className="w-3.5 h-3.5 stroke-[1.75]" />,
     sepia: <Coffee className="w-3.5 h-3.5 stroke-[1.75]" />,

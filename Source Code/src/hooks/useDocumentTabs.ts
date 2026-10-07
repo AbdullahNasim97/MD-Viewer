@@ -193,6 +193,14 @@ export function useDocumentTabs({
     setActiveTabId(newDoc.id);
   }, [tabs.length]);
 
+  // Renaming detaches the tab from its file so a converted document
+  // (e.g. .md -> .tex) is never autosaved over the original
+  const renameTab = useCallback((tabId: string, name: string) => {
+    setTabs((prev) =>
+      prev.map((t) => (t.id === tabId ? { ...t, name, path: undefined, isDirty: true } : t))
+    );
+  }, []);
+
   const updateActiveContent = useCallback(
     (newContent: string, pushToHistory = true) => {
       const currentTab = tabs.find((t) => t.id === activeTabId);
@@ -303,6 +311,7 @@ export function useDocumentTabs({
     closeOtherTabs,
     closeTabsToRight,
     createNewDocument,
+    renameTab,
     updateActiveContent,
     saveCurrentDocument,
     lastAutoSaveTime,

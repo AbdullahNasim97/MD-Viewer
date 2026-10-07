@@ -52,10 +52,10 @@ export {
 
 // LaTeX Presentation Components
 export {
-  LatexTOC,
-  LatexListFigures,
-  LatexListTables,
-  LatexAlphabeticalIndex,
+  TableOfContentsRenderer,
+  ListOfFiguresRenderer,
+  ListOfTablesRenderer,
+  IndexRenderer,
   FigureRenderer,
   WrapFigureRenderer,
   TableRenderer,
@@ -75,10 +75,8 @@ export {
 } from './latex';
 
 // Home Hub & Context Menu
-export {
-  HomePage,
-  TemplatesGallery,
-  RecentFilesTable,
-  FolderBrowser,
-} from './home/HomePage';
+export { HomePage } from './home/HomePage';
+export { TemplatesGallery } from './home/TemplatesGallery';
+export { RecentFilesTable } from './home/RecentFilesTable';
+export { FolderBrowser } from './home/FolderBrowser';
 export { ContextMenu } from './ContextMenu';

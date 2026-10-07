@@ -3,7 +3,7 @@ export type ThemeMode = 'dark' | 'light' | 'sepia' | 'system';
 export type ViewMode = 'split' | 'source' | 'continuous';
 
 
-export type RightPanelTab = 'toc' | 'explorer';
+export type RightPanelTab = 'outline' | 'explorer' | 'comments';
 
 export type CommentTag = 'note' | 'todo' | 'question' | 'important' | 'idea' | 'correction';
 
@@ -52,6 +52,7 @@ export interface ViewerSettings {
   fontFamily: 'sans' | 'serif' | 'mono';
   contentWidth: 'narrow' | 'standard' | 'wide' | 'full';
   lineNumbers: boolean;
+  editorFontSize?: 'sm' | 'default' | 'lg' | 'xl';
   showWordCount: boolean;
   autoSave: boolean;
   pageMargin: 'normal' | 'narrow' | 'wide';
@@ -79,6 +80,7 @@ export type ActiveModalType =
   | 'symbolPalette'
   | 'shortcuts'
   | 'convert'
+  | 'commandPalette'
   | null;
 
 export type ReferenceTemplateStyle =

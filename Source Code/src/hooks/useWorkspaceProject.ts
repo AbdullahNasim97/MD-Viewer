@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { OpenDirectoryResult, DocumentTab } from '../types';
+import { OpenDirectoryResult, DocumentTab, RightPanelTab } from '../types';
 import { downloadZipFile, ZipFileEntry } from '../utils/zipUtils';
 
 export interface UseWorkspaceProjectOptions {
@@ -7,7 +7,7 @@ export interface UseWorkspaceProjectOptions {
   activeDocument: DocumentTab;
   openDocument: (file: { name: string; content: string; path?: string }) => void;
   setIsRightPanelOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
-  setRightPanelTab: (tab: 'toc' | 'explorer') => void;
+  setRightPanelTab: (tab: RightPanelTab) => void;
 }
 
 export function useWorkspaceProject({

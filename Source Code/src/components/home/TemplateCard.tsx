@@ -8,7 +8,7 @@ export interface TemplateCardProps {
 }
 
 export const TemplateCard: React.FC<TemplateCardProps> = ({ template, onSelect }) => {
-  const isLatex = template.category === 'academic' || template.name.toLowerCase().includes('latex');
+  const isLatex = template.fileExtension === 'tex';
 
   return (
     <div
@@ -29,7 +29,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({ template, onSelect }
           </span>
         </div>
         <h4 className="font-semibold text-xs text-neutral-900 dark:text-neutral-100 mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-          {template.name}
+          {template.title}
         </h4>
         <p className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-2">
           {template.description || 'Pre-configured document template ready to customize.'}
