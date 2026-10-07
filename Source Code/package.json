@@ -1,0 +1,166 @@
+{
+  "name": "lumina",
+  "version": "1.0.0",
+  "description": "Lumina - Radiant Technical & Academic Writing Workstation (Markdown & LaTeX)",
+  "main": "dist-electron/main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "generate:icons": "electron scripts/generate-icons.cjs",
+    "build:release": "npm run generate:icons && tsc && vite build && electron-builder --win nsis && node scripts/cleanup-release.cjs",
+    "build:installer": "npm run generate:icons && tsc && vite build && electron-builder --win nsis && node scripts/cleanup-release.cjs",
+    "version:bump": "node scripts/bump-version.cjs",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "markdown",
+    "viewer",
+    "electron",
+    "notes",
+    "outline",
+    "docx",
+    "word"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "highlight.js": "^11.11.1",
+    "html-to-docx": "^1.8.0",
+    "katex": "^0.16.21",
+    "lucide-react": "^1.16.0",
+    "mermaid": "^11.4.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^9.0.3",
+    "rehype-highlight": "^7.0.1",
+    "rehype-katex": "^7.0.1",
+    "rehype-raw": "^7.0.0",
+    "rehype-slug": "^6.0.0",
+    "remark-gfm": "^4.0.0",
+    "remark-math": "^6.0.0",
+    "tailwind-merge": "^3.0.2"
+  },
+  "devDependencies": {
+    "@types/html-to-docx": "^1.8.0",
+    "@types/katex": "^0.16.7",
+    "@types/node": "^22.13.9",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8",
+    "png-to-ico": "^2.1.8",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vite-plugin-electron": "^0.29.0",
+    "vite-plugin-electron-renderer": "^0.14.6"
+  },
+  "build": {
+    "appId": "com.lumina.app",
+    "productName": "Lumina",
+    "directories": {
+      "output": "../Releases"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "build/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "md",
+        "name": "Lumina Markdown Document",
+        "description": "Markdown File",
+        "role": "Editor",
+        "icon": "build/file-icon.ico"
+      },
+      {
+        "ext": "markdown",
+        "name": "Lumina Markdown Document",
+        "description": "Markdown File",
+        "role": "Editor",
+        "icon": "build/file-icon.ico"
+      },
+      {
+        "ext": "mdown",
+        "name": "Lumina Markdown Document",
+        "description": "Markdown File",
+        "role": "Editor",
+        "icon": "build/file-icon.ico"
+      },
+      {
+        "ext": "mkd",
+        "name": "Lumina Markdown Document",
+        "description": "Markdown File",
+        "role": "Editor",
+        "icon": "build/file-icon.ico"
+      },
+      {
+        "ext": "tex",
+        "name": "Lumina LaTeX Document",
+        "description": "LaTeX Source File",
+        "role": "Editor",
+        "icon": "build/file-icon.ico"
+      },
+      {
+        "ext": "latex",
+        "name": "Lumina LaTeX Document",
+        "description": "LaTeX Source File",
+        "role": "Editor",
+        "icon": "build/file-icon.ico"
+      },
+      {
+        "ext": "bib",
+        "name": "Lumina BibTeX Bibliography",
+        "description": "BibTeX Citation Database",
+        "role": "Editor",
+        "icon": "build/file-icon.ico"
+      },
+      {
+        "ext": "sty",
+        "name": "Lumina LaTeX Style Package",
+        "description": "LaTeX Style Package",
+        "role": "Editor",
+        "icon": "build/file-icon.ico"
+      },
+      {
+        "ext": "cls",
+        "name": "Lumina LaTeX Document Class",
+        "description": "LaTeX Document Class",
+        "role": "Editor",
+        "icon": "build/file-icon.ico"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "sign": null,
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lumina",
+      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "runAfterFinish": true
+    }
+  }
+}

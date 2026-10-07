@@ -1,0 +1,14 @@
+{
+  "name": "lumina-workspace",
+  "version": "1.0.0",
+  "description": "Lumina - Radiant Technical & Academic Writing Workstation (Markdown & LaTeX)",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix \"Source Code\" run dev",
+    "build": "npm --prefix \"Source Code\" run build",
+    "build:release": "npm --prefix \"Source Code\" run build:release",
+    "build:installer": "npm --prefix \"Source Code\" run build:installer",
+    "version:bump": "node \"Source Code/scripts/bump-version.cjs\"",
+    "preview": "npm --prefix \"Source Code\" run preview"
+  }
+}
