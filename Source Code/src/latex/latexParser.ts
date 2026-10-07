@@ -8,6 +8,7 @@ import {
   FloatIndexItem,
 } from './types';
 import { macroEngine } from './macroEngine';
+import { latexHeadingId } from '../utils/markdownStructure';
 import { extractArg, extractBlock, extractBalancedBlock } from './parsers/environmentParser';
 import { parseListBlock } from './parsers/listParser';
 import { parseTableBlock } from './parsers/tableParser';
@@ -280,7 +281,7 @@ export class LatexParser {
           const secType = secMatch[1] as 'section' | 'subsection' | 'subsubsection';
           const isStarred = secMatch[2] === '*';
           const secTitle = secMatch[3].trim();
-          const slug = secTitle.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-') || `sec-${nodes.length}`;
+          const slug = latexHeadingId(secTitle, `sec-${nodes.length}`);
 
           const labelMatch = rawLine.match(/\\label\{([^}]+)\}/) ||
             (i + 1 < lines.length && lines[i + 1].trim().startsWith('\\label') ? lines[i + 1].match(/\\label\{([^}]+)\}/) : null);

@@ -22,6 +22,7 @@ import {
   useDocumentOutline,
   useWorkspaceProject,
 } from '../hooks';
+import { isLatexDocument } from '../utils/formatDetector';
 
 export interface ViewerContextType {
   // Tabs & Active Document
@@ -237,7 +238,7 @@ export const ViewerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     activeHeadingId,
     setActiveHeadingId,
     scrollToHeading,
-  } = useDocumentOutline(activeDocument?.content);
+  } = useDocumentOutline(activeDocument?.content, isLatexDocument(activeDocument));
 
   // Backward-compatible getters and setters for isOutlineOpen and isProjectExplorerOpen
   const isOutlineOpen = isRightPanelOpen && rightPanelTab === 'outline';
