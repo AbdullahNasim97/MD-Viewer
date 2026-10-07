@@ -9,12 +9,46 @@ import {
 } from './types';
 import { macroEngine } from './macroEngine';
 import { latexHeadingId } from '../utils/markdownStructure';
+import { replaceCommand } from './inline/braces';
+import { extractFrontMatter } from './parsers/frontMatterParser';
+import { SILENT_COMMANDS, IGNORED_COMMANDS } from './inline/symbols';
 import { extractArg, extractBlock, extractBalancedBlock } from './parsers/environmentParser';
 import { parseListBlock } from './parsers/listParser';
 import { parseTableBlock } from './parsers/tableParser';
 import { parseFigureBlock, parseWrapFigureBlock } from './parsers/figureParser';
 import { parseTheoremBlock, parseProofBlock, parseAlgorithmBlock } from './parsers/academicParser';
 import { scanBibtexEntries, processThebibliographyLine } from './parsers/bibtexParser';
+
+type TextAlign = NonNullable<LatexASTNode['align']>;
+const ALIGN_ENVIRONMENTS: Record<string, TextAlign> = { center: 'center', flushleft: 'left', flushright: 'right' };
+
+/**
+ * Removes \begin{env}/\end{env} markers from a line the block parser did not
+ * recognise, tracking alignment environments on `stack`. Returns the remaining
+ * text and the alignment in effect for it.
+ */
+function stripEnvironmentMarkers(line: string, stack: TextAlign[]): { text: string; align?: TextAlign } {
+  let text = line.replace(/\\begin\{([a-zA-Z*]+)\}(?:\[[^\]]*\])?/g, (_m, env: string) => {
+    if (env in ALIGN_ENVIRONMENTS) stack.push(ALIGN_ENVIRONMENTS[env]);
+    return ' ';
+  });
+  const align = stack[stack.length - 1];
+  text = text.replace(/\\end\{([a-zA-Z*]+)\}/g, (_m, env: string) => {
+    if (env in ALIGN_ENVIRONMENTS) stack.pop();
+    return ' ';
+  });
+  return { text: text.trim(), align };
+}
+
+const SILENT_COMMAND_RE = new RegExp(
+  `\\\\(?:${[...Object.keys(SILENT_COMMANDS), ...IGNORED_COMMANDS].join('|')})(?![a-zA-Z])\\*?(?:\\[[^\\]]*\\])*(?:\\{[^{}]*\\})*`,
+  'g'
+);
+
+/** False for lines that only contain layout/metadata commands like \vspace{4pt} or \pagestyle{empty}. */
+function hasVisibleContent(text: string): boolean {
+  return text.replace(SILENT_COMMAND_RE, '').replace(/\\\\(\[[^\]]*\])?/g, '').replace(/[\s{}]/g, '') !== '';
+}
 
 export class LatexParser {
   /**
@@ -24,7 +58,9 @@ export class LatexParser {
   public parse(rawContent: string): ParsedLatexDocument {
     try {
       // 1. Preprocess macros, comments, counters, and document geometry
-      const { processedText, geometry } = macroEngine.preprocess(rawContent);
+      const { processedText: expandedText, geometry } = macroEngine.preprocess(rawContent);
+      // Title/author/affiliation/keyword commands are extracted and blanked (line breaks kept)
+      const { text: processedText, frontMatter } = extractFrontMatter(expandedText);
       const lines = processedText.split('\n');
 
       const nodes: LatexASTNode[] = [];
@@ -39,38 +75,10 @@ export class LatexParser {
       const acronyms = new Map<string, { short: string; long: string; used: boolean }>();
       const diagnostics: CompilerDiagnostic[] = [];
 
-      let title = '';
-      const authors: string[] = [];
-      let date = '';
-      let abstract = '';
-      const keywords: string[] = [];
+      const { title, authors, affiliations, date, keywords } = frontMatter;
+      let abstract = frontMatter.abstract || extractBlock(processedText, 'abstract');
 
       const isBeamer = /\\documentclass(\[[^\]]*\])?\{beamer\}/i.test(processedText);
-
-      // Global pass for Title, Authors, Date, Abstract, Keywords
-      title = extractArg(processedText, 'title');
-      date = extractArg(processedText, 'date');
-
-      const authorMatch = processedText.match(/\\author\s*\{([\s\S]*?)\}(?=\s*\\(?:date|begin|maketitle))/i);
-      if (authorMatch) {
-        const rawAuthor = authorMatch[1];
-        const split = rawAuthor.split(/\\and|\\\\|\n\n/).map((a) =>
-          a
-            .replace(/\\IEEEauthorblockN\{([^}]+)\}/g, '$1')
-            .replace(/\\IEEEauthorblockA\{([^}]+)\}/g, ' ($1)')
-            .replace(/\\thanks\{[^}]+\}/g, '')
-            .replace(/\\[a-zA-Z]+/g, '')
-            .replace(/[\{\}]/g, '')
-            .trim()
-        ).filter(Boolean);
-        authors.push(...split);
-      }
-
-      abstract = extractBlock(processedText, 'abstract');
-      const kwBlock = extractBlock(processedText, 'IEEEkeywords') || extractArg(processedText, 'keywords');
-      if (kwBlock) {
-        keywords.push(...kwBlock.split(/,|;/).map((k) => k.replace(/[\{\}]/g, '').trim()).filter(Boolean));
-      }
 
       // Register acronyms: \newacronym{id}{short}{long}
       const acronymRegex = /\\newacronym\{([^}]+)\}\{([^}]+)\}\{([^}]+)\}/g;
@@ -105,12 +113,13 @@ export class LatexParser {
       let hasPendingParagraphBreak = false;
       let inBibliography = false;
       let inDocument = false;
+      const alignStack: TextAlign[] = [];
 
       /**
        * Absorbs and strips all \label{} and \index{} in text so they never display as visible text.
        */
       const absorbMetadata = (text: string, currentLine: number): string => {
-        text = text.replace(/\\index\{([^}]+)\}/g, (_m, term) => {
+        text = replaceCommand(text, 'index', (term) => {
           const cleanTerm = term.trim();
           if (cleanTerm && !indexEntries.includes(cleanTerm)) {
             indexEntries.push(cleanTerm);
@@ -118,7 +127,9 @@ export class LatexParser {
           return '';
         });
 
-        text = text.replace(/\\footnote\{([^}]+)\}/g, (_m, fnText) => {
+        // Footnotes are numbered document-wide here; the inline renderer only
+        // draws the \footnotemark[n] left in their place
+        text = replaceCommand(text, 'footnote', (fnText) => {
           footnoteCounter++;
           footnotes.push({
             number: footnoteCounter,
@@ -126,7 +137,7 @@ export class LatexParser {
             page: pageCounter,
             lineNumber: currentLine,
           });
-          return `\\footnote{${fnText}}`;
+          return `\\footnotemark[${footnoteCounter}]`;
         });
 
         return text;
@@ -815,27 +826,36 @@ export class LatexParser {
           continue;
         }
 
-        // 22. Regular Text Paragraph
-        if (!rawLine.startsWith('\\maketitle') && !rawLine.startsWith('\\bibliographystyle')) {
-          const cleanTextLine = rawLine.replace(/\\label\{[^}]+\}/g, '').trim();
-          if (!cleanTextLine) continue;
-
-          const lastEl = nodes.length > 0 ? nodes[nodes.length - 1] : null;
-          if (lastEl && lastEl.type === 'text' && !hasPendingParagraphBreak) {
-            lastEl.content += ' ' + cleanTextLine;
-          } else {
-            const isFirstAfterHeading = lastWasHeading;
-            lastWasHeading = false;
-            hasPendingParagraphBreak = false;
-
-            nodes.push({
-              type: 'text',
-              content: cleanTextLine,
-              isFirstAfterHeading,
-              page: pageCounter,
-              lineNumber: currentLineNum,
-            });
+        // 22. \maketitle: also places an abstract given as a command (sn-jnl, apa7)
+        if (/^\\maketitle(?![a-zA-Z])/.test(rawLine)) {
+          if (frontMatter.abstract && !nodes.some((n) => n.type === 'abstract')) {
+            nodes.push({ type: 'abstract', content: frontMatter.abstract, page: pageCounter, lineNumber: currentLineNum });
           }
+          continue;
+        }
+
+        // 23. Alignment (center, flushleft, flushright) and unknown environments:
+        // drop the \begin/\end markers and keep their content as text
+        const { text: textLine, align } = stripEnvironmentMarkers(rawLine, alignStack);
+        if (!hasVisibleContent(textLine)) continue;
+
+        // 24. Regular Text Paragraph
+        const lastEl = nodes.length > 0 ? nodes[nodes.length - 1] : null;
+        if (lastEl && lastEl.type === 'text' && lastEl.align === align && !hasPendingParagraphBreak) {
+          lastEl.content += ' ' + textLine;
+        } else {
+          const isFirstAfterHeading = lastWasHeading;
+          lastWasHeading = false;
+          hasPendingParagraphBreak = false;
+
+          nodes.push({
+            type: 'text',
+            content: textLine,
+            align,
+            isFirstAfterHeading,
+            page: pageCounter,
+            lineNumber: currentLineNum,
+          });
         }
       }
 
@@ -871,7 +891,8 @@ export class LatexParser {
 
       return {
         title,
-        authors: authors.length > 0 ? authors : ['Author Name', 'Institution'],
+        authors,
+        affiliations,
         date,
         abstract,
         keywords,
@@ -893,8 +914,9 @@ export class LatexParser {
     } catch (err: any) {
       console.error('LaTeX compilation error:', err);
       return {
-        title: 'Compilation Error',
-        authors: ['Lumina Compiler Engine'],
+        title: '',
+        authors: [],
+        affiliations: [],
         date: new Date().toLocaleDateString(),
         abstract: '',
         keywords: [],

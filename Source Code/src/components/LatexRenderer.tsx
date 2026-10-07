@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Columns, Moon, Sun, SunMoon } from 'lucide-react';
 import { latexParser } from '../latex';
 import { LatexASTNode, ParsedLatexDocument } from '../latex/types';
@@ -39,6 +39,8 @@ const PAPER_OPTIONS: { id: PaperTheme; label: string; icon: React.ReactNode }[] 
   { id: 'dark', label: 'Dark page', icon: <Moon className="w-3.5 h-3.5" /> },
 ];
 
+const ALIGN_CLASSES = { center: 'text-center', left: 'text-left', right: 'text-right', justify: 'text-justify' } as const;
+
 const HEADING_CLASSES = {
   section: 'text-xl mt-7 mb-2.5',
   subsection: 'text-lg mt-5 mb-2',
@@ -57,11 +59,12 @@ interface NodeViewProps {
   doc: ParsedLatexDocument;
   draftMode: boolean;
   isDarkPaper: boolean;
+  documentPath?: string;
   onJumpToLine: (line?: number) => void;
 }
 
 /** Renders one parsed block. Every block maps back to its source line for editor sync. */
-const LatexNodeView: React.FC<NodeViewProps> = ({ el, idx, doc, draftMode, isDarkPaper, onJumpToLine }) => {
+const LatexNodeView = React.memo(function LatexNodeView({ el, idx, doc, draftMode, isDarkPaper, documentPath, onJumpToLine }: NodeViewProps) {
   const slug = el.label || `node-${idx}`;
   const sourceProps = { 'data-line': el.lineNumber, onDoubleClick: () => onJumpToLine(el.lineNumber) };
 
@@ -89,7 +92,19 @@ const LatexNodeView: React.FC<NodeViewProps> = ({ el, idx, doc, draftMode, isDar
         </>
       );
     case 'abstract':
-      return <AbstractRenderer el={el} doc={doc} />;
+      return (
+        <div {...sourceProps}>
+          <AbstractRenderer el={el} doc={doc} />
+          {doc.keywords.length > 0 && (
+            <p className="mx-8 -mt-3 mb-6 text-xs text-justify">
+              <em className="font-bold">Keywords—</em>
+              {doc.keywords.map((k, i) => (
+                <React.Fragment key={k}>{i > 0 && ', '}{formatInlineLatex(k, doc)}</React.Fragment>
+              ))}
+            </p>
+          )}
+        </div>
+      );
     case 'verse':
       return <VerseRenderer el={el} doc={doc} />;
     case 'quote':
@@ -135,10 +150,10 @@ const LatexNodeView: React.FC<NodeViewProps> = ({ el, idx, doc, draftMode, isDar
       );
     case 'figure':
       return (
-        <FigureRenderer el={el} doc={doc} slug={slug} draftMode={draftMode} isPrintWhite={!isDarkPaper} onJumpToLine={onJumpToLine} />
+        <FigureRenderer el={el} doc={doc} slug={slug} draftMode={draftMode} documentPath={documentPath} onJumpToLine={onJumpToLine} />
       );
     case 'wrapfigure':
-      return <WrapFigureRenderer el={el} doc={doc} />;
+      return <WrapFigureRenderer el={el} doc={doc} documentPath={documentPath} />;
     case 'table':
       return <TableRenderer el={el} doc={doc} slug={slug} onJumpToLine={onJumpToLine} />;
     case 'theorem':
@@ -153,17 +168,20 @@ const LatexNodeView: React.FC<NodeViewProps> = ({ el, idx, doc, draftMode, isDar
           {formatInlineLatex(el.content || '', doc)}
         </aside>
       );
-    default:
+    default: {
+      // Text inside center/flushleft/flushright is aligned and never indented
+      const layout = el.align ? `${ALIGN_CLASSES[el.align]} indent-0` : el.isFirstAfterHeading ? 'indent-0' : 'indent-6';
       return (
-        <p {...sourceProps} className={`mb-3 break-inside-avoid-page ${el.isFirstAfterHeading ? 'indent-0' : 'indent-6'}`}>
+        <p {...sourceProps} className={`mb-3 break-inside-avoid-page ${layout}`}>
           {formatInlineLatex(el.content || '', doc)}
         </p>
       );
+    }
   }
-};
+});
 
 export const LatexRenderer: React.FC<LatexRendererProps> = ({ content, className = '', draftMode = false }) => {
-  const { editorTextareaRef, theme, settings, updateSettings } = useViewer();
+  const { editorTextareaRef, theme, settings, updateSettings, activeDocument } = useViewer();
 
   const doc = useMemo(() => latexParser.parse(content), [content]);
 
@@ -175,10 +193,14 @@ export const LatexRenderer: React.FC<LatexRendererProps> = ({ content, className
   const isDarkPaper = paperTheme === 'auto' ? isDarkTheme(theme) : paperTheme === 'dark';
   const lightPaperClass = theme === 'sepia' ? 'bg-[#fbf7ee] text-[#2d2417]' : 'bg-white text-neutral-900';
 
-  const handleJumpToLine = (lineNumber?: number) => {
-    const textarea = editorTextareaRef?.current;
-    if (textarea && lineNumber && lineNumber > 0) revealTextareaLine(textarea, lineNumber);
-  };
+  // Stable so memoized blocks don't re-render on unrelated app state changes
+  const handleJumpToLine = useCallback(
+    (lineNumber?: number) => {
+      const textarea = editorTextareaRef?.current;
+      if (textarea && lineNumber && lineNumber > 0) revealTextareaLine(textarea, lineNumber);
+    },
+    [editorTextareaRef]
+  );
 
   const pageWidth = doc.isBeamer ? '960px' : '816px';
   const totalPages = useMemo(() => Math.max(1, ...doc.nodes.map((n) => n.page ?? 1)), [doc.nodes]);
@@ -267,8 +289,17 @@ export const LatexRenderer: React.FC<LatexRendererProps> = ({ content, className
               <header className="text-center mb-8 pb-4 border-b border-neutral-200 dark:border-neutral-700">
                 <h1 className="text-2xl font-bold mb-3 leading-tight text-neutral-950 dark:text-neutral-50">{formatInlineLatex(doc.title, doc)}</h1>
                 <div className="text-sm space-y-1 text-neutral-700 dark:text-neutral-300">
-                  {doc.authors.map((author, aIdx) => (
-                    <div key={aIdx}>{formatInlineLatex(author, doc)}</div>
+                  {doc.authors.length > 0 && (
+                    <div className="flex flex-wrap justify-center gap-x-8 gap-y-2">
+                      {doc.authors.map((author, aIdx) => (
+                        <div key={aIdx}>{formatInlineLatex(author, doc)}</div>
+                      ))}
+                    </div>
+                  )}
+                  {doc.affiliations.map((affiliation, aIdx) => (
+                    <div key={aIdx} className="text-xs italic text-neutral-600 dark:text-neutral-400">
+                      {formatInlineLatex(affiliation, doc)}
+                    </div>
                   ))}
                   {doc.date && <div className="text-xs text-neutral-500 italic mt-1">{doc.date}</div>}
                 </div>
@@ -284,7 +315,7 @@ export const LatexRenderer: React.FC<LatexRendererProps> = ({ content, className
               className="text-justify text-[13px] leading-relaxed"
             >
               {doc.nodes.map((el, idx) => (
-                <LatexNodeView key={idx} el={el} idx={idx} doc={doc} draftMode={draftMode} isDarkPaper={isDarkPaper} onJumpToLine={handleJumpToLine} />
+                <LatexNodeView key={idx} el={el} idx={idx} doc={doc} draftMode={draftMode} isDarkPaper={isDarkPaper} documentPath={activeDocument?.path} onJumpToLine={handleJumpToLine} />
               ))}
               <ReferencesSection doc={doc} />
               <PageFootnotes doc={doc} targetPage={totalPages} />

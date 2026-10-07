@@ -171,6 +171,7 @@ export interface FloatIndexItem {
 export interface ParsedLatexDocument {
   title: string;
   authors: string[];
+  affiliations: string[];
   date: string;
   abstract: string;
   keywords: string[];
