@@ -1,6 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: 'class',
+  // dark: follows the app theme (.dark on <html>), except inside a document
+  // "paper" that sets its own theme: .paper-light forces light styles and
+  // .paper-dark forces dark styles, whatever the app theme is.
+  darkMode: ['variant', ['&:is(.dark *):not(.paper-light, .paper-light *)', '&:is(.paper-dark, .paper-dark *)']],
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",

@@ -13,9 +13,9 @@ export const TableRenderer: React.FC<{
   return (
     <div
       id={slug}
+      data-line={el.lineNumber}
       onDoubleClick={() => onJumpToLine(el.lineNumber)}
-      className="my-5 overflow-x-auto text-center break-inside-avoid cursor-pointer"
-      title="Double-click to jump to code"
+      className="my-5 overflow-x-auto text-center break-inside-avoid"
     >
       {el.caption && (
         <p className="mb-2 text-xs font-serif text-center">

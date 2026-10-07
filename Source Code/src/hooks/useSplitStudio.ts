@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { DocumentTab, ViewerSettings } from '../types';
+import { revealTextareaLine } from '../components/editor/editorMetrics';
 
 export interface UseSplitStudioOptions {
   activeDocument: DocumentTab;
@@ -167,20 +168,18 @@ export function useSplitStudio({
     const textarea = editorTextareaRef.current;
     if (!preview || !textarea) return;
 
-    const maxScroll = preview.scrollHeight - preview.clientHeight;
-    const pct = maxScroll > 0 ? preview.scrollTop / maxScroll : 0;
-    const lines = textarea.value.split('\n');
-    const targetLine = Math.min(lines.length, Math.max(1, Math.round(pct * lines.length)));
-
-    let charOffset = 0;
-    for (let i = 0; i < targetLine - 1; i++) {
-      charOffset += lines[i].length + 1;
+    // Prefer the first source-mapped element visible at the top of the preview
+    const previewTop = preview.getBoundingClientRect().top;
+    const visible = Array.from(preview.querySelectorAll<HTMLElement>('[data-line]')).find(
+      (el) => el.getBoundingClientRect().bottom > previewTop
+    );
+    let targetLine = Number(visible?.dataset.line);
+    if (!targetLine) {
+      const maxScroll = preview.scrollHeight - preview.clientHeight;
+      const pct = maxScroll > 0 ? preview.scrollTop / maxScroll : 0;
+      targetLine = Math.round(pct * textarea.value.split('\n').length);
     }
-
-    textarea.focus();
-    textarea.setSelectionRange(charOffset, charOffset + (lines[targetLine - 1]?.length || 0));
-    const lineHeight = 24;
-    textarea.scrollTop = Math.max(0, (targetLine - 5) * lineHeight);
+    revealTextareaLine(textarea, targetLine);
   }, [editorTextareaRef]);
 
   // 7. Overleaf Recompile Trigger

@@ -7,12 +7,7 @@ import {
   useCodeCompletion,
   useEditorMeasurements,
 } from '../components/editor';
-
-const FONT_SIZE_CLASSES: Record<string, string> = {
-  sm: 'text-xs',
-  lg: 'text-base',
-  xl: 'text-lg',
-};
+import { getEditorMetrics } from '../components/editor/editorMetrics';
 
 export function useTechnicalEditor(onScroll?: (e: React.UIEvent<HTMLTextAreaElement>) => void) {
   const { activeDocument, updateActiveContent, editorTextareaRef, settings } = useViewer();
@@ -28,7 +23,7 @@ export function useTechnicalEditor(onScroll?: (e: React.UIEvent<HTMLTextAreaElem
   const { foldableBlocks, foldedStarts, toggleFold } = useCodeFolding(lines);
   const { handleShortcutKeyDown } = useEditorShortcuts(isLatex, updateActiveContent);
 
-  const fontSizeClass = FONT_SIZE_CLASSES[settings.editorFontSize ?? ''] ?? 'text-xs sm:text-sm';
+  const { style: editorStyle, lineHeight, fontSize } = getEditorMetrics(settings.editorFontSize);
 
   // Measurements needs a dismiss callback from completion, and completion needs the
   // gutter ref from measurements; a ref breaks that cycle.
@@ -41,7 +36,8 @@ export function useTechnicalEditor(onScroll?: (e: React.UIEvent<HTMLTextAreaElem
     editorTextareaRef,
     docContent,
     wordWrap,
-    fontSize: fontSizeClass,
+    fontSize,
+    lineHeight,
     onScroll,
     onDismissSuggestions: dismissSuggestions,
   });
@@ -63,7 +59,7 @@ export function useTechnicalEditor(onScroll?: (e: React.UIEvent<HTMLTextAreaElem
   return {
     isLatex, docContent, lines, wordWrap, setWordWrap, isPaletteOpen, setIsPaletteOpen,
     syntaxHighlighting, setSyntaxHighlighting, editorContainerRef, lineGutterRef,
-    mirrorContainerRef, syntaxOverlayRef, editorTextareaRef, fontSizeClass,
+    mirrorContainerRef, syntaxOverlayRef, editorTextareaRef, editorStyle, lineHeight,
     foldableBlocks, foldedStarts, toggleFold, lineHeights, handleScroll, handleKeyDown,
     checkForSuggestions, isSuggestionsVisible, setIsSuggestionsVisible,
     suggestions, selectedIndex, applySuggestion, suggestionsPosition, settings, updateActiveContent,

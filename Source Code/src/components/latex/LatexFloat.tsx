@@ -16,8 +16,7 @@ export const FigureRenderer: React.FC<{
       id={slug}
       data-line={el.lineNumber}
       onDoubleClick={() => onJumpToLine(el.lineNumber)}
-      className="my-5 p-2 text-center break-inside-avoid cursor-pointer transition-all"
-      title="Double-click to jump to code"
+      className="my-5 p-2 text-center break-inside-avoid"
     >
       {el.subfigures && el.subfigures.length > 0 ? (
         <div className="flex items-start justify-center gap-4 flex-wrap mb-2">

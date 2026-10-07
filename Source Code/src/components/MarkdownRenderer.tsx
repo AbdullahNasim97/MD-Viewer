@@ -9,6 +9,7 @@ import { useViewer } from '../context/ViewerContext';
 import { CommentAnnotation } from '../types';
 import { ErrorBoundary } from './common/ErrorBoundary';
 import { remarkLuminaStructure } from '../utils/markdownStructure';
+import { isDarkTheme } from '../utils/theme';
 import { MARKDOWN_COMPONENTS, MarkdownRenderContext, MarkdownRenderContextValue } from './markdown/markdownComponents';
 
 // Module-level so ReactMarkdown sees the same plugins and components on every render
@@ -43,7 +44,7 @@ export const MarkdownRenderer: React.FC<{ content?: string }> = ({ content }) =>
   const containerRef = useRef<HTMLDivElement>(null);
   const [selectionBox, setSelectionBox] = useState<SelectionBox | null>(null);
 
-  const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const isDark = isDarkTheme(theme);
 
   const commentsByLine = useMemo(() => {
     const map = new Map<number, CommentAnnotation[]>();

@@ -14,9 +14,9 @@ export const TheoremRenderer: React.FC<{
   return (
     <div
       id={slug}
+      data-line={el.lineNumber}
       onDoubleClick={() => onJumpToLine(el.lineNumber)}
-      className="my-3 text-xs leading-relaxed break-inside-avoid font-serif cursor-pointer text-justify"
-      title="Double-click to jump to code"
+      className="my-3 leading-relaxed break-inside-avoid font-serif text-justify"
     >
       <strong className="font-bold mr-1.5 text-black dark:text-gray-100 font-serif">
         {typeLabel} {el.theoremNumber}{el.theoremTitle ? ` (${el.theoremTitle})` : ''}.
@@ -35,9 +35,9 @@ export const ProofRenderer: React.FC<{
 }> = ({ el, doc, onJumpToLine }) => {
   return (
     <div
+      data-line={el.lineNumber}
       onDoubleClick={() => onJumpToLine(el.lineNumber)}
-      className="my-3 text-[13px] leading-relaxed break-inside-avoid text-justify font-serif cursor-pointer"
-      title="Double-click to jump to code"
+      className="my-3 text-[13px] leading-relaxed break-inside-avoid text-justify font-serif"
     >
       <span className="italic font-bold mr-1.5 text-black dark:text-gray-100">
         {el.proofTitle || 'Proof'}.
@@ -58,14 +58,13 @@ export const AlgorithmRenderer: React.FC<{
   return (
     <div
       id={slug}
+      data-line={el.lineNumber}
       onDoubleClick={() => onJumpToLine(el.lineNumber)}
-      className="my-6 border-t-2 border-b-2 border-black dark:border-gray-300 py-2 break-inside-avoid text-xs font-mono select-text cursor-pointer"
-      title="Double-click to jump to code"
+      className="my-6 border-t-2 border-b-2 border-black dark:border-gray-300 py-2 break-inside-avoid text-xs font-mono select-text"
     >
       {el.algTitle && (
         <div className="font-sans font-bold text-xs pb-1.5 mb-1.5 border-b border-black/60 dark:border-gray-400 text-black dark:text-gray-100 flex items-center justify-between">
           <span>Algorithm {el.algNumber}: {el.algTitle}</span>
-          <span className="text-[10px] font-mono text-gray-400">Standard IEEE/ACM</span>
         </div>
       )}
       <div className="space-y-1 py-1">

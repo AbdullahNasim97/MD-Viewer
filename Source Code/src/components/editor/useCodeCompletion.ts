@@ -6,6 +6,7 @@ import {
   extractCitationsFromContent,
   extractLabelsFromContent,
 } from '../../utils/completionData';
+import { getTextareaLineHeight } from './editorMetrics';
 
 export interface UseCodeCompletionOptions {
   editorTextareaRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -65,7 +66,7 @@ export function useCodeCompletion({
     document.body.removeChild(div);
     const POPUP_WIDTH = 256;
     const POPUP_HEIGHT = 224;
-    const LINE_HEIGHT = 24;
+    const LINE_HEIGHT = getTextareaLineHeight(textarea);
     // Open below the caret, or above it when there is no room at the bottom
     const top = caretTop + LINE_HEIGHT + POPUP_HEIGHT > window.innerHeight
       ? Math.max(0, caretTop - POPUP_HEIGHT - 4)

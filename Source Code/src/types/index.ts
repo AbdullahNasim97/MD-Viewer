@@ -62,6 +62,8 @@ export interface ViewerSettings {
   isDraftMode?: boolean;
   isAutoCompile?: boolean;
   compilerEngine?: CompilerEngine;
+  /** LaTeX preview page colour; 'auto' follows the app theme */
+  latexPaperTheme?: 'auto' | 'light' | 'dark';
 }
 
 export type ActiveModalType =

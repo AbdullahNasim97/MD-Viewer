@@ -27,21 +27,34 @@ export function renderLatexTokens(line: string): React.ReactNode[] {
   return parts;
 }
 
-export const SyntaxOverlay = React.forwardRef<HTMLDivElement, { lines: string[]; fontSizeClass: string; wordWrap: boolean }>(
-  ({ lines, fontSizeClass, wordWrap }, ref) => {
+// Memoized so typing re-tokenizes only the line that changed
+const OverlayLine = React.memo<{ line: string; minHeight: number }>(({ line, minHeight }) => (
+  <div style={{ minHeight }}>{renderLatexTokens(line)}</div>
+));
+OverlayLine.displayName = 'OverlayLine';
+
+interface SyntaxOverlayProps {
+  lines: string[];
+  /** Font size and line height; must be identical to the textarea's */
+  style: React.CSSProperties;
+  lineHeight: number;
+  wordWrap: boolean;
+}
+
+export const SyntaxOverlay = React.forwardRef<HTMLDivElement, SyntaxOverlayProps>(
+  ({ lines, style, lineHeight, wordWrap }, ref) => {
     return (
       <div
         ref={ref}
         aria-hidden="true"
-        className={`absolute inset-0 p-4 font-mono leading-6 pointer-events-none select-none overflow-hidden [scrollbar-gutter:stable] ${fontSizeClass} ${wordWrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'}`}
+        style={style}
+        className={`absolute inset-0 p-4 font-mono pointer-events-none select-none overflow-hidden [scrollbar-gutter:stable] ${wordWrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'}`}
       >
         {lines.map((line, idx) => (
-          <div key={idx} className="leading-6 min-h-[1.5rem]">
-            {renderLatexTokens(line)}
-          </div>
+          <OverlayLine key={idx} line={line} minHeight={lineHeight} />
         ))}
         {/* Slack so the overlay can always scroll as far as the textarea */}
-        <div className="h-6" />
+        <div style={{ height: lineHeight }} />
       </div>
     );
   }

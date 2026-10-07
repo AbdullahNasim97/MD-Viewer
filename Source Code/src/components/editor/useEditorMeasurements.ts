@@ -4,7 +4,8 @@ export interface UseEditorMeasurementsOptions {
   editorTextareaRef: React.RefObject<HTMLTextAreaElement | null>;
   docContent: string;
   wordWrap: boolean;
-  fontSize?: string;
+  fontSize: number;
+  lineHeight: number;
   onScroll?: (e: React.UIEvent<HTMLTextAreaElement>) => void;
   onDismissSuggestions?: () => void;
 }
@@ -13,7 +14,8 @@ export function useEditorMeasurements({
   editorTextareaRef,
   docContent,
   wordWrap,
-  fontSize = 'base',
+  fontSize,
+  lineHeight,
   onScroll,
   onDismissSuggestions,
 }: UseEditorMeasurementsOptions) {
@@ -58,12 +60,12 @@ export function useEditorMeasurements({
       const children = mirrorContainerRef.current.children;
       const heights: number[] = [];
       for (let i = 0; i < children.length; i++) {
-        const h = (children[i] as HTMLElement).offsetHeight || 24;
+        const h = (children[i] as HTMLElement).offsetHeight || lineHeight;
         heights.push(h);
       }
       setLineHeights(heights);
     }
-  }, [docContent, wordWrap, textareaWidth, fontSize, editorTextareaRef]);
+  }, [docContent, wordWrap, textareaWidth, fontSize, lineHeight, editorTextareaRef]);
 
   // Synchronize Line Numbers gutter and syntax overlay scrolling with textarea
   const handleScroll = useCallback((e: React.UIEvent<HTMLTextAreaElement>) => {
