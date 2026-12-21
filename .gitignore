@@ -60,3 +60,4 @@ api-token
 Releases/*.exe
 /Releases/LuminaMD-Setup-0.9.1.exe
 /Releases/LuminaMD-Setup-1.0.0.exe
+.agents/

@@ -25,19 +25,19 @@ LuminaMD is a high-performance Windows desktop application for reading, editing,
 
 The project is structured into three dedicated, organized top-level directories:
 
-- **[`Releases/`](file:///Releases/)**: Output directory containing the official Windows Setup installer (`LuminaMD-Setup-1.0.0.exe`).
-- **[`Source Code/`](file:///Source%20Code/)**: Complete application codebase, build configs, and assets:
+- **`Releases/`**: Output folder for the Windows Setup installer (`LuminaMD-Setup-1.0.0.exe`). The installer isn't stored in the repository; it is created by `npm run build:release`.
+- **[`Source Code/`](Source%20Code/)**: Complete application codebase, build configs, and assets:
   - `src/`: React 18 UI components, styling, and state management.
   - `electron/`: Main process and secure preload bridge.
   - `build/`: Multi-resolution Windows application `.ico` files and branding resources.
   - `public/`: Master vector and PNG assets.
   - `scripts/`: Icon generation and release cleanup automation.
-- **[`documentation/`](file:///documentation/)**: Full documentation suite:
-  - [User Guide](file:///documentation/USER_GUIDE.md) - Features, keyboard shortcuts, and visual editing guide.
-  - [Architecture](file:///documentation/ARCHITECTURE.md) - Process topology, IPC design, and security model.
-  - [Installation & Releases Guide](file:///documentation/INSTALLATION_AND_RELEASES.md) - Distribution packages, NSIS wizard, and release packaging.
-  - [Export Suite](file:///documentation/EXPORT_SUITE.md) - Word (.docx), PDF, and HTML export pipeline.
-  - [Sample Document](file:///documentation/sample_demo.md) - Showcase markdown demo.
+- **[`Documentation/`](Documentation/)**: Full documentation suite:
+  - [User Guide](Documentation/USER_GUIDE.md) - Features, keyboard shortcuts, and visual editing guide.
+  - [Architecture](Documentation/ARCHITECTURE.md) - Process topology, IPC design, and security model.
+  - [Installation & Releases Guide](Documentation/INSTALLATION_AND_RELEASES.md) - Distribution packages, NSIS wizard, and release packaging.
+  - [Export Suite](Documentation/EXPORT_SUITE.md) - Word (.docx), PDF, and HTML export pipeline.
+  - [Sample Document](Documentation/sample_demo.md) - Showcase markdown demo.
 
 ---
 
@@ -45,7 +45,7 @@ The project is structured into three dedicated, organized top-level directories:
 
 ### 1. Install Dependencies
 ```bash
-npm install
+npm --prefix "Source Code" install
 ```
 
 ### 2. Start Development Server
@@ -55,7 +55,7 @@ npm run dev
 
 ### 3. Generate Windows Icons
 ```bash
-npm run generate:icons
+npm --prefix "Source Code" run generate:icons
 ```
 
 ---

@@ -22,7 +22,7 @@
     "docx",
     "word"
   ],
-  "author": "Antigravity",
+  "author": "Muhammad Abdullah Nasim",
   "license": "MIT",
   "dependencies": {
     "clsx": "^2.1.1",
