@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X, FileText, FileCode } from 'lucide-react';
 import { DocumentTab } from '../../types';
 
@@ -18,10 +18,18 @@ export const TabItem: React.FC<TabItemProps> = ({
   onContextMenu,
 }) => {
   const isTex = tab.name.endsWith('.tex') || tab.name.endsWith('.latex');
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isActive) ref.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [isActive]);
 
   return (
     <div
+      ref={ref}
+      tabIndex={0}
       onClick={onSelect}
+      onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && onSelect()}
       onContextMenu={onContextMenu}
       onAuxClick={(e) => e.button === 1 && onClose(e)}
       role="tab"

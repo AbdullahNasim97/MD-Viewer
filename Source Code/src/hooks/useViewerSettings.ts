@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ViewerSettings, ThemeMode } from '../types';
+import { applyTheme, loadTheme, STORAGE_THEME_KEY } from '../utils/theme';
 
 const STORAGE_SETTINGS_KEY = 'luminamd_settings_v1';
-const STORAGE_THEME_KEY = 'luminamd_theme_v1';
 
 const DEFAULT_SETTINGS: ViewerSettings = {
   fontSize: 'md',
@@ -35,9 +35,7 @@ function store(key: string, value: string) {
 
 export function useViewerSettings() {
   const [settings, setSettings] = useState(loadSettings);
-  const [savedTheme, setSavedTheme] = useState<ThemeMode>(
-    () => (localStorage.getItem(STORAGE_THEME_KEY) as ThemeMode | null) ?? 'dark'
-  );
+  const [savedTheme, setSavedTheme] = useState(loadTheme);
   /** Used by exports to draw the document in light colours without changing the preference */
   const [themeOverride, setThemeOverride] = useState<ThemeMode | null>(null);
   const [zoomLevel, setZoomLevel] = useState(100);
@@ -50,11 +48,7 @@ export function useViewerSettings() {
 
   useEffect(() => {
     const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => {
-      const applied = theme === 'system' ? (systemDark.matches ? 'dark' : 'light') : theme;
-      document.documentElement.classList.remove('dark', 'light', 'sepia');
-      document.documentElement.classList.add(applied);
-    };
+    const apply = () => applyTheme(theme);
     apply();
     systemDark.addEventListener('change', apply);
     return () => systemDark.removeEventListener('change', apply);

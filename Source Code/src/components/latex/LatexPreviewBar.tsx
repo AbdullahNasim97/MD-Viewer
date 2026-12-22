@@ -9,6 +9,7 @@ const ACTIVE = 'bg-neutral-200 dark:bg-hover text-neutral-900 dark:text-neutral-
 const IDLE = 'hover:bg-neutral-100 dark:hover:bg-hover';
 
 interface LatexPreviewBarProps {
+  zoom: number;
   summary: string;
   isTwoColumn?: boolean;
   onToggleColumns: () => void;
@@ -16,8 +17,9 @@ interface LatexPreviewBarProps {
   onPaperChange: (paper: PaperTheme) => void;
 }
 
-export const LatexPreviewBar: React.FC<LatexPreviewBarProps> = ({ summary, isTwoColumn, onToggleColumns, paper, onPaperChange }) => (
-  <div className="no-print flex items-center gap-2 mb-3 text-2xs font-sans text-muted select-none">
+export const LatexPreviewBar: React.FC<LatexPreviewBarProps> = ({ zoom, summary, isTwoColumn, onToggleColumns, paper, onPaperChange }) => (
+  // The page is zoomed; the controls keep their size
+  <div style={{ zoom: 100 / zoom }} className="no-print flex items-center gap-2 mb-3 text-2xs font-sans text-muted select-none">
     <span className="flex-1">{summary}</span>
     {isTwoColumn !== undefined && (
       <button

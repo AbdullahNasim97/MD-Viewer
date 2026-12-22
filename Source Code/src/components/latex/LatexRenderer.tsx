@@ -12,7 +12,7 @@ const PRINT = 'print:!p-0 print:!shadow-none print:!border-none print:!min-h-0 p
 const LINE_HEIGHTS: Record<number, string> = { 1.5: '1.75', 2: '2' };
 
 export const LatexRenderer: React.FC<{ content: string; draftMode?: boolean }> = ({ content, draftMode = false }) => {
-  const { editorTextareaRef, theme, settings, updateSettings, activeDocument } = useViewer();
+  const { editorTextareaRef, theme, settings, updateSettings, activeDocument, zoomLevel } = useViewer();
   const doc = useMemo(() => latexParser.parse(content), [content]);
 
   // null follows the document's own \documentclass[twocolumn] option
@@ -35,6 +35,7 @@ export const LatexRenderer: React.FC<{ content: string; draftMode?: boolean }> =
   return (
     <div style={{ width: doc.isBeamer ? 960 : 816 }} className="mx-auto select-text font-serif print:!w-full print:!m-0">
       <LatexPreviewBar
+        zoom={zoomLevel}
         summary={doc.isBeamer ? 'Slides' : `${totalPages} page${totalPages === 1 ? '' : 's'}`}
         isTwoColumn={doc.isBeamer ? undefined : isTwoColumn}
         onToggleColumns={() => setColumnsOverride(!isTwoColumn)}

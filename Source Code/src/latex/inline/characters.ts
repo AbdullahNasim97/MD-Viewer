@@ -1,5 +1,6 @@
 /** Commands that expand to a fixed piece of text. */
 export const TEXT_SYMBOLS: Record<string, string> = {
+  today: new Date().toLocaleDateString('en-US', { dateStyle: 'long' }),
   LaTeX: 'LaTeX',
   LaTeXe: 'LaTeX2ε',
   TeX: 'TeX',

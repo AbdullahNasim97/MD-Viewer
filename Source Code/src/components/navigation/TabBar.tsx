@@ -27,7 +27,11 @@ export const TabBar: React.FC = () => {
   };
 
   return (
-    <div className="flex items-center space-x-0.5 overflow-x-auto scrollbar-none flex-1 min-w-0 no-drag h-full">
+    <div
+      role="tablist"
+      onWheel={(e) => (e.currentTarget.scrollLeft += e.deltaY)}
+      className="flex items-center space-x-0.5 overflow-x-auto scrollbar-none flex-1 min-w-0 no-drag h-full"
+    >
       {tabs.map((tab) => (
         <TabItem
           key={tab.id}

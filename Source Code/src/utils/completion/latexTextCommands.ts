@@ -1,6 +1,7 @@
 import type { CompletionItem } from './types';
 
 export const LATEX_TEXT_COMMANDS: CompletionItem[] = [
+  { label: '\\chapter{}', insertText: '\\chapter{}', cursorOffset: -1, kind: 'command', detail: 'Chapter Heading' },
   { label: '\\section{}', insertText: '\\section{}', cursorOffset: -1, kind: 'command', detail: 'Section Heading' },
   { label: '\\subsection{}', insertText: '\\subsection{}', cursorOffset: -1, kind: 'command', detail: 'Subsection Heading' },
   { label: '\\subsubsection{}', insertText: '\\subsubsection{}', cursorOffset: -1, kind: 'command', detail: 'Subsubsection Heading' },

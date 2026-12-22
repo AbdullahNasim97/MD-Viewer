@@ -11,6 +11,8 @@ import { Glossary, IndexList, ListOfFigures, ListOfTables, TableOfContents } fro
 import type { NodeViewProps } from './nodeView';
 
 const VIEWS: Record<LatexNodeType, React.FC<NodeViewProps>> = {
+  part: Heading,
+  chapter: Heading,
   section: Heading,
   subsection: Heading,
   subsubsection: Heading,

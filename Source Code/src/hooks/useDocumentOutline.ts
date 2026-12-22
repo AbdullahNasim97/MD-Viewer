@@ -15,13 +15,15 @@ const LATEX_LEVELS: Record<string, number> = {
 
 function extractLatexHeadings(content: string): OutlineItem[] {
   const items: OutlineItem[] = [];
+  // In a book or thesis, sections sit below the chapters
+  const offset = /^\s*\\chapter\b/m.test(content) ? 1 : 0;
   content.split('\n').forEach((line, index) => {
     const command = line.match(/^\s*\\(part|chapter|section|subsection|subsubsection|paragraph)\*?(?=\s*[[{])/);
     const title = command && findCommandArg(line, command[1]);
     if (!command || !title) return;
     items.push({
       id: latexHeadingId(index + 1),
-      level: LATEX_LEVELS[command[1]],
+      level: LATEX_LEVELS[command[1]] + (/part|chapter/.test(command[1]) ? 0 : offset),
       text: latexTitleText(title),
       line: index + 1,
     });

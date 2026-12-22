@@ -1,4 +1,4 @@
-const BUILT_IN = { page: 1, section: 0, subsection: 0, subsubsection: 0, equation: 0, figure: 0, table: 0, footnote: 0 };
+const BUILT_IN = { page: 1, chapter: 0, section: 0, subsection: 0, subsubsection: 0, equation: 0, figure: 0, table: 0, footnote: 0 };
 
 /** Applies counter commands and writes the values where \the<name> and \value{name} ask for them */
 export function applyCounters(text: string): string {

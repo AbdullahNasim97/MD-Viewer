@@ -1,10 +1,11 @@
 import { algorithm, figure, table, wrapFigure } from './blocks/floatBlocks';
+import { runInHeading, sectionHeading } from './blocks/headings';
 import { beamerFrame, codeListing, columns, diagram, marginNote, minipage } from './blocks/layoutBlocks';
 import { displayMath } from './blocks/mathBlocks';
 import { attachLabel, collectMetadata } from './blocks/metadata';
 import { addText, makeTitle } from './blocks/paragraphs';
 import { BlockHandler, createState, ParserState } from './blocks/state';
-import { documentFlow, generatedList, runInHeading, sectionHeading } from './blocks/structureBlocks';
+import { documentFlow, generatedList } from './blocks/structureBlocks';
 import { abstractBlock, list, proof, quote, theorem, verse } from './blocks/textBlocks';
 import { findProblems } from './diagnostics';
 import { failedDocument } from './failedDocument';

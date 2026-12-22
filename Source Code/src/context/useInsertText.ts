@@ -1,5 +1,6 @@
 import { useCallback, useRef } from 'react';
 import { applyTextOperation } from '../services/editing/applyTextOperation';
+import { insertText } from '../services/editing/insertText';
 
 export interface WrapSelection {
   prefix: string;
@@ -16,10 +17,9 @@ export function useInsertText(content: string, updateActiveContent: (content: st
   const insertTextAtCursor = useCallback(
     (textToInsert: string, wrap?: WrapSelection) => {
       if (editorTextareaRef.current) {
-        applyTextOperation(editorTextareaRef.current, updateActiveContent, ({ text, start, end }) => {
-          const inserted = wrap ? `${wrap.prefix}${text.slice(start, end) || 'text'}${wrap.suffix}` : textToInsert;
-          const caret = start + inserted.length;
-          return { text: text.slice(0, start) + inserted + text.slice(end), start: caret, end: caret };
+        applyTextOperation(editorTextareaRef.current, updateActiveContent, (state) => {
+          const selection = state.text.slice(state.start, state.end) || 'text';
+          return insertText(wrap ? `${wrap.prefix}${selection}${wrap.suffix}` : textToInsert)(state);
         });
         return;
       }

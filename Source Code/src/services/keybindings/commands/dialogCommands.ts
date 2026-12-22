@@ -23,5 +23,7 @@ export const DIALOG_COMMANDS: CommandDefinition[] = [
   dialog('editor.action.insertLink', 'Insert: Link...', 'Insert', 'link'),
   dialog('lumina.insertCallout', 'Insert: Callout...', 'Insert', 'callout'),
   dialog('lumina.insertReference', 'Insert: Citation / Reference...', 'Insert', 'reference'),
+  dialog('lumina.insertEmoji', 'Insert: Emoji...', 'Insert', 'emoji'),
+  dialog('lumina.latexPackages', 'LaTeX: Manage Packages...', 'LaTeX', 'packages'),
   dialog('workbench.action.editor.changeLanguageMode', 'Document: Convert Between Markdown and LaTeX...', 'Document', 'convert'),
 ];

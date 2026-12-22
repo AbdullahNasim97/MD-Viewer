@@ -13,6 +13,19 @@ test('numbers sections and keeps source lines', () => {
   assert.equal(headings[0].lineNumber, 4);
 });
 
+test('numbers chapters, their sections and appendices', () => {
+  const doc = parse('\\tableofcontents\n\\part{P}\n\\chapter{One}\n\\section{A}\n\\chapter{Two}\n\\section{B}\n\\subsection{C}\n\\appendix\n\\chapter{Data}\n\\section{D}');
+  assert.deepEqual(doc.tocItems.map((t) => [t.numberPrefix, t.level]), [
+    ['Part I', 1], ['1', 1], ['1.1', 2], ['2', 1], ['2.1', 2], ['2.1.1', 3], ['A', 1], ['A.1', 2],
+  ]);
+  assert.match(x.renderLatex(doc), /Appendix A/);
+});
+
+test('an article appendix letters its sections', () => {
+  const doc = parse('\\section{A}\n\\appendix\n\\section{B}\n\\subsection{C}');
+  assert.deepEqual(doc.tocItems.map((t) => t.numberPrefix), ['1', 'Appendix A:', 'A.1']);
+});
+
 test('line numbers survive macros and comments', () => {
   const doc = parse('% note\n\\section{\\vect{x}}', '\\newcommand{\\vect}[1]{\n  \\mathbf{#1}\n}');
   const heading = doc.nodes.find((n) => n.type === 'section');

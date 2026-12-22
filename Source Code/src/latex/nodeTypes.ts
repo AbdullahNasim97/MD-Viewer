@@ -1,5 +1,5 @@
 export type LatexNodeType =
-  | 'section' | 'subsection' | 'subsubsection' | 'paragraph' | 'subparagraph'
+  | 'part' | 'chapter' | 'section' | 'subsection' | 'subsubsection' | 'paragraph' | 'subparagraph'
   | 'abstract' | 'text' | 'list' | 'quote' | 'verse' | 'marginpar'
   | 'math' | 'theorem' | 'proof' | 'algorithm' | 'code' | 'diagram'
   | 'figure' | 'wrapfigure' | 'table' | 'minipage' | 'multicols'

@@ -5,7 +5,8 @@ import { ActiveModalType, RightPanelTab, ViewMode } from '../types';
 export function usePanels() {
   const [viewMode, setViewMode] = useState<ViewMode>('split');
   const [isHomeOpen, setIsHomeOpen] = useState(false);
-  const [isRightPanelOpen, setIsRightPanelOpen] = useState(true);
+  // A small window needs the room for the document
+  const [isRightPanelOpen, setIsRightPanelOpen] = useState(() => window.innerWidth >= 1200);
   const [rightPanelTab, setRightPanelTab] = useState<RightPanelTab>('outline');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);

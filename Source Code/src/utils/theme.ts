@@ -4,3 +4,13 @@ import { ThemeMode } from '../types';
 export function isDarkTheme(theme: ThemeMode): boolean {
   return theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 }
+
+export const STORAGE_THEME_KEY = 'luminamd_theme_v1';
+
+export const loadTheme = () => (localStorage.getItem(STORAGE_THEME_KEY) as ThemeMode | null) ?? 'dark';
+
+export function applyTheme(theme: ThemeMode) {
+  const applied = theme === 'sepia' ? 'sepia' : isDarkTheme(theme) ? 'dark' : 'light';
+  document.documentElement.classList.remove('dark', 'light', 'sepia');
+  document.documentElement.classList.add(applied);
+}

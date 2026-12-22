@@ -10,7 +10,8 @@ export const InsertLinkModal: React.FC = () => {
   const { isLatex, close, insert } = useInsertDialog();
   const [text, setText] = useState('');
   const [address, setAddress] = useState('');
-  const url = address.trim();
+  // "example.com" on its own would point to a file
+  const url = address.trim().replace(/^(?=(?:www\.|[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|edu|gov|io|dev)(?:[/?#]|$)))/i, 'https://');
 
   const submit = () => {
     const label = text.trim();

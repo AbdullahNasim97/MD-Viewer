@@ -1,7 +1,7 @@
 import type { LatexASTNode } from '../../../latex/types';
 import { MarkdownContext, toMarkdownInline } from './inline';
 
-const HEADING_LEVEL: Partial<Record<LatexASTNode['type'], number>> = { section: 1, subsection: 2, subsubsection: 3 };
+const HEADING_LEVEL: Partial<Record<LatexASTNode['type'], number>> = { part: 1, chapter: 1, section: 1, subsection: 2, subsubsection: 3 };
 const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
 const quoteLines = (text: string) => text.split('\n').map((line) => `> ${line}`.trimEnd()).join('\n');
 const fence = (code: string, language = '') => `\`\`\`${language}\n${code}\n\`\`\``;

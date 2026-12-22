@@ -1,17 +1,21 @@
 import type { CSSProperties } from 'react';
 
-/** Size declarations relative to the surrounding text (LaTeX 10pt scale). */
+/** Text size of the LaTeX preview */
+const BASE_SIZE = 13;
+const times = (scale: number) => `${Math.round(BASE_SIZE * scale * 10) / 10}px`;
+
+/** Sizes on the LaTeX 10pt scale. They are absolute, so one inside another does not multiply. */
 export const SIZE_DECLARATIONS: Record<string, string> = {
-  tiny: '0.5em',
-  scriptsize: '0.7em',
-  footnotesize: '0.8em',
-  small: '0.9em',
-  normalsize: '1em',
-  large: '1.2em',
-  Large: '1.44em',
-  LARGE: '1.728em',
-  huge: '2.074em',
-  Huge: '2.488em',
+  tiny: times(0.5),
+  scriptsize: times(0.7),
+  footnotesize: times(0.8),
+  small: times(0.9),
+  normalsize: times(1),
+  large: times(1.2),
+  Large: times(1.44),
+  LARGE: times(1.728),
+  huge: times(2.074),
+  Huge: times(2.488),
 };
 
 /** Font-style declarations: `{\bfseries text}` styles the rest of the group. */

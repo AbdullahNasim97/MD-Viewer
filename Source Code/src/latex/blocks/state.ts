@@ -16,10 +16,11 @@ export interface ParserState extends Collected {
   /** 1-based source line where the current block starts */
   lineNumber: number;
   page: number;
-  counters: Record<'section' | 'subsection' | 'subsubsection' | 'equation' | 'figure' | 'table' | 'footnote' | 'theorem' | 'algorithm' | 'listing', number>;
+  counters: Record<'part' | 'chapter' | 'section' | 'subsection' | 'subsubsection' | 'equation' | 'figure' | 'table' | 'footnote' | 'theorem' | 'algorithm' | 'listing', number>;
   frontMatter: FrontMatter;
   abstract: string;
-  inAppendix: boolean;
+  /** The heading that carries the letters once the appendix starts */
+  inAppendix: 'chapter' | 'section' | null;
   afterHeading: boolean;
   paragraphBreak: boolean;
   alignStack: TextAlign[];
@@ -33,10 +34,10 @@ export const createState = (lines: string[], frontMatter: FrontMatter, abstract:
   index: 0,
   lineNumber: 1,
   page: 1,
-  counters: { section: 0, subsection: 0, subsubsection: 0, equation: 0, figure: 0, table: 0, footnote: 0, theorem: 0, algorithm: 0, listing: 0 },
+  counters: { part: 0, chapter: 0, section: 0, subsection: 0, subsubsection: 0, equation: 0, figure: 0, table: 0, footnote: 0, theorem: 0, algorithm: 0, listing: 0 },
   frontMatter,
   abstract,
-  inAppendix: false,
+  inAppendix: null,
   afterHeading: false,
   paragraphBreak: false,
   alignStack: [],

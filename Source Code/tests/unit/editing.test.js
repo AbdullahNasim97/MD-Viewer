@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { load } from '../helpers/app.mjs';
 
-const e = await load('src/services/editing/lineOperations.ts', 'src/services/editing/toggleWrap.ts', 'src/services/editing/typingAssist.ts', 'src/services/editing/blockOperations.ts');
+const e = await load('src/services/editing/lineOperations.ts', 'src/services/editing/toggleWrap.ts', 'src/services/editing/typingAssist.ts', 'src/services/editing/blockOperations.ts', 'src/services/editing/insertText.ts');
 
 /** "a [b] c" marks a selection and "a | c" a caret */
 function state(marked) {
@@ -78,4 +78,11 @@ test('headings and lists', () => {
   assert.equal(e.setBlockStyle(1, true)(state('\\subsection{Ti¦tle}')).text, '\\section{Title}');
   assert.equal(e.makeList('ordered', false)(state('«- a\n- b»')).text, '1. a\n2. b');
   assert.match(e.makeList('bullet', true)(state('«a\nb»')).text, /^\\begin\{itemize\}\n {2}\\item a\n {2}\\item b\n\\end\{itemize\}$/);
+});
+
+test('inserted blocks get blank lines around them, inline text does not', () => {
+  check(e.insertText('| a |\n| - |\n'), 'one¦two', 'one\n\n| a |\n| - |¦\n\ntwo');
+  check(e.insertText('\n$$\nx\n$$\n'), '¦', '$$\nx\n$$¦\n\n');
+  check(e.insertText('a\nb'), 'one\n\n¦\n\ntwo', 'one\n\na\nb¦\n\ntwo');
+  check(e.insertText('$x$'), 'one «two»', 'one $x$¦');
 });

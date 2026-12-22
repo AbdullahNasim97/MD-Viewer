@@ -5,6 +5,8 @@ import { NodeViewProps, sourceProps } from './nodeView';
 
 const STRONG = 'font-bold text-neutral-950 dark:text-neutral-100';
 const HEADINGS = {
+  part: ['h2', 'text-2xl mt-10 mb-6 !text-center'],
+  chapter: ['h2', 'text-2xl mt-10 mb-5'],
   section: ['h2', 'text-xl mt-7 mb-2.5'],
   subsection: ['h3', 'text-lg mt-5 mb-2'],
   subsubsection: ['h4', 'text-base mt-4 mb-1.5'],
@@ -17,7 +19,8 @@ export const Heading: React.FC<NodeViewProps> = (props) => {
   return (
     <Tag id={latexHeadingId(el.lineNumber ?? 0)} {...sourceProps(props)} className={`${className} ${STRONG} text-left break-after-avoid`}>
       {el.label && <span id={el.label} />}
-      {el.numberPrefix}{formatInlineLatex(el.title ?? '', doc)}
+      {el.numberPrefix && (el.type === 'chapter' || el.type === 'part' ? <span className="block mb-1 text-lg">{el.numberPrefix}</span> : el.numberPrefix)}
+      {formatInlineLatex(el.title ?? '', doc)}
     </Tag>
   );
 };
@@ -41,7 +44,10 @@ export const TextBlock: React.FC<NodeViewProps> = (props) => {
 
 export const MathBlock: React.FC<NodeViewProps> = (props) => (
   <div id={props.id} {...sourceProps(props)} className="my-4 py-1 flex items-center justify-between break-inside-avoid">
-    <div className="flex-1 min-w-0 flex justify-center py-1 overflow-x-auto scrollbar-none">{renderKaTeX(props.el.content ?? '', true)}</div>
+    <div className="flex-1 min-w-0 py-1 overflow-x-auto overflow-y-hidden scrollbar-none">
+      {/* Not flex centring: that would hide the start of an equation wider than its column */}
+      <div className="w-fit mx-auto">{renderKaTeX(props.el.content ?? '', true)}</div>
+    </div>
     {props.el.eqNumber && <span className="text-xs ml-4 shrink-0">({props.el.eqNumber})</span>}
   </div>
 );

@@ -1,5 +1,6 @@
-import React, { useEffect, useId } from 'react';
+import React, { useId } from 'react';
 import { X } from 'lucide-react';
+import { useDialogKeyboard } from '../../hooks/useDialogKeyboard';
 import { IconButton } from './IconButton';
 
 export interface ModalDialogProps {
@@ -19,16 +20,7 @@ const BAR = 'shrink-0 flex items-center gap-2 px-5 bg-neutral-50 dark:bg-raised 
 export const ModalDialog: React.FC<ModalDialogProps> = ({ isOpen, onClose, title, subtitle, icon, children, footer, size = 'md' }) => {
   const titleId = useId();
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.stopPropagation();
-      onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const dialogRef = useDialogKeyboard(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -38,10 +30,12 @@ export const ModalDialog: React.FC<ModalDialogProps> = ({ isOpen, onClose, title
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`w-full ${SIZES[size]} max-h-[90vh] flex flex-col overflow-hidden rounded-lg shadow-2xl border border-neutral-200 dark:border-line bg-white dark:bg-surface text-neutral-900 dark:text-neutral-100 animate-scaleUp`}
+        className={`outline-none w-full ${SIZES[size]} max-h-[90vh] flex flex-col overflow-hidden rounded-lg shadow-2xl border border-neutral-200 dark:border-line bg-white dark:bg-surface text-neutral-900 dark:text-neutral-100 animate-scaleUp`}
       >
         <div className={`${BAR} py-3 border-b`}>
           {icon && <span className="shrink-0 text-muted">{icon}</span>}

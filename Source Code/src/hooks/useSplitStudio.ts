@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useViewer } from '../context/ViewerContext';
 import { isLatexDocument } from '../utils/formatDetector';
 import { useCompiledContent } from './splitStudio/useCompiledContent';
@@ -36,6 +36,11 @@ export function useSplitStudio() {
     const available = previewScrollRef.current.clientWidth - PANE_PADDING;
     setZoomLevel(Math.min(Math.max(Math.floor((available / PAGE_WIDTH) * 100), 50), 200));
   }, [setZoomLevel]);
+
+  // Start with the whole page in view when the pane is narrower than it
+  useLayoutEffect(() => {
+    if (previewScrollRef.current && previewScrollRef.current.clientWidth < PAGE_WIDTH + PANE_PADDING) fitWidth();
+  }, [fitWidth]);
 
   return { isLatex, previewScrollRef, fitWidth, ...split, ...scroll, ...navigation, ...compiled, ...pages };
 }

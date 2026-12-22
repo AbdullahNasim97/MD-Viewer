@@ -12,7 +12,7 @@ export const CommandPaletteTrigger: React.FC = () => {
       title="Open Command Palette (Ctrl+P)"
     >
       <Search className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-700 dark:group-hover:text-neutral-200 transition-colors" />
-      <span className="hidden sm:inline text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
+      <span className="hidden xl:inline text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
         Search commands or files...
       </span>
       <kbd className="hidden sm:inline px-1.5 py-0.5 text-[9px] font-mono bg-neutral-200/80 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 rounded border border-neutral-300/60 dark:border-neutral-700/60">
