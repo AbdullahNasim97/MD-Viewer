@@ -74,7 +74,7 @@ export const MermaidDiagram: React.FC<{ chart: string; isDark: boolean }> = ({ c
 
   return (
     <div
-      className="my-4 p-4 min-h-[3rem] bg-gray-50/50 dark:bg-[#15181e] border border-gray-200 dark:border-[#2e3540] overflow-x-auto flex justify-center"
+      className="mermaid-diagram my-4 p-4 min-h-[3rem] bg-gray-50/50 dark:bg-[#15181e] border border-gray-200 dark:border-[#2e3540] overflow-x-auto flex justify-center"
       // The previous diagram stays visible until the new render finishes, so editing doesn't flicker
       dangerouslySetInnerHTML={{ __html: svg }}
     />

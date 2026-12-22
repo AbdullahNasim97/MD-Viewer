@@ -4,31 +4,31 @@ export default {
   // "paper" that sets its own theme: .paper-light forces light styles and
   // .paper-dark forces dark styles, whatever the app theme is.
   darkMode: ['variant', ['&:is(.dark *):not(.paper-light, .paper-light *)', '&:is(.paper-dark, .paper-dark *)']],
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        sepia: {
-          50: '#faf8f5',
-          100: '#f4efe6',
-          200: '#e8ddcc',
-          300: '#dac7ac',
-          800: '#433422',
-          900: '#2b2114',
-          950: '#19130b',
-        }
+        // Dark-theme surfaces, from back to front
+        canvas: '#0d0f13',
+        surface: '#12151b',
+        raised: '#181b22',
+        hover: '#232834',
+        line: '#262c3a',
+        // Secondary text that meets WCAG AA on every surface, in each theme
+        muted: 'var(--text-muted)',
       },
-      typography: {
-        DEFAULT: {
-          css: {
-            maxWidth: '100%',
-          }
-        }
-      }
+      fontSize: { '2xs': ['11px', '15px'] },
+      spacing: { 8.5: '2.125rem', 9.5: '2.375rem' },
+      borderRadius: { xs: '2px' },
+      boxShadow: { xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)' },
+      backdropBlur: { xs: '2px' },
+      borderWidth: { 3: '3px' },
     },
   },
-  plugins: [],
-}
+  plugins: [
+    ({ addUtilities }) =>
+      addUtilities({
+        '.scrollbar-none': { 'scrollbar-width': 'none', '&::-webkit-scrollbar': { display: 'none' } },
+      }),
+  ],
+};

@@ -9,4 +9,3 @@ export { useFormattingActions } from './useFormattingActions';
 export { useDocumentOutline } from './useDocumentOutline';
 export { useWorkspaceProject } from './useWorkspaceProject';
 export { useGlobalKeybindings } from './useGlobalKeybindings';
-export { useHeaderActions } from './useHeaderActions';

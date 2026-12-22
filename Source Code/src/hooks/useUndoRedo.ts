@@ -1,103 +1,70 @@
-import { useState, useRef, useCallback } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 interface TabHistory {
   past: string[];
   future: string[];
 }
 
-export function useUndoRedo(activeTabId: string) {
-  const [historyByTabId, setHistoryByTabId] = useState<Record<string, TabHistory>>({});
-  const lastEditTimeRef = useRef<number>(0);
-  const baselineSnapshotRef = useRef<string | null>(null);
+const MAX_ENTRIES = 100;
+const TYPING_PAUSE_MS = 800;
+const EMPTY: TabHistory = { past: [], future: [] };
 
-  const canUndo = (historyByTabId[activeTabId]?.past.length || 0) > 0;
-  const canRedo = (historyByTabId[activeTabId]?.future.length || 0) > 0;
+/** Per-tab undo and redo. Edits less than 800 ms apart are undone as one step. */
+export function useUndoRedo() {
+  const [histories, setHistories] = useState<Record<string, TabHistory>>({});
+  const historiesRef = useRef(histories);
+  const lastEditRef = useRef<Record<string, number>>({});
+
+  const store = useCallback((next: Record<string, TabHistory>) => {
+    historiesRef.current = next;
+    setHistories(next);
+  }, []);
 
   const recordEdit = useCallback(
-    (tabId: string, prevContent: string) => {
+    (tabId: string, previous: string) => {
       const now = Date.now();
-      const timeSinceLastEdit = now - lastEditTimeRef.current;
-
-      if (timeSinceLastEdit > 800 || baselineSnapshotRef.current === null) {
-        baselineSnapshotRef.current = prevContent;
-        setHistoryByTabId((prev) => {
-          const tabHistory = prev[tabId] || { past: [], future: [] };
-          return {
-            ...prev,
-            [tabId]: {
-              past: [...tabHistory.past.slice(-29), prevContent],
-              future: [],
-            },
-          };
-        });
-      }
-      lastEditTimeRef.current = now;
+      const history = historiesRef.current[tabId] ?? EMPTY;
+      const isNewStep = now - (lastEditRef.current[tabId] ?? 0) > TYPING_PAUSE_MS;
+      lastEditRef.current[tabId] = now;
+      if (!isNewStep && history.future.length === 0) return;
+      const past = isNewStep ? [...history.past, previous].slice(-MAX_ENTRIES) : history.past;
+      store({ ...historiesRef.current, [tabId]: { past, future: [] } });
     },
-    []
+    [store]
   );
 
   const undo = useCallback(
-    (currentContent: string, onApply: (content: string) => void) => {
-      const tabHistory = historyByTabId[activeTabId] || { past: [], future: [] };
-      if (tabHistory.past.length === 0) return;
-
-      const previous = tabHistory.past[tabHistory.past.length - 1];
-      const newPast = tabHistory.past.slice(0, -1);
-
-      baselineSnapshotRef.current = null;
-      lastEditTimeRef.current = 0;
-
-      setHistoryByTabId((prev) => ({
-        ...prev,
-        [activeTabId]: {
-          past: newPast,
-          future: [currentContent, ...tabHistory.future.slice(-29)],
-        },
-      }));
-
-      onApply(previous);
+    (tabId: string, current: string, apply: (content: string) => void) => {
+      const { past, future } = historiesRef.current[tabId] ?? EMPTY;
+      if (past.length === 0) return;
+      lastEditRef.current[tabId] = 0;
+      store({ ...historiesRef.current, [tabId]: { past: past.slice(0, -1), future: [current, ...future] } });
+      apply(past[past.length - 1]);
     },
-    [activeTabId, historyByTabId]
+    [store]
   );
 
   const redo = useCallback(
-    (currentContent: string, onApply: (content: string) => void) => {
-      const tabHistory = historyByTabId[activeTabId] || { past: [], future: [] };
-      if (tabHistory.future.length === 0) return;
-
-      const next = tabHistory.future[0];
-      const newFuture = tabHistory.future.slice(1);
-
-      baselineSnapshotRef.current = null;
-      lastEditTimeRef.current = 0;
-
-      setHistoryByTabId((prev) => ({
-        ...prev,
-        [activeTabId]: {
-          past: [...tabHistory.past.slice(-29), currentContent],
-          future: newFuture,
-        },
-      }));
-
-      onApply(next);
+    (tabId: string, current: string, apply: (content: string) => void) => {
+      const { past, future } = historiesRef.current[tabId] ?? EMPTY;
+      if (future.length === 0) return;
+      lastEditRef.current[tabId] = 0;
+      store({ ...historiesRef.current, [tabId]: { past: [...past, current], future: future.slice(1) } });
+      apply(future[0]);
     },
-    [activeTabId, historyByTabId]
+    [store]
   );
 
-  const clearOtherHistories = useCallback((keepTabId: string) => {
-    setHistoryByTabId((prev) => {
-      const copy: Record<string, TabHistory> = {};
-      if (prev[keepTabId]) copy[keepTabId] = prev[keepTabId];
-      return copy;
-    });
-  }, []);
+  const clearHistories = useCallback(
+    (closedTabIds: string[]) => {
+      closedTabIds.forEach((id) => delete lastEditRef.current[id]);
+      store(Object.fromEntries(Object.entries(historiesRef.current).filter(([id]) => !closedTabIds.includes(id))));
+    },
+    [store]
+  );
 
-  return {
-    canUndo,
-    canRedo,
-    recordEdit,
-    undo,
-    redo,
-    clearOtherHistories,
-  };
+  const canUndo = (tabId: string) => (histories[tabId]?.past.length ?? 0) > 0;
+  const canRedo = (tabId: string) => (histories[tabId]?.future.length ?? 0) > 0;
+
+  return { canUndo, canRedo, recordEdit, undo, redo, clearHistories };
 }

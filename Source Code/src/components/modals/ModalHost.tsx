@@ -1,59 +1,56 @@
 import React from 'react';
 import { useViewer } from '../../context/ViewerContext';
-import { InsertTableModal } from './InsertTableModal';
-import { InsertImageModal } from './InsertImageModal';
-import { InsertMathModal } from './InsertMathModal';
-import { InsertCalloutModal } from './InsertCalloutModal';
-import { InsertLinkModal } from './InsertLinkModal';
-import { InsertEmojiModal } from './InsertEmojiModal';
-import { InsertSymbolModal } from './InsertSymbolModal';
-import { InsertReferenceModal } from './InsertReferenceModal';
+import { ActiveModalType } from '../../types';
+import { AddCommentModal } from '../comments/AddCommentModal';
+import { SearchBar } from '../search/SearchBar';
 import { AddReferenceMaterialModal } from './AddReferenceMaterialModal';
+import { CommandPaletteModal } from './CommandPaletteModal';
+import { ConvertDocumentModal } from './ConvertDocumentModal';
+import { GoToLineModal } from './GoToLineModal';
+import { InsertCalloutModal } from './InsertCalloutModal';
+import { InsertEmojiModal } from './InsertEmojiModal';
+import { InsertImageModal } from './InsertImageModal';
+import { InsertLinkModal } from './InsertLinkModal';
+import { InsertMathModal } from './InsertMathModal';
+import { InsertReferenceModal } from './InsertReferenceModal';
+import { InsertSymbolModal } from './InsertSymbolModal';
+import { InsertTableModal } from './InsertTableModal';
+import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
 import { PackageManagerModal } from './PackageManagerModal';
 import { ProjectSettingsModal } from './ProjectSettingsModal';
+import { SettingsModal } from './SettingsModal';
 import { VersionHistoryModal } from './VersionHistoryModal';
-import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
-import { ConvertDocumentModal } from './ConvertDocumentModal';
-import { CommandPaletteModal } from './CommandPaletteModal';
-import { SettingsModal } from '../SettingsModal';
-import { SearchBar } from '../SearchBar';
-import { AddCommentModal } from '../AddCommentModal';
 
-/**
- * Unified ModalHost
- * Orchestrates and conditionally mounts all application modal dialogs and overlays
- * based on activeModal, isSearchOpen, isSettingsOpen, and activeCommentTarget.
- */
+const MODALS: Record<NonNullable<ActiveModalType>, React.FC> = {
+  table: InsertTableModal,
+  image: InsertImageModal,
+  math: InsertMathModal,
+  callout: InsertCalloutModal,
+  link: InsertLinkModal,
+  emoji: InsertEmojiModal,
+  symbol: InsertSymbolModal,
+  reference: InsertReferenceModal,
+  'reference-detail': AddReferenceMaterialModal,
+  packages: PackageManagerModal,
+  projectSettings: ProjectSettingsModal,
+  versionHistory: VersionHistoryModal,
+  shortcuts: KeyboardShortcutsModal,
+  convert: ConvertDocumentModal,
+  commandPalette: CommandPaletteModal,
+  goToLine: GoToLineModal,
+};
+
+/** Mounts whichever dialog is open */
 export const ModalHost: React.FC = () => {
-  const { activeModal, isSearchOpen, isSettingsOpen, activeCommentTarget } = useViewer();
+  const { activeModal, isSearchOpen, isHomeOpen, isSettingsOpen, activeCommentTarget } = useViewer();
+  const ActiveModal = activeModal && MODALS[activeModal];
 
   return (
     <>
-      {/* Global In-Document Search & Replace Bar */}
-      {isSearchOpen && <SearchBar />}
-
-      {/* Global Viewer Preferences & Settings Modal */}
+      {isSearchOpen && !isHomeOpen && <SearchBar />}
       {isSettingsOpen && <SettingsModal />}
-
-      {/* Inline Document Comment / Annotation Modal */}
-      {activeCommentTarget !== null && <AddCommentModal />}
-
-      {/* Contextual Active Dialogs */}
-      {activeModal === 'table' && <InsertTableModal />}
-      {activeModal === 'image' && <InsertImageModal />}
-      {activeModal === 'math' && <InsertMathModal />}
-      {activeModal === 'callout' && <InsertCalloutModal />}
-      {activeModal === 'link' && <InsertLinkModal />}
-      {activeModal === 'emoji' && <InsertEmojiModal />}
-      {activeModal === 'symbol' && <InsertSymbolModal />}
-      {activeModal === 'reference' && <InsertReferenceModal />}
-      {activeModal === 'reference-detail' && <AddReferenceMaterialModal />}
-      {activeModal === 'packages' && <PackageManagerModal />}
-      {activeModal === 'projectSettings' && <ProjectSettingsModal />}
-      {activeModal === 'versionHistory' && <VersionHistoryModal />}
-      {activeModal === 'shortcuts' && <KeyboardShortcutsModal />}
-      {activeModal === 'convert' && <ConvertDocumentModal />}
-      {activeModal === 'commandPalette' && <CommandPaletteModal />}
+      {activeCommentTarget && <AddCommentModal />}
+      {ActiveModal && <ActiveModal />}
     </>
   );
 };

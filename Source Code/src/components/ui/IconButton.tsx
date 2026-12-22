@@ -53,7 +53,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
         disabled={disabled}
         title={tooltip || title}
         aria-label={tooltip || title}
-        className={`inline-flex items-center justify-center transition-all select-none focus-visible:outline-none focus-visible:ring-1.5 focus-visible:ring-blue-500/60 disabled:opacity-40 disabled:pointer-events-none cursor-pointer shrink-0 ${sizeClasses} ${variantClasses} ${activeOverride} ${className}`}
+        className={`inline-flex items-center justify-center transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 disabled:opacity-40 disabled:pointer-events-none cursor-pointer shrink-0 ${sizeClasses} ${variantClasses} ${activeOverride} ${className}`}
         {...props}
       >
         {icon}

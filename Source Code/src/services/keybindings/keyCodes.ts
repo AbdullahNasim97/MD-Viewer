@@ -1,73 +1,65 @@
-// Key code parser and platform normalizer
-
 export const isMac =
-  typeof navigator !== 'undefined' &&
-  /Mac|iPod|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
-/**
- * Normalizes a single keyboard event into a standardized chord string,
- * e.g., 'Ctrl+S', 'Ctrl+Shift+P', 'Alt+Down', 'Shift+Alt+F', 'Ctrl+K'.
- */
+const MODIFIERS = ['Ctrl', 'Alt', 'Shift', 'Meta'];
+
+const KEY_NAMES: Record<string, string> = {
+  ' ': 'Space',
+  ArrowUp: 'Up',
+  ArrowDown: 'Down',
+  ArrowLeft: 'Left',
+  ArrowRight: 'Right',
+};
+
+/** Physical keys whose character changes with Shift, by KeyboardEvent.code */
+const PUNCTUATION: Record<string, string> = {
+  BracketLeft: '[',
+  BracketRight: ']',
+  Backslash: '\\',
+  Slash: '/',
+  Equal: '=',
+  Minus: '-',
+  Comma: ',',
+  Period: '.',
+  NumpadAdd: '=',
+  NumpadSubtract: '-',
+};
+
+function keyName(e: KeyboardEvent): string {
+  // With Shift held, e.key is the shifted character ("+", "{", "!"): use the physical key
+  if (e.shiftKey || e.code.startsWith('Numpad')) {
+    if (PUNCTUATION[e.code]) return PUNCTUATION[e.code];
+    if (/^(Digit|Numpad)\d$/.test(e.code)) return e.code.slice(-1);
+  }
+  const key = KEY_NAMES[e.key] ?? e.key;
+  return key.length === 1 ? key.toUpperCase() : key;
+}
+
+/** 'Ctrl+S', 'Ctrl+Shift+P', 'Alt+Down'; empty when only a modifier is pressed */
 export function eventToChord(e: KeyboardEvent): string {
-  const parts: string[] = [];
-
-  // Order: Ctrl, Alt, Shift, Meta
-  if (e.ctrlKey) parts.push('Ctrl');
-  if (e.altKey) parts.push('Alt');
-  if (e.shiftKey) parts.push('Shift');
-  if (e.metaKey) parts.push('Meta');
-
-  let key = e.key;
-
-  // Ignore modifier-only key events
-  if (['Control', 'Shift', 'Alt', 'Meta'].includes(key)) {
-    return '';
-  }
-
-  // Normalize key representations
-  if (key === ' ') key = 'Space';
-  else if (key === 'ArrowUp') key = 'Up';
-  else if (key === 'ArrowDown') key = 'Down';
-  else if (key === 'ArrowLeft') key = 'Left';
-  else if (key === 'ArrowRight') key = 'Right';
-  else if (key === 'Escape') key = 'Escape';
-  else if (key === 'Enter') key = 'Enter';
-  else if (key === 'Tab') key = 'Tab';
-  else if (key === 'Backspace') key = 'Backspace';
-  else if (key === 'Delete') key = 'Delete';
-  else if (key.length === 1) key = key.toUpperCase();
-
-  parts.push(key);
-  return parts.join('+');
+  if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'].includes(e.key)) return '';
+  const held = [e.ctrlKey, e.altKey, e.shiftKey, e.metaKey];
+  return [...MODIFIERS.filter((_, i) => held[i]), keyName(e)].join('+');
 }
 
-/**
- * Resolves a platform-neutral chord (e.g., 'Mod+S') to the current platform.
- * On Windows/Linux: 'Mod+S' -> 'Ctrl+S'
- * On macOS: 'Mod+S' -> 'Meta+S'
- */
+/** Resolves 'Mod' for this platform and puts modifiers in one fixed order */
 export function normalizeChord(chord: string): string {
-  const primaryMod = isMac ? 'Meta' : 'Ctrl';
+  const aliases: Record<string, string> = { Mod: isMac ? 'Meta' : 'Ctrl', Cmd: 'Meta', Opt: 'Alt' };
   return chord
-    .replace(/\bMod\b/g, primaryMod)
-    .replace(/\bCmd\b/g, 'Meta')
-    .replace(/\bOpt\b/g, 'Alt')
-    .trim();
+    .trim()
+    .split(/\s+/)
+    .map((stroke) => {
+      const parts = stroke.split('+').map((part) => aliases[part] ?? part);
+      const key = parts.filter((part) => !MODIFIERS.includes(part));
+      return [...MODIFIERS.filter((m) => parts.includes(m)), ...key].join('+');
+    })
+    .join(' ');
 }
 
-/**
- * Converts a chord string to human-friendly display label,
- * e.g., 'Ctrl+K Ctrl+S' on Mac becomes '⌘K ⌘S' or 'Ctrl+K Ctrl+S' on Windows.
- */
+/** 'Mod+S' as the user reads it: 'Ctrl+S', or '⌘S' on macOS */
 export function formatChordForDisplay(chord: string): string {
-  if (!chord) return '';
-  if (isMac) {
-    return chord
-      .replace(/\bMeta\b/g, '⌘')
-      .replace(/\bCtrl\b/g, '⌃')
-      .replace(/\bAlt\b/g, '⌥')
-      .replace(/\bShift\b/g, '⇧')
-      .replace(/\+/g, '');
-  }
-  return chord;
+  const normalized = normalizeChord(chord);
+  if (!isMac) return normalized;
+  const symbols: Record<string, string> = { Meta: '⌘', Ctrl: '⌃', Alt: '⌥', Shift: '⇧' };
+  return normalized.replace(/Meta|Ctrl|Alt|Shift/g, (m) => symbols[m]).replace(/\+/g, '');
 }

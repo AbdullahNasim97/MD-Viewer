@@ -28,7 +28,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     // Base styling: flat matte, crisp borders, subtle transitions
     const baseClasses =
-      'inline-flex items-center justify-center font-medium transition-all select-none focus-visible:outline-none focus-visible:ring-1.5 focus-visible:ring-blue-500/60 disabled:opacity-45 disabled:pointer-events-none cursor-pointer';
+      'inline-flex items-center justify-center font-medium transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 disabled:opacity-45 disabled:pointer-events-none cursor-pointer';
 
     // Size variants
     const sizeClasses = {

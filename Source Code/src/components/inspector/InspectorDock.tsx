@@ -3,7 +3,7 @@ import { useViewer } from '../../context/ViewerContext';
 import { InspectorHeader } from './InspectorHeader';
 import { OutlineNavigator } from './OutlineNavigator';
 import { ProjectExplorer } from './ProjectExplorer';
-import { CommentsPanel } from '../CommentsPanel';
+import { CommentsPanel } from '../comments/CommentsPanel';
 import { InspectorStatsFooter } from './InspectorStatsFooter';
 
 export const InspectorDock: React.FC = () => {
@@ -13,6 +13,7 @@ export const InspectorDock: React.FC = () => {
     rightPanelTab,
     setRightPanelTab,
     activeFileComments,
+    settings,
   } = useViewer();
 
   if (!isRightPanelOpen) return null;
@@ -31,14 +32,10 @@ export const InspectorDock: React.FC = () => {
       <div className="flex-1 flex flex-col overflow-hidden">
         {rightPanelTab === 'outline' && <OutlineNavigator />}
         {rightPanelTab === 'explorer' && <ProjectExplorer />}
-        {rightPanelTab === 'comments' && (
-          <div className="flex-1 overflow-y-auto">
-            <CommentsPanel />
-          </div>
-        )}
+        {rightPanelTab === 'comments' && <CommentsPanel />}
       </div>
 
-      <InspectorStatsFooter />
+      {settings.showWordCount && <InspectorStatsFooter />}
     </aside>
   );
 };

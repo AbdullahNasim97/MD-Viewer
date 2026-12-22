@@ -9,7 +9,7 @@ export type CommentTag = 'note' | 'todo' | 'question' | 'important' | 'idea' | '
 
 export interface CommentAnnotation {
   id: string;
-  fileKey: string; // Document path or ID
+  fileKey: string; // Document path, or tab ID for an unsaved document
   line?: number; // Target line number (if block/line comment)
   selectedText?: string; // Target highlighted text (if selection comment)
   comment: string;
@@ -52,6 +52,7 @@ export interface ViewerSettings {
   fontFamily: 'sans' | 'serif' | 'mono';
   contentWidth: 'narrow' | 'standard' | 'wide' | 'full';
   lineNumbers: boolean;
+  wordWrap: boolean;
   editorFontSize?: 'sm' | 'default' | 'lg' | 'xl';
   showWordCount: boolean;
   autoSave: boolean;
@@ -79,7 +80,7 @@ export type ActiveModalType =
   | 'packages'
   | 'projectSettings'
   | 'versionHistory'
-  | 'symbolPalette'
+  | 'goToLine'
   | 'shortcuts'
   | 'convert'
   | 'commandPalette'

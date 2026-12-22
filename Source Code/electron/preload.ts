@@ -1,4 +1,5 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webFrame, webUtils } from 'electron';
+import type { OpenDirectoryResult } from '../src/types';
 
 export interface OpenedFile {
   path: string;
@@ -6,17 +7,36 @@ export interface OpenedFile {
   content: string;
 }
 
+export type ReadFileResult =
+  | (OpenedFile & { success: true; error?: undefined })
+  | { success: false; error: string };
+
+export interface SaveResult {
+  success: boolean;
+  path?: string;
+  name?: string;
+  error?: string;
+  canceled?: boolean;
+}
+
 export interface ElectronAPI {
   openFileDialog: () => Promise<OpenedFile[] | null>;
-  readFile: (filePath: string) => Promise<{ path: string; name: string; content: string; success: boolean; error?: string }>;
-  saveFile: (data: { filePath?: string; content: string }) => Promise<{ success: boolean; path?: string; name?: string; error?: string; canceled?: boolean }>;
-  saveFileAs: (data: { defaultName: string; content: string }) => Promise<{ success: boolean; path?: string; name?: string; error?: string; canceled?: boolean }>;
-  exportPdf: () => Promise<{ success: boolean; path?: string; error?: string; canceled?: boolean }>;
-  exportHtml: (data: { htmlContent: string; defaultName: string }) => Promise<{ success: boolean; path?: string; error?: string; canceled?: boolean }>;
-  exportDocx: (data: { htmlContent: string; defaultName: string }) => Promise<{ success: boolean; path?: string; error?: string; canceled?: boolean }>;
+  /** silent: fail instead of asking the user when the path has not been granted */
+  readFile: (filePath: string, options?: { silent?: boolean }) => Promise<ReadFileResult>;
+  /** Reads a dropped or picked File from its real path; null when it has none */
+  readDroppedFile: (file: File) => Promise<ReadFileResult | null>;
+  confirmUnsaved: (name: string) => Promise<'save' | 'discard' | 'cancel'>;
+  /** Uses the system spell checker; the languages come from Windows */
+  checkSpelling: (word: string) => { isMisspelled: boolean; suggestions: string[] };
+  toggleFullScreen: () => Promise<void>;
+  saveFile: (data: { filePath: string; content: string }) => Promise<SaveResult>;
+  saveFileAs: (data: { defaultName: string; content: string }) => Promise<SaveResult>;
+  exportPdf: (defaultName?: string) => Promise<SaveResult>;
+  exportHtml: (data: { htmlContent: string; defaultName: string }) => Promise<SaveResult>;
+  exportDocx: (data: { htmlContent: string; defaultName: string }) => Promise<SaveResult>;
   setTitle: (title: string) => Promise<void>;
   onFileOpenedFromSystem: (callback: (file: OpenedFile) => void) => () => void;
-  openDirectoryDialog: () => Promise<any | null>;
+  openDirectoryDialog: () => Promise<OpenDirectoryResult | null>;
   // Window controls & External link opener
   minimizeWindow: () => Promise<void>;
   maximizeWindow: () => Promise<void>;
@@ -30,19 +50,28 @@ export interface ElectronAPI {
 const api: ElectronAPI = {
   openFileDialog: () => ipcRenderer.invoke('dialog:openFile'),
   openDirectoryDialog: () => ipcRenderer.invoke('dialog:openDirectory'),
-  readFile: (filePath: string) => ipcRenderer.invoke('file:read', filePath),
+  readFile: (filePath, options) => ipcRenderer.invoke('file:read', filePath, options),
+  readDroppedFile: async (file) => {
+    const filePath = webUtils.getPathForFile(file);
+    return filePath ? ipcRenderer.invoke('file:readDropped', filePath) : null;
+  },
+  confirmUnsaved: (name) => ipcRenderer.invoke('dialog:confirmUnsaved', name),
+  checkSpelling: (word) => {
+    const isMisspelled = webFrame.isWordMisspelled(word);
+    return { isMisspelled, suggestions: isMisspelled ? webFrame.getWordSuggestions(word).slice(0, 5) : [] };
+  },
+  toggleFullScreen: () => ipcRenderer.invoke('window:toggleFullScreen'),
   saveFile: (data) => ipcRenderer.invoke('file:save', data),
   saveFileAs: (data) => ipcRenderer.invoke('file:saveAs', data),
-  exportPdf: () => ipcRenderer.invoke('dialog:exportPdf'),
+  exportPdf: (defaultName) => ipcRenderer.invoke('dialog:exportPdf', defaultName),
   exportHtml: (data) => ipcRenderer.invoke('dialog:exportHtml', data),
   exportDocx: (data) => ipcRenderer.invoke('dialog:exportDocx', data),
   setTitle: (title: string) => ipcRenderer.invoke('app:setTitle', title),
   onFileOpenedFromSystem: (callback: (file: OpenedFile) => void) => {
     const subscription = (_event: any, file: OpenedFile) => callback(file);
     ipcRenderer.on('file:opened-from-system', subscription);
-    return () => {
-      ipcRenderer.removeListener('file:opened-from-system', subscription);
-    };
+    ipcRenderer.send('app:listening');
+    return () => void ipcRenderer.removeListener('file:opened-from-system', subscription);
   },
   minimizeWindow: () => ipcRenderer.invoke('window:minimize'),
   maximizeWindow: () => ipcRenderer.invoke('window:maximize'),
@@ -53,9 +82,7 @@ const api: ElectronAPI = {
   onMaximizedChange: (callback: (isMaximized: boolean) => void) => {
     const subscription = (_event: any, isMax: boolean) => callback(isMax);
     ipcRenderer.on('window:maximized-change', subscription);
-    return () => {
-      ipcRenderer.removeListener('window:maximized-change', subscription);
-    };
+    return () => void ipcRenderer.removeListener('window:maximized-change', subscription);
   },
 };
 

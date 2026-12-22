@@ -13,7 +13,7 @@ export const ProjectExplorer: React.FC = () => {
       <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-xs text-neutral-500">
         <FolderTree className="w-10 h-10 text-neutral-300 dark:text-neutral-600 mb-3 stroke-[1.5]" />
         <p className="font-semibold text-neutral-700 dark:text-neutral-300 mb-1">No Folder Open</p>
-        <p className="text-[11px] text-neutral-400 mb-4">Open a workspace project directory to browse research documents.</p>
+        <p className="text-[11px] text-muted mb-4">Open a folder to browse its documents here.</p>
         <Button variant="primary" size="sm" onClick={openWorkspaceFolder} icon={<FolderPlus className="w-3.5 h-3.5" />}>
           Open Folder
         </Button>
@@ -31,7 +31,7 @@ export const ProjectExplorer: React.FC = () => {
           <button
             onClick={createNewDocument}
             className="p-1 rounded hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
-            title="New File in Project"
+            title="New document"
           >
             <FilePlus className="w-3.5 h-3.5" />
           </button>

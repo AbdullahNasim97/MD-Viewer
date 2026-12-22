@@ -4,15 +4,14 @@ import { useViewer } from '../context/ViewerContext';
 import { isLatexDocument } from '../utils/formatDetector';
 
 export const WordStatusBar: React.FC<{ chordStatusText?: string | null }> = ({ chordStatusText }) => {
-  const { activeDocument, viewMode, setViewMode, zoomLevel, setZoomLevel, isAutoSaving, lastAutoSaveTime, setActiveModal } = useViewer();
+  const { activeDocument, viewMode, setViewMode, zoomLevel, setZoomLevel, isAutoSaving, settings, setActiveModal } = useViewer();
 
   const text = activeDocument?.content || '';
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   const chars = text.length;
-  const totalPages = Math.max(1, Math.ceil(words / 400));
 
   return (
-    <footer className="no-print h-7 border-t border-neutral-200/80 dark:border-[#222732] bg-neutral-100/90 dark:bg-[#12151b] select-none flex items-center justify-between px-3 text-[11px] text-neutral-500 dark:text-neutral-400 z-30 transition-colors">
+    <footer className="no-print h-7 border-t border-neutral-200/80 dark:border-[#222732] bg-neutral-100/90 dark:bg-[#12151b] select-none flex items-center justify-between px-3 text-[11px] text-muted z-30 transition-colors">
       <div className="flex items-center space-x-3">
         {chordStatusText ? (
           <div className="flex items-center space-x-1.5 text-blue-600 dark:text-blue-400 font-medium animate-pulse">
@@ -20,19 +19,21 @@ export const WordStatusBar: React.FC<{ chordStatusText?: string | null }> = ({ c
             <span>{chordStatusText}</span>
           </div>
         ) : (
-          <span>Page 1 of {totalPages} • {words.toLocaleString()} words • {chars.toLocaleString()} chars</span>
+          settings.showWordCount && <span>{words.toLocaleString()} words • {chars.toLocaleString()} characters</span>
         )}
       </div>
 
       <div className="hidden sm:flex items-center space-x-1.5">
         {isAutoSaving ? (
-          <span className="text-blue-500 text-[10px] font-medium">Auto-saving...</span>
-        ) : activeDocument?.isDirty ? (
-          <span className="text-amber-500 text-[10px] font-medium">● Unsaved</span>
+          <span className="text-blue-500 text-[10px] font-medium">Saving...</span>
+        ) : !activeDocument.path ? (
+          <span className="text-amber-700 dark:text-amber-400 text-2xs">Not saved to a file</span>
+        ) : activeDocument.isDirty ? (
+          <span className="text-amber-700 dark:text-amber-400 text-2xs font-medium">● Unsaved</span>
         ) : (
-          <span className="flex items-center space-x-1 text-emerald-600 dark:text-emerald-400 text-[10px]">
+          <span className="flex items-center space-x-1 text-emerald-700 dark:text-emerald-400 text-2xs">
             <CheckCircle2 className="w-3 h-3" />
-            <span>{lastAutoSaveTime ? 'Auto-saved' : 'Saved'}</span>
+            <span>Saved</span>
           </span>
         )}
       </div>
@@ -41,7 +42,7 @@ export const WordStatusBar: React.FC<{ chordStatusText?: string | null }> = ({ c
         <button
           onClick={() => setActiveModal('convert')}
           className="px-1.5 py-0.5 rounded text-[10px] font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-[#202530] flex items-center space-x-1 cursor-pointer"
-          title="Change Language Mode (Ctrl+K M)"
+          title="Convert between Markdown and LaTeX (Ctrl+K M)"
         >
           <FileCode2 className="w-3 h-3 text-blue-500" />
           <span>{isLatexDocument(activeDocument) ? 'LaTeX' : 'Markdown'}</span>
@@ -60,9 +61,9 @@ export const WordStatusBar: React.FC<{ chordStatusText?: string | null }> = ({ c
         </div>
 
         <div className="flex items-center space-x-1.5">
-          <button onClick={() => setZoomLevel((z) => Math.max(50, z - 10))} className="hover:text-neutral-900 dark:hover:text-white"><ZoomOut className="w-3 h-3" /></button>
-          <span className="w-7 text-center font-mono text-[10px] font-semibold">{zoomLevel}%</span>
-          <button onClick={() => setZoomLevel((z) => Math.min(200, z + 10))} className="hover:text-neutral-900 dark:hover:text-white"><ZoomIn className="w-3 h-3" /></button>
+          <button onClick={() => setZoomLevel((z) => Math.max(50, z - 10))} title="Zoom out (Ctrl+-)" aria-label="Zoom out" className="hover:text-neutral-900 dark:hover:text-white"><ZoomOut className="w-3 h-3" /></button>
+          <button onClick={() => setZoomLevel(100)} title="Reset zoom (Ctrl+0)" className="w-8 text-center font-mono text-2xs hover:text-neutral-900 dark:hover:text-white">{zoomLevel}%</button>
+          <button onClick={() => setZoomLevel((z) => Math.min(200, z + 10))} title="Zoom in (Ctrl+=)" aria-label="Zoom in" className="hover:text-neutral-900 dark:hover:text-white"><ZoomIn className="w-3 h-3" /></button>
         </div>
       </div>
     </footer>

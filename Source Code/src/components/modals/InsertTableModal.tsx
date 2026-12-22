@@ -65,7 +65,7 @@ export const InsertTableModal: React.FC = () => {
   const MAX_GRID = 8;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150 select-none">
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn select-none">
       <div className="bg-white dark:bg-[#1b1f27] border border-gray-200 dark:border-[#2e3540] rounded-none shadow-2xl w-full max-w-md overflow-hidden animate-scaleUp">
         {/* Header */}
         <div className="p-4 border-b border-gray-200 dark:border-[#282d37] flex items-center justify-between">

@@ -1,8 +1,8 @@
+import type { ViewerContextType } from '../../context/ViewerContext';
+
 export interface WhenContext {
   editorTextFocus: boolean;
-  searchInputFocus: boolean;
   modalVisible: boolean;
-  hasSelection: boolean;
   isLatex: boolean;
   isMarkdown: boolean;
   inSplitMode: boolean;
@@ -16,43 +16,14 @@ export interface Keybinding {
   title: string;
   category: string;
   mac?: string;
-  linux?: string;
-  isCustom?: boolean;
 }
 
-export interface CommandExecutionContext {
-  editorTextarea: HTMLTextAreaElement | null;
-  activeDocument: {
-    id: string;
-    name: string;
-    content: string;
-    path?: string;
-    isDirty?: boolean;
-  };
-  updateActiveContent: (content: string) => void;
-  insertTextAtCursor: (text: string, wrapSelection?: { prefix: string; suffix: string }) => void;
-  saveCurrentDocument: (saveAs?: boolean) => Promise<boolean>;
-  openWorkspaceFolder: () => Promise<void>;
-  openDocument: (file: { name: string; content: string; path?: string }) => void;
-  createNewDocument: () => void;
-  closeTab: (id: string) => void;
-  closeOtherTabs: (id: string) => void;
-  undo: () => void;
-  redo: () => void;
-  setActiveModal: (modal: any) => void;
-  setIsSearchOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
-  setViewMode: (mode: any) => void;
-  setIsRightPanelOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
-  setRightPanelTab: (tab: any) => void;
-  setZoomLevel: (zoom: number | ((prev: number) => number)) => void;
-  exportToPdf: () => Promise<void>;
-  recompileDocument?: () => void;
-}
+/** Commands act on the app through the same object components get from useViewer() */
+export type CommandExecutionContext = ViewerContextType;
 
 export interface CommandDefinition {
   id: string;
   title: string;
   category: string;
-  description?: string;
-  run: (ctx: CommandExecutionContext) => void | Promise<void>;
+  run: (ctx: CommandExecutionContext) => unknown;
 }

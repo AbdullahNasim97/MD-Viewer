@@ -35,6 +35,8 @@ export default defineConfig({
             outDir: 'dist-electron',
             rollupOptions: {
               external: ['electron'],
+              // Sandboxed preload scripts must be CommonJS
+              output: { format: 'cjs', entryFileNames: 'preload.cjs' },
             },
           },
         },

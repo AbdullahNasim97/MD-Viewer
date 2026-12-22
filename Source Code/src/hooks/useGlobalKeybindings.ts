@@ -1,141 +1,65 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
-import { useViewer } from '../context/ViewerContext';
+import { useEffect, useRef, useState } from 'react';
+import { useViewer, ViewerContextType } from '../context/ViewerContext';
+import { ChordStateMachine, commandRegistry, WhenContext } from '../services/keybindings';
 import { isLatexDocument } from '../utils/formatDetector';
-import {
-  ChordStateMachine,
-  commandRegistry,
-  WhenContext,
-  CommandExecutionContext,
-} from '../services/keybindings';
 
-export function useGlobalKeybindings(options?: {
-  recompileDocument?: () => void;
-}) {
+function currentContext(viewer: ViewerContextType): WhenContext {
+  const editor = viewer.editorTextareaRef.current;
+  const isLatex = isLatexDocument(viewer.activeDocument);
+  return {
+    editorTextFocus: editor !== null && document.activeElement === editor,
+    modalVisible: viewer.activeModal !== null || viewer.isSettingsOpen || viewer.activeCommentTarget !== null,
+    isLatex,
+    isMarkdown: !isLatex,
+    inSplitMode: viewer.viewMode === 'split' && !viewer.isHomeOpen,
+  };
+}
+
+/** Undo and redo in a dialog or search field belong to that field, not to the document */
+const isOtherTextField = (viewer: ViewerContextType, target: EventTarget | null) =>
+  target !== viewer.editorTextareaRef.current &&
+  (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement);
+
+/** Runs commands from the keyboard, including two-step chords such as Ctrl+K M */
+export function useGlobalKeybindings() {
   const viewer = useViewer();
+  const viewerRef = useRef(viewer);
+  viewerRef.current = viewer;
   const [pendingChordText, setPendingChordText] = useState<string | null>(null);
 
-  const stateMachineRef = useRef<ChordStateMachine>(new ChordStateMachine());
-
-  // Listen to status changes from the chord state machine
   useEffect(() => {
-    const sm = stateMachineRef.current;
-    const unsubscribe = sm.onStatusChange((status) => {
-      setPendingChordText(status);
-    });
-    return () => {
-      unsubscribe();
-      sm.reset();
-    };
-  }, []);
+    const chords = new ChordStateMachine();
+    const unsubscribe = chords.onStatusChange(setPendingChordText);
 
-  // Compute the current active WhenContext
-  const getActiveWhenContext = (): WhenContext => {
-    const activeEl = document.activeElement;
-    const isEditorFocused =
-      activeEl !== null && activeEl === viewer.editorTextareaRef.current;
-    const isSearchFocused =
-      activeEl !== null &&
-      (activeEl.classList.contains('search-input') ||
-        activeEl.getAttribute('data-context') === 'search');
-    const isModalVisible =
-      viewer.activeModal !== null ||
-      viewer.isSettingsOpen ||
-      viewer.isSearchOpen ||
-      viewer.activeCommentTarget !== null;
-
-    const isLatex = isLatexDocument(viewer.activeDocument);
-
-    let hasSelection = false;
-    if (viewer.editorTextareaRef.current) {
-      const ta = viewer.editorTextareaRef.current;
-      hasSelection = ta.selectionStart !== ta.selectionEnd;
-    }
-
-    return {
-      editorTextFocus: isEditorFocused,
-      searchInputFocus: isSearchFocused,
-      modalVisible: isModalVisible,
-      hasSelection,
-      isLatex,
-      isMarkdown: !isLatex,
-      inSplitMode: viewer.viewMode === 'split',
-    };
-  };
-
-  // Build command execution context
-  const executionContext: CommandExecutionContext = useMemo(
-    () => ({
-      editorTextarea: viewer.editorTextareaRef.current,
-      activeDocument: viewer.activeDocument,
-      updateActiveContent: viewer.updateActiveContent,
-      insertTextAtCursor: viewer.insertTextAtCursor,
-      saveCurrentDocument: viewer.saveCurrentDocument,
-      openWorkspaceFolder: viewer.openWorkspaceFolder,
-      openDocument: viewer.openDocument,
-      createNewDocument: viewer.createNewDocument,
-      closeTab: viewer.closeTab,
-      closeOtherTabs: viewer.closeOtherTabs,
-      undo: viewer.undo,
-      redo: viewer.redo,
-      setActiveModal: viewer.setActiveModal,
-      setIsSearchOpen: viewer.setIsSearchOpen,
-      setViewMode: viewer.setViewMode,
-      setIsRightPanelOpen: viewer.setIsRightPanelOpen,
-      setRightPanelTab: viewer.setRightPanelTab,
-      setZoomLevel: viewer.setZoomLevel,
-      exportToPdf: viewer.exportToPdf,
-      recompileDocument: options?.recompileDocument,
-    }),
-    [viewer, options?.recompileDocument]
-  );
-
-  // Global keydown event listener
-  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const sm = stateMachineRef.current;
-
-      // Feed event into chord state machine
-      const result = sm.processEvent(e);
-
-      // If waiting for second chord key, suppress default action
-      if (result.isHandled && !result.isComplete) {
+      if (e.defaultPrevented) return;
+      const current = viewerRef.current;
+      const { isHandled, isComplete, fullChord } = chords.processEvent(e);
+      if (isHandled && !isComplete) {
         e.preventDefault();
         return;
       }
-
-      // If full chord is ready, resolve and dispatch command
-      if (result.fullChord) {
-        const whenCtx = getActiveWhenContext();
-        const binding = commandRegistry.resolveBinding(result.fullChord, whenCtx);
-
-        if (binding) {
-          e.preventDefault();
-          commandRegistry.dispatch(binding.commandId, executionContext);
-          return;
-        }
-      }
-
-      // Fallback for special non-command keys (e.g. Escape handling)
-      if (e.key === 'Escape') {
-        if (viewer.isHomeOpen) {
-          if (viewer.tabs.length === 0) {
-            if (window.electronAPI?.closeWindow) {
-              window.electronAPI.closeWindow();
-            } else {
-              window.close();
-            }
-          } else {
-            viewer.setIsHomeOpen(false);
-          }
-        }
+      const context = currentContext(current);
+      const binding = fullChord ? commandRegistry.resolveBinding(fullChord, context) : null;
+      if (binding) {
+        if (['undo', 'redo'].includes(binding.commandId) && isOtherTextField(current, e.target)) return;
+        e.preventDefault();
+        // Dialogs own the keyboard while they are open
+        if (!context.modalVisible) void commandRegistry.dispatch(binding.commandId, current);
+      } else if (isHandled) {
+        e.preventDefault(); // unknown second key of a chord: don't type it
+      } else if (e.key === 'Escape' && current.isHomeOpen && !context.modalVisible && current.tabs.length > 0) {
+        current.setIsHomeOpen(false);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [executionContext, viewer]);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      unsubscribe();
+      chords.reset();
+    };
+  }, []);
 
-  return {
-    pendingChordText,
-  };
+  return { pendingChordText };
 }

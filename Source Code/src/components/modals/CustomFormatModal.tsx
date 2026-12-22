@@ -70,7 +70,7 @@ export const CustomFormatModal: React.FC<CustomFormatModalProps> = ({ isOpen, on
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-fadeIn">
       <div className="w-full max-w-2xl bg-white dark:bg-[#161922] border border-gray-200 dark:border-[#262c3a] shadow-2xl rounded-none flex flex-col max-h-[90vh] overflow-hidden select-none">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-[#242936] bg-gray-50/70 dark:bg-[#14161f]">

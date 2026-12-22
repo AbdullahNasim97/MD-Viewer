@@ -6,7 +6,7 @@ export interface UseEditorMeasurementsOptions {
   wordWrap: boolean;
   fontSize: number;
   lineHeight: number;
-  onScroll?: (e: React.UIEvent<HTMLTextAreaElement>) => void;
+  onScroll?: () => void;
   onDismissSuggestions?: () => void;
 }
 
@@ -44,7 +44,7 @@ export function useEditorMeasurements({
   // Measure physical line heights when word wrap is enabled
   useEffect(() => {
     if (!wordWrap) {
-      setLineHeights([]);
+      setLineHeights((prev) => (prev.length ? [] : prev));
       return;
     }
 
@@ -76,12 +76,8 @@ export function useEditorMeasurements({
       syntaxOverlayRef.current.scrollTop = e.currentTarget.scrollTop;
       syntaxOverlayRef.current.scrollLeft = e.currentTarget.scrollLeft;
     }
-    if (onDismissSuggestions) {
-      onDismissSuggestions();
-    }
-    if (onScroll) {
-      onScroll(e);
-    }
+    onDismissSuggestions?.();
+    onScroll?.();
   }, [onScroll, onDismissSuggestions]);
 
   return {

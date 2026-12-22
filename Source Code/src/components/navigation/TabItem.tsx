@@ -23,6 +23,9 @@ export const TabItem: React.FC<TabItemProps> = ({
     <div
       onClick={onSelect}
       onContextMenu={onContextMenu}
+      onAuxClick={(e) => e.button === 1 && onClose(e)}
+      role="tab"
+      aria-selected={isActive}
       className={`group relative flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium border-r border-neutral-200/80 dark:border-[#202530] select-none cursor-pointer transition-colors shrink-0 max-w-[190px] ${
         isActive
           ? 'bg-white dark:bg-[#12151b] text-neutral-900 dark:text-neutral-100 font-semibold border-b-2 border-b-blue-500'
@@ -45,7 +48,7 @@ export const TabItem: React.FC<TabItemProps> = ({
         )}
         <button
           onClick={onClose}
-          className={`p-0.5 rounded hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors ${
+          className={`p-0.5 rounded hover:bg-neutral-200 dark:hover:bg-neutral-700 text-muted hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors ${
             tab.isDirty ? 'hidden group-hover:block' : 'opacity-0 group-hover:opacity-100'
           }`}
           title="Close tab (Ctrl+W)"

@@ -9,67 +9,64 @@ const DEFAULT_SETTINGS: ViewerSettings = {
   fontFamily: 'sans',
   contentWidth: 'standard',
   lineNumbers: true,
+  wordWrap: true,
   showWordCount: true,
   autoSave: true,
   pageMargin: 'normal',
   pageSize: 'a4',
 };
 
-export function useViewerSettings() {
-  const [settings, setSettings] = useState<ViewerSettings>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_SETTINGS_KEY);
-      // Merge so keys added in newer versions fall back to their defaults
-      if (saved) return { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
-    } catch {}
+function loadSettings(): ViewerSettings {
+  try {
+    // Merge so keys added in newer versions fall back to their defaults
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(STORAGE_SETTINGS_KEY) || '{}') };
+  } catch {
     return DEFAULT_SETTINGS;
-  });
+  }
+}
 
-  const [theme, setThemeState] = useState<ThemeMode>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_THEME_KEY) as ThemeMode;
-      if (saved) return saved;
-    } catch {}
-    return 'dark';
-  });
+function store(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // The setting still applies until the app closes
+  }
+}
 
-  const [zoomLevel, setZoomLevel] = useState<number>(100);
+export function useViewerSettings() {
+  const [settings, setSettings] = useState(loadSettings);
+  const [savedTheme, setSavedTheme] = useState<ThemeMode>(
+    () => (localStorage.getItem(STORAGE_THEME_KEY) as ThemeMode | null) ?? 'dark'
+  );
+  /** Used by exports to draw the document in light colours without changing the preference */
+  const [themeOverride, setThemeOverride] = useState<ThemeMode | null>(null);
+  const [zoomLevel, setZoomLevel] = useState(100);
+  const theme = themeOverride ?? savedTheme;
 
-  // Sync theme with HTML root class
-  const setTheme = useCallback((newTheme: ThemeMode) => {
-    setThemeState(newTheme);
-    localStorage.setItem(STORAGE_THEME_KEY, newTheme);
+  const setTheme = useCallback((next: ThemeMode) => {
+    setSavedTheme(next);
+    store(STORAGE_THEME_KEY, next);
   }, []);
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.remove('dark', 'light', 'sepia');
-
-    if (theme === 'system') {
-      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      root.classList.add(isDark ? 'dark' : 'light');
-    } else {
-      root.classList.add(theme);
-    }
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const applied = theme === 'system' ? (systemDark.matches ? 'dark' : 'light') : theme;
+      document.documentElement.classList.remove('dark', 'light', 'sepia');
+      document.documentElement.classList.add(applied);
+    };
+    apply();
+    systemDark.addEventListener('change', apply);
+    return () => systemDark.removeEventListener('change', apply);
   }, [theme]);
 
-  // Persist settings
-  const updateSettings = useCallback((newSettings: Partial<ViewerSettings>) => {
+  const updateSettings = useCallback((changes: Partial<ViewerSettings>) => {
     setSettings((prev) => {
-      const updated = { ...prev, ...newSettings };
-      try {
-        localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(updated));
-      } catch {}
+      const updated = { ...prev, ...changes };
+      store(STORAGE_SETTINGS_KEY, JSON.stringify(updated));
       return updated;
     });
   }, []);
 
-  return {
-    settings,
-    updateSettings,
-    theme,
-    setTheme,
-    zoomLevel,
-    setZoomLevel,
-  };
+  return { settings, updateSettings, theme, setTheme, setThemeOverride, zoomLevel, setZoomLevel };
 }

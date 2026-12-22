@@ -1,67 +1,40 @@
-import { useState, useRef, useCallback } from 'react';
-import { useViewer } from '../context/ViewerContext';
-import { isLatexDocument } from '../utils/formatDetector';
-import {
-  useCodeFolding,
-  useEditorShortcuts,
-  useCodeCompletion,
-  useEditorMeasurements,
-} from '../components/editor';
+import { useMemo } from 'react';
 import { getEditorMetrics } from '../components/editor/editorMetrics';
+import { useCodeCompletion } from '../components/editor/useCodeCompletion';
+import { useEditorMeasurements } from '../components/editor/useEditorMeasurements';
+import { useViewer } from '../context/ViewerContext';
+import { applyTextOperation } from '../services/editing/applyTextOperation';
+import { typingAssist } from '../services/editing/typingAssist';
+import { isLatexDocument } from '../utils/formatDetector';
 
-export function useTechnicalEditor(onScroll?: (e: React.UIEvent<HTMLTextAreaElement>) => void) {
+export function useTechnicalEditor(onScroll?: () => void) {
   const { activeDocument, updateActiveContent, editorTextareaRef, settings } = useViewer();
-  const [wordWrap, setWordWrap] = useState(false);
-  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
-  const [syntaxHighlighting, setSyntaxHighlighting] = useState(true);
-  const editorContainerRef = useRef<HTMLDivElement>(null);
-
+  const { content } = activeDocument;
   const isLatex = isLatexDocument(activeDocument);
-  const docContent = activeDocument?.content ?? '';
-  const lines = docContent ? docContent.split('\n') : [''];
+  const lines = useMemo(() => content.split('\n'), [content]);
+  const metrics = getEditorMetrics(settings.editorFontSize);
 
-  const { foldableBlocks, foldedStarts, toggleFold } = useCodeFolding(lines);
-  const { handleShortcutKeyDown } = useEditorShortcuts(isLatex, updateActiveContent);
-
-  const { style: editorStyle, lineHeight, fontSize } = getEditorMetrics(settings.editorFontSize);
-
-  // Measurements needs a dismiss callback from completion, and completion needs the
-  // gutter ref from measurements; a ref breaks that cycle.
-  const dismissSuggestionsRef = useRef<() => void>();
-  const dismissSuggestions = useCallback(() => dismissSuggestionsRef.current?.(), []);
-
-  const {
-    lineHeights, lineGutterRef, mirrorContainerRef, syntaxOverlayRef, handleScroll,
-  } = useEditorMeasurements({
+  const completion = useCodeCompletion({ editorTextareaRef, isLatex, updateActiveContent });
+  const measurements = useEditorMeasurements({
     editorTextareaRef,
-    docContent,
-    wordWrap,
-    fontSize,
-    lineHeight,
+    docContent: content,
+    wordWrap: settings.wordWrap,
+    fontSize: metrics.fontSize,
+    lineHeight: metrics.lineHeight,
     onScroll,
-    onDismissSuggestions: dismissSuggestions,
+    onDismissSuggestions: completion.dismissSuggestions,
   });
 
-  const {
-    suggestions, selectedIndex, suggestionsPosition, isSuggestionsVisible,
-    setIsSuggestionsVisible, checkForSuggestions, applySuggestion, handleSuggestionsKeyDown,
-  } = useCodeCompletion({ editorTextareaRef, isLatex, updateActiveContent });
-  dismissSuggestionsRef.current = () => setIsSuggestionsVisible(false);
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if (handleSuggestionsKeyDown(e)) return;
-      handleShortcutKeyDown(e, e.currentTarget);
-    },
-    [handleShortcutKeyDown, handleSuggestionsKeyDown]
-  );
-
-  return {
-    isLatex, docContent, lines, wordWrap, setWordWrap, isPaletteOpen, setIsPaletteOpen,
-    syntaxHighlighting, setSyntaxHighlighting, editorContainerRef, lineGutterRef,
-    mirrorContainerRef, syntaxOverlayRef, editorTextareaRef, editorStyle, lineHeight,
-    foldableBlocks, foldedStarts, toggleFold, lineHeights, handleScroll, handleKeyDown,
-    checkForSuggestions, isSuggestionsVisible, setIsSuggestionsVisible,
-    suggestions, selectedIndex, applySuggestion, suggestionsPosition, settings, updateActiveContent,
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (completion.handleSuggestionsKeyDown(e)) return;
+    // Shortcuts belong to the command registry; composing text (IME) must not be touched
+    if (e.ctrlKey || e.metaKey || e.altKey || e.nativeEvent.isComposing) return;
+    const assist = typingAssist(e.key, e.shiftKey);
+    const { value, selectionStart: start, selectionEnd: end } = e.currentTarget;
+    if (!assist({ text: value, start, end })) return;
+    e.preventDefault();
+    applyTextOperation(e.currentTarget, updateActiveContent, assist);
   };
+
+  return { ...completion, ...measurements, metrics, isLatex, content, lines, settings, editorTextareaRef, updateActiveContent, handleKeyDown };
 }

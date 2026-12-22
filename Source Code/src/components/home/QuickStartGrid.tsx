@@ -22,7 +22,7 @@ export const QuickStartGrid: React.FC<QuickStartGridProps> = ({
           <PlusCircle className="w-4 h-4 stroke-[2]" />
         </div>
         <div className="font-semibold text-xs text-neutral-900 dark:text-neutral-100 mb-0.5">New Document</div>
-        <div className="text-[11px] text-neutral-500 dark:text-neutral-400">Blank Markdown / LaTeX buffer</div>
+        <div className="text-[11px] text-neutral-500 dark:text-neutral-400">Start with a blank Markdown page</div>
       </button>
 
       <button
@@ -33,7 +33,7 @@ export const QuickStartGrid: React.FC<QuickStartGridProps> = ({
           <FolderOpen className="w-4 h-4 stroke-[1.75]" />
         </div>
         <div className="font-semibold text-xs text-neutral-900 dark:text-neutral-100 mb-0.5">Open File</div>
-        <div className="text-[11px] text-neutral-500 dark:text-neutral-400">Browse .md or .tex documents</div>
+        <div className="text-[11px] text-neutral-500 dark:text-neutral-400">Markdown, LaTeX or text</div>
       </button>
 
       <button
@@ -44,7 +44,7 @@ export const QuickStartGrid: React.FC<QuickStartGridProps> = ({
           <FolderTree className="w-4 h-4 stroke-[1.75]" />
         </div>
         <div className="font-semibold text-xs text-neutral-900 dark:text-neutral-100 mb-0.5">Open Folder</div>
-        <div className="text-[11px] text-neutral-500 dark:text-neutral-400">Open project workspace directory</div>
+        <div className="text-[11px] text-neutral-500 dark:text-neutral-400">Browse a whole project</div>
       </button>
     </div>
   );

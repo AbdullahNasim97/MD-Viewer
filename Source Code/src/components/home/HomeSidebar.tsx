@@ -1,41 +1,32 @@
 import React from 'react';
-import { Home, BookOpen, FolderOpen, Clock, ArrowLeft, X } from 'lucide-react';
+import { Home, BookOpen, Clock, ArrowLeft } from 'lucide-react';
 import { HomeTab } from '../../hooks/useHomeHub';
 
 export interface HomeSidebarProps {
   activeTab: HomeTab;
   onTabChange: (tab: HomeTab) => void;
-  onBackOrExit: () => void;
+  onBack: () => void;
   hasOpenTabs: boolean;
 }
 
 export const HomeSidebar: React.FC<HomeSidebarProps> = ({
   activeTab,
   onTabChange,
-  onBackOrExit,
+  onBack,
   hasOpenTabs,
 }) => {
   return (
     <aside className="w-56 bg-white dark:bg-[#151821] border-r border-neutral-200/80 dark:border-[#222732] flex flex-col justify-between p-3 shrink-0 select-none">
       <div>
-        <div className="pb-3 border-b border-neutral-200/80 dark:border-[#222732] mb-3">
+        {hasOpenTabs && <div className="pb-3 border-b border-neutral-200/80 dark:border-[#222732] mb-3">
           <button
-            onClick={onBackOrExit}
+            onClick={onBack}
             className="w-full flex items-center space-x-2 px-3 py-1.5 rounded text-xs font-medium bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 transition-colors"
           >
-            {hasOpenTabs ? (
-              <>
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to Editor (Esc)</span>
-              </>
-            ) : (
-              <>
-                <X className="w-3.5 h-3.5 text-rose-500" />
-                <span>Exit Lumina</span>
-              </>
-            )}
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Editor (Esc)</span>
           </button>
-        </div>
+        </div>}
 
         <nav className="space-y-0.5 text-xs">
           <button

@@ -17,7 +17,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
         )}
         <input
           ref={ref}
-          className={`w-full h-8 text-xs bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 border rounded transition-all focus:outline-none focus:ring-1.5 ${
+          className={`w-full h-8 text-xs bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 border rounded transition-all focus:outline-none focus:ring-2 ${
             leadingIcon ? 'pl-8' : 'pl-2.5'
           } ${trailingIcon ? 'pr-8' : 'pr-2.5'} ${
             error

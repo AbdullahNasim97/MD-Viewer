@@ -1,6 +1,6 @@
 const SCHEME_RE = /^[a-z][a-z\d+.-]*:/i;
 const ABSOLUTE_PATH_RE = /^([a-zA-Z]:[\\/]|\/)/;
-const DOCUMENT_EXT_RE = /\.(md|markdown|mdown|mkd|txt|tex|latex|bib)$/i;
+const DOCUMENT_EXT_RE = /\.(md|markdown|mdown|mkd|txt|tex|latex|bib|sty|cls)$/i;
 
 export const isExternalUrl = (href: string) => /^(https?:|mailto:)/i.test(href);
 

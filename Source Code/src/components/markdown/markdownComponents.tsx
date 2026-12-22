@@ -1,29 +1,12 @@
-import React, { createContext, useContext } from 'react';
+import React, { useContext } from 'react';
 import type { Components } from 'react-markdown';
 import type { Element } from 'hast';
 import { toString as hastToString } from 'hast-util-to-string';
-import { MessageSquare, Plus } from 'lucide-react';
-import { CommentAnnotation } from '../../types';
 import { isDocumentPath, isExternalUrl, resolveDocumentPath, toFileUrl } from '../../utils/documentPaths';
 import { CodeBlock } from './CodeBlock';
+import { CommentableParagraph } from './CommentableParagraph';
+import { MarkdownRenderContext } from './markdownContext';
 import { CalloutAlert, isCalloutType } from './CalloutAlert';
-
-export interface MarkdownRenderContextValue {
-  isDark: boolean;
-  documentPath?: string;
-  commentsByLine: Map<number, CommentAnnotation[]>;
-  onAddLineComment: (line: number, text?: string) => void;
-  onJumpToComment: (comment: CommentAnnotation) => void;
-  onOpenLinkedDocument: (path: string) => void;
-}
-
-export const MarkdownRenderContext = createContext<MarkdownRenderContextValue>({
-  isDark: false,
-  commentsByLine: new Map(),
-  onAddLineComment: () => undefined,
-  onJumpToComment: () => undefined,
-  onOpenLinkedDocument: () => undefined,
-});
 
 const scrollToAnchor = (hash: string) => {
   let id = hash;
@@ -96,48 +79,12 @@ const Blockquote: Components['blockquote'] = ({ node: _node, children, ...props 
 };
 
 const Table: Components['table'] = ({ node: _node, children, ...props }) => (
-  <div className="overflow-x-auto my-6 border border-gray-200 dark:border-[#2e3540]">
+  <div className="overflow-x-auto my-6">
     <table className="w-full text-left" {...props}>
       {children}
     </table>
   </div>
 );
-
-const Paragraph: Components['p'] = ({ node, children, ...props }) => {
-  const { commentsByLine, onAddLineComment, onJumpToComment } = useContext(MarkdownRenderContext);
-  const line = node?.position?.start.line;
-  const lineComments = line ? commentsByLine.get(line) : undefined;
-
-  return (
-    <div id={line ? `line-${line}` : undefined} data-line={line} className="relative group/line">
-      {line !== undefined && (
-        <div className="absolute -left-8 top-0.5 flex items-center select-none no-print">
-          {lineComments && lineComments.length > 0 ? (
-            <button
-              onClick={() => onJumpToComment(lineComments[0])}
-              className="flex items-center space-x-0.5 px-1 py-0.5 bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 rounded text-[10px] font-bold border border-blue-300 dark:border-blue-800"
-              title={`${lineComments.length} note(s) on line ${line}`}
-            >
-              <MessageSquare className="w-2.5 h-2.5" />
-              <span>{lineComments.length}</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => onAddLineComment(line, node ? hastToString(node).slice(0, 80) : undefined)}
-              title={`Add Note to Line ${line}`}
-              className="p-1 rounded-full bg-blue-500 hover:bg-blue-600 text-white opacity-0 group-hover/line:opacity-100 transition-opacity cursor-pointer"
-            >
-              <Plus className="w-2.5 h-2.5" />
-            </button>
-          )}
-        </div>
-      )}
-      <p className="m-0 text-gray-800 dark:text-gray-200 leading-relaxed" {...props}>
-        {children}
-      </p>
-    </div>
-  );
-};
 
 export const MARKDOWN_COMPONENTS: Components = {
   a: Link,
@@ -146,5 +93,5 @@ export const MARKDOWN_COMPONENTS: Components = {
   code: InlineCode,
   blockquote: Blockquote,
   table: Table,
-  p: Paragraph,
+  p: CommentableParagraph,
 };
