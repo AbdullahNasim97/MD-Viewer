@@ -52,6 +52,9 @@ export const scanBibtexEntries = (
   }
 };
 
+/** \newblock only marks a pause between the parts of an entry */
+const cleanText = (text: string) => text.replace(/\\(?:newblock|relax)\b/g, '').trim();
+
 /**
  * Handles lines inside a \begin{thebibliography} block.
  */
@@ -65,7 +68,7 @@ export const processThebibliographyLine = (
   if (bMatch) {
     const refNum = references.length + 1;
     const refKey = bMatch[1].trim();
-    const refText = bMatch[2].replace(/\\[a-zA-Z]+/g, '').trim();
+    const refText = cleanText(bMatch[2]);
 
     references.push({
       key: refKey,
@@ -81,6 +84,6 @@ export const processThebibliographyLine = (
       lineNumber: currentLineNum,
     });
   } else if (references.length > 0 && rawLine.length > 0) {
-    references[references.length - 1].text += ' ' + rawLine.replace(/\\[a-zA-Z]+/g, '').trim();
+    references[references.length - 1].text += ' ' + cleanText(rawLine);
   }
 };

@@ -81,50 +81,6 @@ export const MulticolsRenderer: React.FC<{
   );
 };
 
-export const ListRenderer: React.FC<{
-  el: LatexASTNode;
-  doc: ParsedLatexDocument;
-  onJumpToLine: (line?: number) => void;
-}> = ({ el, doc, onJumpToLine }) => {
-  return (
-    <div
-      data-line={el.lineNumber}
-      onDoubleClick={() => onJumpToLine(el.lineNumber)}
-      className="my-2.5 pl-4 space-y-1 break-inside-avoid text-justify"
-    >
-      {el.listItemsParsed && el.listItemsParsed.length > 0 ? (
-        el.listItemsParsed.map((item, i) => (
-          <div key={i} className="flex items-start">
-            {el.listType === 'description' ? (
-              <div className="flex-1">
-                {item.customLabel && (
-                  <strong className="font-bold font-serif mr-1.5 text-black dark:text-gray-100">
-                    {item.customLabel}
-                  </strong>
-                )}
-                <span>{formatInlineLatex(item.text, doc)}</span>
-              </div>
-            ) : (
-              <>
-                <span className="shrink-0 w-6 font-serif font-semibold text-gray-700 dark:text-gray-300">
-                  {item.customLabel || item.numberStr || (el.isOrdered ? `${i + 1}.` : '•')}
-                </span>
-                <div className="flex-1 font-serif">{formatInlineLatex(item.text, doc)}</div>
-              </>
-            )}
-          </div>
-        ))
-      ) : (
-        el.items?.map((item, i) => (
-          <div key={i} className="font-serif">
-            {formatInlineLatex(item, doc)}
-          </div>
-        ))
-      )}
-    </div>
-  );
-};
-
 export const CodeListingRenderer: React.FC<{
   el: LatexASTNode;
   isPrintWhite: boolean;

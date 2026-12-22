@@ -1,18 +1,13 @@
 import { LatexASTNode } from '../types';
 import { extractArg } from './environmentParser';
 
+type Subfigure = NonNullable<LatexASTNode['subfigures']>[number];
+
 export interface ParsedFigureResult {
   node: LatexASTNode;
   caption?: string;
   label?: string;
-  subfigures: Array<{
-    subLetter: string;
-    figNumber: number;
-    content: string;
-    caption?: string;
-    width?: string;
-    label?: string;
-  }>;
+  subfigures: Subfigure[];
 }
 
 /**
@@ -24,14 +19,7 @@ export const parseFigureBlock = (
   pageNumber: number,
   lineNumber: number
 ): ParsedFigureResult => {
-  const subfigures: Array<{
-    subLetter: string;
-    figNumber: number;
-    content: string;
-    caption?: string;
-    width?: string;
-    label?: string;
-  }> = [];
+  const subfigures: Subfigure[] = [];
 
   // Parse nested subfigures: \begin{subfigure}[pos]{width}...\end{subfigure}
   const subfigRegex = /\\begin\{subfigure\}(?:\[[^\]]*\])?\{([^}]+)\}([\s\S]*?)\\end\{subfigure\}/g;

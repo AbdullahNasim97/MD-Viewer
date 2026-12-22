@@ -44,8 +44,7 @@ export interface LatexASTNode {
   content?: string;
   caption?: string;
   label?: string;
-  items?: string[];
-  listItemsParsed?: Array<{ text: string; customLabel?: string; numberStr?: string }>;
+  listItemsParsed?: Array<{ text: string; customLabel?: string; numberStr?: string; children?: LatexASTNode[] }>;
   isOrdered?: boolean;
   listType?: 'itemize' | 'enumerate' | 'description';
   listNestingLevel?: number;

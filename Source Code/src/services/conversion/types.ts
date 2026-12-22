@@ -32,11 +32,13 @@ export interface ConversionResult {
   stats: ConversionStats;
 }
 
-export interface ConversionOptions {
-  targetFormat?: 'markdown' | 'latex';
-  documentClass?: 'article' | 'report' | 'book';
-  generatePreamble?: boolean;
-  wrapFigures?: boolean;
-  preserveFrontmatter?: boolean;
-  flattenMergedCells?: boolean;
-}
+export const emptyStats = (): ConversionStats => ({
+  headings: 0,
+  tables: 0,
+  mathBlocks: 0,
+  citations: 0,
+  figures: 0,
+  codeBlocks: 0,
+  footnotes: 0,
+  lists: 0,
+});

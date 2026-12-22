@@ -1,4 +1,5 @@
-import { LatexASTNode } from '../types';
+import { readMandatoryArg, readOptionalArg } from '../inline/braces';
+import type { LatexASTNode } from '../types';
 import { extractArg } from './environmentParser';
 
 export interface ParsedTableResult {
@@ -7,51 +8,35 @@ export interface ParsedTableResult {
   label?: string;
 }
 
-/**
- * Parses LaTeX table, tabular, and longtable environments.
- * Extracts column specifications, row structures, captions, and cross-reference labels.
- */
-export const parseTableBlock = (
-  rawHeaderLine: string,
-  tableBody: string,
-  tableNumber: number,
-  pageNumber: number,
-  lineNumber: number
-): ParsedTableResult => {
-  const isLongTable = rawHeaderLine.includes('\\begin{longtable}');
-  const caption = extractArg(tableBody, 'caption');
-  const labelMatch = tableBody.match(/\\label\{([^}]+)\}/);
-  const label = labelMatch ? labelMatch[1].trim() : undefined;
+const TABULAR_RE = /\\begin\{(tabular\*?|tabularx|longtable)\}/;
+const RULES_RE =
+  /\\(?:hline|toprule|midrule|bottomrule|endhead|endfirsthead|endfoot|endlastfoot|centering)\b|\\(?:cline|cmidrule)(?:\([^)]*\))?\{[^}]+\}/g;
 
-  // Extract column specification, e.g. {|l|c|r|}
-  const colSpecMatch = (rawHeaderLine + tableBody).match(/\\begin\{(?:tabular|longtable)\}(?:\[[^\]]*\])?\{([^}]+)\}/);
-  const colSpec = colSpecMatch ? colSpecMatch[1].trim() : '';
+/** Splits a table's environment into its column specification and its rows */
+function readTabular(source: string): { colSpec: string; body: string } {
+  const begin = source.match(TABULAR_RE);
+  if (!begin) return { colSpec: '', body: '' };
+  let position = begin.index! + begin[0].length;
+  position = readOptionalArg(source, position)?.end ?? position;
+  // tabular* and tabularx take a width before the columns
+  if (/\*|x/.test(begin[1])) position = readMandatoryArg(source, position)?.end ?? position;
+  const spec = readMandatoryArg(source, position);
+  const start = spec?.end ?? position;
+  const end = source.lastIndexOf(`\\end{${begin[1]}}`);
+  return { colSpec: spec?.content.trim() ?? '', body: source.slice(start, end === -1 ? undefined : end) };
+}
 
-  // Extract rows
-  const tabularMatch = tableBody.match(/\\begin\{tabular\}(?:\[[^\]]*\])?\{[^}]+\}([\s\S]*?)\\end\{tabular\}/);
-  const tabularContent = tabularMatch ? tabularMatch[1] : tableBody;
+/** Parses the source of a table, tabular, tabularx or longtable environment */
+export function parseTableBlock(source: string, tableNumber: number, page: number, lineNumber: number): ParsedTableResult {
+  const caption = extractArg(source, 'caption');
+  const label = source.match(/\\label\{([^}]+)\}/)?.[1].trim();
+  const { colSpec, body } = readTabular(source);
+  const tableRows = body
+    .split('\\\\')
+    .map((row) => row.replace(/^\s*\[[^\]]*\]/, '').replace(RULES_RE, '').trim())
+    .filter((row) => row && !row.startsWith('\\caption') && !row.startsWith('\\label'))
+    .map((row) => row.split(/(?<!\\)&/).map((cell) => cell.trim()));
 
-  const rows = tabularContent
-    .split(/\\\\/)
-    .map((r) =>
-      r
-        .replace(/\\hline|\\toprule|\\midrule|\\bottomrule|\\cline\{[^}]+\}|\\endhead|\\endfirsthead|\\endfoot|\\endlastfoot/g, '')
-        .trim()
-    )
-    .filter((r) => r.length > 0 && !r.startsWith('\\caption') && !r.startsWith('\\label'))
-    .map((r) => r.split('&').map((cell) => cell.trim()));
-
-  const node: LatexASTNode = {
-    type: 'table',
-    isLongTable,
-    caption,
-    label,
-    colSpec,
-    tableNumber,
-    tableRows: rows,
-    page: pageNumber,
-    lineNumber,
-  };
-
-  return { node, caption, label };
-};
+  const isLongTable = source.includes('\\begin{longtable}');
+  return { node: { type: 'table', isLongTable, caption, label, colSpec, tableNumber, tableRows, page, lineNumber }, caption, label };
+}

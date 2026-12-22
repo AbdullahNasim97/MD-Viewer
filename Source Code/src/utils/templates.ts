@@ -277,7 +277,7 @@ We discuss the design of the state synchronization bridge and error containment 
 \\section*{Chapter 3: Empirical Validation}
 Benchmarks demonstrate sustained 60 FPS scrolling across 200-page monographs.
 
-\end{document}
+\\end{document}
 `,
   },
   {
