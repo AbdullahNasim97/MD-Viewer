@@ -1,8 +1,7 @@
-# LuminaMD / Lumina Writer — System Architecture & Refactoring Guide
+# LuminaMD — System Architecture
 
-**Document Version:** 2.0.0  
-**Classification:** Technical Architecture & Codebase Refactoring Audit  
-**Status:** Canonical Reference  
+**Document Version:** 3.0.0 (updated December 2026 for the September 2026 UI redesign)  
+**Classification:** Technical Architecture Reference  
 
 ---
 
@@ -13,7 +12,7 @@ LuminaMD is engineered on Electron's multi-process architecture, isolating low-l
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │                     WINDOWS OPERATING SYSTEM                           │
-│     File Associations (.md, .markdown) │ Taskbar AppID │ File IO       │
+│     File Associations (.md, .tex, ...) │ Taskbar AppID │ File IO       │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │
 ┌───────────────────────────────────▼────────────────────────────────────┐
@@ -39,10 +38,11 @@ LuminaMD is engineered on Electron's multi-process architecture, isolating low-l
 │                    RENDERER PROCESS (REACT 18)                         │
 │                    (src/main.tsx -> src/App.tsx)                       │
 │   - Central State: ViewerContext (Tabs, History, Settings, Theme)      │
-│   - Top Shell: Navbar (Tabs, TitlebarControls, File Context Hub)       │
-│   - Ribbon: WordRibbon (Home, Insert, Review, View)                    │
-│   - Workspace: SplitStudio / TechnicalCodeEditor / MarkdownRenderer   │
-│   - Overlays: HomePage Hub, Modals, ContextMenu, CommentsPanel         │
+│   - Top Shell: Navbar (Tabs, Command Palette Trigger, Header Actions)  │
+│   - Workspace: SplitStudio / TechnicalCodeEditor / Markdown & LaTeX    │
+│     renderers, with EditorActionBar and FloatingBubbleMenu             │
+│   - Inspector Dock: Outline, Project Explorer, Comments                │
+│   - Overlays: HomePage, ModalHost (incl. Command Palette), ContextMenu │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -77,197 +77,133 @@ All communication between the React Renderer and Node.js Main process is mediate
 ## 3. Component Hierarchy & State Architecture
 
 ### 3.1 Central State Tree (`ViewerContext.tsx`)
-The application state is centralized inside `ViewerContext`, which provides:
-* **Tabs & Buffer:** `tabs: DocumentTab[]`, `activeTabId: string`, `activeDocument: DocumentTab`
-* **Undo/Redo History Map:** `historyByTabId: Record<string, { past: string[], future: string[] }>` (supports per-document 30-step undo/redo with typing debouncing)
-* **View Configuration:** `viewMode: 'split' | 'source' | 'continuous'`, `zoomLevel: number`
-* **Theme & Appearance:** `theme: 'dark' | 'light' | 'sepia' | 'system'` (synchronized with `<html class="...">`)
-* **Session Persistence:** Saves open tabs, active tab, recent files, and comments to `localStorage`
+`ViewerContext` is the single provider for renderer state. It composes focused hooks from `src/hooks/` (`useDocumentTabs`, `useUndoRedo`, `useRecentFiles`, `useComments`, `useExportSuite`, `useViewerSettings`, `useWorkspaceProject`, `useDocumentOutline`) and exposes:
+* **Tabs & Buffer:** `tabs`, `activeTabId`, `activeDocument`, `openDocument`, `insertTextAtCursor`
+* **Undo/Redo:** per-tab `past` / `future` stacks capped at 30 entries (`useUndoRedo.ts`)
+* **View Configuration:** `viewMode: 'split' | 'source' | 'continuous'`, `zoomLevel` (40–200% via commands)
+* **Theme:** `ThemeMode = 'dark' | 'light' | 'sepia' | 'system'` (the title bar menu offers Dark, Light and Sepia)
+* **Inspector Dock:** `isRightPanelOpen`, `rightPanelTab: 'outline' | 'explorer' | 'comments'`
+* **Modals & Overlays:** `activeModal` (one of the `ActiveModalType` values in `types/index.ts`), `isSearchOpen`, `isSettingsOpen`, `isHomeOpen`
+* **Session Persistence:** open tabs, recent files, comments and Split Studio state are stored in `localStorage`
 
-### 3.2 UI Component Tree
+### 3.2 Keybinding System (`src/services/keybindings/`)
+* `defaultKeybindings.ts` maps key chords (including two-step chords such as `Ctrl+K M`) to command IDs, optionally scoped by a `when` context.
+* `commandRegistry.ts` registers the commands that actually run (file, view, zoom, palette, settings, insert and convert actions).
+* `chordStateMachine.ts` and `whenContext.ts` resolve multi-key chords and context; `useGlobalKeybindings.ts` attaches the window listener and shows pending chords in the status bar.
+* Text-editing keys inside the editor (bold, italic, line comment, line move, auto-pairing, tab indent) are handled directly by `components/editor/useEditorShortcuts.ts`.
+* Not every entry in `defaultKeybindings.ts` has a registered command yet (for example Go to Line, Zen Mode, Full Screen and Find in Files); those chords currently do nothing.
+
+### 3.3 UI Component Tree
 
 ```
 <ErrorBoundary (Root)>
  └── <ViewerProvider>
       └── <App>
-           ├── <Navbar>
+           ├── <Navbar>                         (navigation/)
            │    ├── <AppLogo>
-           │    ├── Document Tab Bar (List of open tabs + close buttons)
-           │    ├── File Context Hub (Save status, file path preview)
-           │    └── <TitlebarControls> (Minimize, Maximize, Close)
-           ├── <WordRibbon>
-           │    ├── Home Tab (Formatting, Headings, Lists)
-           │    ├── Insert Tab (Table, Math, Diagram, Callout, Image modals)
-           │    ├── Review Tab (Metrics, Comments toggle, Proofreading)
-           │    └── View Tab (Mode selector, Outline toggle, Theme)
-           ├── <main (Workspace)>
-           │    ├── <OutlineSidebar> (TOC Heading Tree)
-           │    ├── <ErrorBoundary (Editor Workspace)>
-           │    │    ├── <SplitStudio> (Bi-directional Sync Split)
-           │    │    │    ├── <TechnicalCodeEditor> (Left Code Pane)
-           │    │    │    └── <MarkdownRenderer> (Right Render Pane)
-           │    │    ├── <TechnicalCodeEditor> (Source Mode)
-           │    │    └── <MarkdownRenderer> (Continuous Reader Mode)
-           │    └── <CommentsPanel> (Right Margin Annotations)
-           ├── <WordStatusBar> (Page, Line/Col, Word Count, Zoom Slider)
-           ├── <HomePage> (Full-Screen Hub: Templates, Recent Files, Folders)
-           ├── <ContextMenu> (Desktop Right-Click Action Hub)
-           └── <Modals Container>
-                ├── <InsertTableModal>
-                ├── <InsertMathModal>
-                ├── <InsertCalloutModal>
-                ├── <InsertLinkModal>
-                ├── <InsertImageModal>
-                ├── <InsertEmojiModal>
-                ├── <InsertSymbolModal>
-                ├── <AddCommentModal>
-                ├── <SearchBar>
-                └── <SettingsModal>
+           │    ├── <TabBar> → <TabItem>, <TabContextMenu>
+           │    ├── <CommandPaletteTrigger>     (opens the command palette)
+           │    ├── <HeaderActions>             (useHeaderActions)
+           │    │    ├── Open / Open Folder / Save / Find / Inspector toggle
+           │    │    ├── <ThemeDropdown>        (Dark, Light, Sepia)
+           │    │    ├── <ExportDropdown>       (PDF, Word, HTML, Save As)
+           │    │    └── Settings
+           │    └── <TitlebarControls>          (Minimize, Maximize, Close)
+           ├── <WorkspaceLayout>                (workspace/; drag-and-drop open)
+           │    ├── <ErrorBoundary (Workspace Canvas)>
+           │    │    ├── viewMode 'split'      → <SplitStudio>
+           │    │    │    ├── <StudioToolbar>   (toolbars/)
+           │    │    │    ├── <TechnicalCodeEditor>
+           │    │    │    └── <MarkdownRenderer> | <LatexRenderer>
+           │    │    ├── viewMode 'source'     → <TechnicalCodeEditor>
+           │    │    │    ├── <EditorActionBar> (editor/)
+           │    │    │    │    ├── <ModeAndHeadingControls>
+           │    │    │    │    ├── <InlineFormatControls>
+           │    │    │    │    ├── <InsertActionControls>
+           │    │    │    │    └── <EditorViewControls>
+           │    │    │    ├── <FloatingBubbleMenu> (useFloatingBubblePosition)
+           │    │    │    └── <SymbolPaletteDrawer>
+           │    │    └── viewMode 'continuous' → <MarkdownRenderer> | <LatexRenderer>
+           │    └── <InspectorDock>             (inspector/)
+           │         ├── <InspectorHeader>      (Outline / Explorer / Comments tabs)
+           │         ├── <OutlineNavigator>     (useOutlineNavigator)
+           │         ├── <ProjectExplorer> → <ProjectTreeNode> (useProjectExplorer)
+           │         ├── <CommentsPanel>
+           │         └── <InspectorStatsFooter> (words, chars, read time)
+           ├── <WordStatusBar>                  (counts, save state, language, view mode, zoom)
+           ├── <ContextMenu>                    (services/contextMenu/)
+           ├── <HomePage>                       (home/; useHomeHub; shown after the last tab closes)
+           │    ├── <HomeSidebar>               (Home, Templates, Recent Files)
+           │    ├── <QuickStartGrid>
+           │    ├── <RecentFilesTable>
+           │    └── <TemplatesGallery> → <TemplateCard>
+           └── <ModalHost>                      (modals/)
+                ├── <SearchBar>, <SettingsModal>, <AddCommentModal>
+                ├── <CommandPaletteModal> → <CommandPaletteItem> (useCommandPalette)
+                ├── Insert: Table, Image, Math, Callout, Link, Emoji, Symbol, Reference
+                ├── LaTeX: <PackageManagerModal>, <ProjectSettingsModal>, <AddReferenceMaterialModal>
+                └── <ConvertDocumentModal>, <KeyboardShortcutsModal>, <VersionHistoryModal>
 ```
 
----
-
-## 4. Codebase Clutter Audit & Dead Code Analysis
-
-An audit of `Source Code/src/components` reveals several deprecated, duplicate, or oversized files that contribute to codebase clutter and technical debt:
-
-### 4.1 Identified Dead & Deprecated Files (Ready for Deletion)
-
-| File Path | Size | Reason for Deletion / Consolidation |
-| :--- | :--- | :--- |
-| `src/components/VisualWordEditor.tsx` | `5.8 KB` | **Dead Code.** Obsolete WYSIWYG A4 page editor from earlier version; completely unmounted in `App.tsx`. |
-| `src/components/WordEditor.tsx` | `277 B` | **Dead Code.** Deprecated wrapper around `VisualWordEditor.tsx`. |
-| `src/components/EditorView.tsx` | `226 B` | **Dead Code.** Deprecated alias around `TechnicalCodeEditor.tsx`. |
-| `src/components/ModeSwitcher.tsx` | `1.8 KB` | **Dead Code.** Zero usages in codebase. View switching is handled inside `Navbar` and `WordRibbon`. |
-| `src/components/SplitStudio.tsx` | `89 B` | **Redundant Indirection.** Contains only `export { SplitStudio } from './OverleafSplitStudio'`. Should be merged directly into `SplitStudio.tsx`, and `OverleafSplitStudio.tsx` removed. |
-
-### 4.2 Oversized Monoliths (Targeted for Modular Refactoring)
-
-| Monolith File | Current Lines | Current Size | Proposed Decomposition Plan |
-| :--- | :--- | :--- | :--- |
-| `ViewerContext.tsx` | 956 lines | `32.6 KB` | Extract custom hooks: `useDocumentTabs.ts`, `useRecentFiles.ts`, `useExportSuite.ts`, `useUndoRedo.ts`. |
-| `HomePage.tsx` | 830 lines | `35.6 KB` | Split into sub-components: `TemplatesGallery.tsx`, `RecentFilesList.tsx`, `FolderBrowser.tsx`. |
-| `WordRibbon.tsx` | 680 lines | `33.2 KB` | Split by tab: `HomeRibbonTab.tsx`, `InsertRibbonTab.tsx`, `ReviewRibbonTab.tsx`, `ViewRibbonTab.tsx`. |
-| `MarkdownRenderer.tsx`| 590 lines | `25.0 KB` | Extract sub-renderers: `CodeBlockRenderer.tsx`, `MermaidRenderer.tsx`, `TableRenderer.tsx`. |
-| `Navbar.tsx` | 550 lines | `24.1 KB` | Extract: `TabBar.tsx`, `FileMenu.tsx`, `ExportMenu.tsx`. |
+`TechnicalCodeEditor` mounts the action bar, bubble menu and symbol palette in both Split and Code modes.
 
 ---
 
-## 5. Target Clean Directory Structure Blueprint
-
-Below is the target reorganized architecture after completing the recommended refactoring:
+## 4. Source Directory Structure
 
 ```
 Source Code/
 ├── electron/
-│   ├── main.ts                        # Electron Main process entrypoint
-│   └── preload.ts                     # ContextBridge API definition
-│
-├── src/
-│   ├── components/
-│   │   ├── common/                    # Shared atomic UI components
-│   │   │   ├── AppLogo.tsx            # SVG branding
-│   │   │   ├── TitlebarControls.tsx   # Frameless window buttons (Min/Max/Close)
-│   │   │   └── ErrorBoundary.tsx      # Multi-tier error boundary
-│   │   │
-│   │   ├── navigation/                # Application chrome & headers
-│   │   │   ├── Navbar.tsx             # Main top navigation header
-│   │   │   ├── TabBar.tsx             # Document tabs bar with context menu
-│   │   │   ├── FileContextHub.tsx     # Active file status popover
-│   │   │   └── WordStatusBar.tsx      # Bottom status bar & zoom controls
-│   │   │
-│   │   ├── ribbon/                    # MS Word-style segregated ribbon
-│   │   │   ├── WordRibbon.tsx         # Master ribbon container
-│   │   │   ├── HomeTab.tsx            # Typography, formatting, lists
-│   │   │   ├── InsertTab.tsx          # Object insertion tools
-│   │   │   ├── ReviewTab.tsx          # Metrics, annotations, proofreading
-│   │   │   └── ViewTab.tsx            # Mode switcher, outline toggle, themes
-│   │   │
-│   │   ├── workspace/                 # Core editing and rendering surfaces
-│   │   │   ├── SplitStudio.tsx        # Bi-directional synchronized split view
-│   │   │   ├── TechnicalCodeEditor.tsx# Source code editor with line numbers
-│   │   │   ├── MarkdownRenderer.tsx   # AST renderer container
-│   │   │   ├── CodeBlockRenderer.tsx  # Highlight.js syntax highlighting & copy
-│   │   │   ├── MermaidRenderer.tsx    # SVG diagram generator
-│   │   │   └── OutlineSidebar.tsx     # Dynamic TOC outline tree
-│   │   │
-│   │   ├── home/                      # Word-style Home Page Hub
-│   │   │   ├── HomePage.tsx           # Master Home Hub container
-│   │   │   ├── TemplatesGallery.tsx   # Blueprint cards gallery
-│   │   │   ├── RecentFilesList.tsx    # Recent documents table with search
-│   │   │   └── FolderBrowser.tsx      # Workspace directory browser
-│   │   │
-│   │   ├── annotations/               # Review & comments
-│   │   │   ├── CommentsPanel.tsx      # Margin comment thread drawer
-│   │   │   └── AddCommentModal.tsx    # Comment creation modal
-│   │   │
-│   │   ├── modals/                    # Inserters and dialogs
-│   │   │   ├── InsertTableModal.tsx
-│   │   │   ├── InsertMathModal.tsx
-│   │   │   ├── InsertCalloutModal.tsx
-│   │   │   ├── InsertLinkModal.tsx
-│   │   │   ├── InsertImageModal.tsx
-│   │   │   ├── InsertEmojiModal.tsx
-│   │   │   ├── InsertSymbolModal.tsx
-│   │   │   ├── SearchBar.tsx
-│   │   │   └── SettingsModal.tsx
-│   │   │
-│   │   └── context-menu/
-│   │       └── ContextMenu.tsx        # Desktop right-click menu
-│   │
-│   ├── context/                       # State management & hooks
-│   │   ├── ViewerContext.tsx          # Root Context Provider
-│   │   ├── hooks/
-│   │   │   ├── useDocumentTabs.ts     # Tab lifecycle & active document
-│   │   │   ├── useRecentFiles.ts      # Recent files tracking & storage
-│   │   │   ├── useUndoRedo.ts         # Per-tab undo/redo history stack
-│   │   │   └── useExportSuite.ts      # PDF, DOCX, and HTML export pipeline
-│   │   │
-│   │   ├── types/
-│   │   │   └── index.ts               # Canonical TypeScript interfaces
-│   │   │
-│   │   └── utils/
-│   │       ├── sampleData.ts          # Default starter template
-│   │       ├── formatters.ts          # File size & relative time formatters
-│   │       └── templates.ts           # Document blueprint definitions
-│   │
-│   ├── App.tsx                        # Root layout orchestrator
-│   ├── main.tsx                       # React DOM mounting entrypoint
-│   └── index.css                      # Global Tailwind & typography styles
+│   ├── main.ts                 # Main process: window, dialogs, IPC, export
+│   └── preload.ts              # contextBridge API (window.electronAPI)
+├── scripts/
+│   ├── generate-icons.cjs, bump-version.cjs, cleanup-release.cjs
+│   └── verify-modularization.cjs   # Architecture rule checker
+├── tests/tier1-feature-coverage/   # one-screen-rule, zero-ribbon, minimalist-tooling
+└── src/
+    ├── App.tsx, main.tsx, index.css
+    ├── context/ViewerContext.tsx
+    ├── hooks/                  # Domain hooks (tabs, undo, export, palette, inspector, home, ...)
+    ├── types/index.ts
+    ├── components/
+    │   ├── common/             # AppLogo, TitlebarControls, ErrorBoundary
+    │   ├── navigation/         # Navbar, TabBar, TabItem, TabContextMenu, CommandPaletteTrigger,
+    │   │                       # HeaderActions, ThemeDropdown, ExportDropdown
+    │   ├── editor/             # EditorActionBar, action-bar/*, FloatingBubbleMenu,
+    │   │                       # SymbolPaletteDrawer, gutter, suggestions, folding
+    │   ├── inspector/          # InspectorDock, InspectorHeader, OutlineNavigator,
+    │   │                       # ProjectExplorer, ProjectTreeNode, InspectorStatsFooter
+    │   ├── home/               # HomePage, HomeSidebar, QuickStartGrid, RecentFilesTable,
+    │   │                       # TemplatesGallery, TemplateCard, FolderBrowser
+    │   ├── modals/             # ModalHost and all dialogs, including CommandPaletteModal
+    │   ├── markdown/           # CodeBlock, MermaidDiagram, CalloutAlert, markdownComponents
+    │   ├── latex/              # LaTeX preview building blocks
+    │   ├── toolbars/           # StudioToolbar (Split view)
+    │   ├── ui/                 # Button, IconButton, Badge, TextInput, Popover, Tooltip, ModalDialog
+    │   ├── workspace/          # WorkspaceLayout
+    │   └── (root)              # TechnicalCodeEditor, SplitStudio, MarkdownRenderer, LatexRenderer,
+    │                           # CommentsPanel, ContextMenu, SearchBar, SettingsModal, WordStatusBar
+    ├── latex/                  # LaTeX parser, macro engine, package catalog, inline renderer
+    ├── services/
+    │   ├── keybindings/        # Command registry, default keybindings, chord state machine
+    │   ├── contextMenu/        # Context menu provider, spell check, table detection
+    │   └── conversion/         # Markdown ↔ LaTeX conversion and fidelity audit
+    └── utils/                  # Templates, sample data, formatters, theme, zip, format detection
 ```
 
 ---
 
-## 6. Completed Refactoring Roadmap & Status
+## 5. Security Model
 
-All 4 phases of the modular architectural refactoring have been executed and verified:
+* `contextIsolation: true` and `nodeIntegration: false`: the renderer has no direct Node.js access.
+* `sandbox: false`: the preload script runs unsandboxed.
+* The preload script exposes a single `window.electronAPI` object through `contextBridge.exposeInMainWorld`; every file, dialog, shell and window operation goes through the IPC channels in section 2.
+* `requestSingleInstanceLock` keeps one running instance; files opened from Windows while it runs are forwarded with `file:opened-from-system`.
 
-* **Phase 1: Dead Code Removal [COMPLETED]**:
-  * Deleted legacy and unused files: `VisualWordEditor.tsx`, `WordEditor.tsx`, `EditorView.tsx`, `ModeSwitcher.tsx`, and `OverleafSplitStudio.tsx`.
-  * Verified compilation and clean exports.
+---
 
-* **Phase 2: Templates Modularization [COMPLETED]**:
-  * Extracted template data structures into `src/utils/templates.ts`.
-  * Enriched catalog with academic formats (IEEEtran, ACM, Springer LNCS, ArXiv, Thesis) and Markdown blueprints (Tables, Diagrams, Chat, CV).
-  * Built interactive Custom Format Builder wizard (`CustomFormatModal.tsx`).
+## 6. Redesign Status (September 2026)
 
-* **Phase 3: Context Hook Decomposition [COMPLETED]**:
-  * Decomposed `ViewerContext.tsx` monolith into 6 focused custom hooks under `src/hooks/`:
-    * `useDocumentTabs.ts`: Tab lifecycle, active file, dirty states, and autosave.
-    * `useUndoRedo.ts`: Per-tab undo/redo history stacks and typing debounce grouping.
-    * `useRecentFiles.ts`: Recent files tracking, storage synchronization, and sanitization.
-    * `useComments.ts`: Comment annotations, targets, tags, and jumping.
-    * `useExportSuite.ts`: Native PDF, Word (.docx), and HTML export pipeline.
-    * `useViewerSettings.ts`: Settings, theme syncing, and zoom levels.
-  * Streamlined `ViewerContext.tsx` down to a clean orchestrator preserving 100% public API compatibility.
+The Office-style ribbon (`components/ribbon/`, `WordRibbon`, `RibbonTab` state) has been removed, along with `RightSidePanel.tsx` and `FileContextHub.tsx`. They were replaced by the command palette, the editor action bar and bubble menu, and the inspector dock described above. `scripts/verify-modularization.cjs` checks these invariants.
 
-* **Phase 4: Component Modularization & Semantic Directory Hierarchy [COMPLETED]**:
-  * Grouped flat components into semantic feature domains:
-    * `common/`: `AppLogo`, `TitlebarControls`, `ErrorBoundary`.
-    * `navigation/`: `Navbar`, `TabBar`, `FileContextHub`, `WordStatusBar`.
-    * `ribbon/`: `WordRibbon`, `HomeRibbonTab`, `InsertRibbonTab`, `ReviewRibbonTab`, `ViewRibbonTab`.
-    * `home/`: `HomePage`, `TemplatesGallery`, `RecentFilesTable`, `FolderBrowser`.
-    * `workspace/`: `SplitStudio`, `TechnicalCodeEditor`, `MarkdownRenderer`, `LatexRenderer`, `OutlineSidebar`, `ProjectExplorerSidebar`.
-  * Extracted pure formatters into `src/utils/formatters.ts`.
-  * Added central barrel export (`src/components/index.ts`) for unified, clean component access.
-
+The one-screen rule (no source file over 100 lines) is not met yet: the verifier reports 64 files over the limit. Milestone status is tracked in [`PROJECT.md`](../PROJECT.md).

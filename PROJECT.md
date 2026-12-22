@@ -40,13 +40,25 @@ Lumina is a technical and academic document studio for Markdown and LaTeX. The f
 
 | # | Name | Scope | Dependencies | Status |
 |---|------|-------|-------------|--------|
-| M1 | Architectural Test Harness & Verification Runner | Create `scripts/verify-modularization.cjs` and add scripts to `package.json` | None | PLANNED |
-| M2 | Deprecated Office Ribbon Deletion & State Retirement | Delete `src/components/ribbon/`, remove `RibbonTab` from `types`, `ViewerContext`, `App.tsx`, clean exports and templates | M1 | PLANNED |
-| M3 | Modern Minimalist Editor Tooling | Deconstruct `EditorActionBar.tsx`, `FloatingBubbleMenu.tsx`, `SymbolPaletteDrawer.tsx`, and compact `ModalDialog.tsx` | M2 | PLANNED |
-| M4 | Streamlined Titlebar & Command Palette (Ctrl+P) | Remove `FileContextHub.tsx`, modularize `TabBar.tsx`, `HeaderActions.tsx`, `useHeaderActions.ts`, `CommandPaletteModal.tsx`, mount in `ModalHost` | M2 | PLANNED |
-| M5 | Unified Collapsible Inspector Dock | Replace `RightSidePanel.tsx` with `src/components/inspector/` dock, extract `useOutlineNavigator.ts` and `useProjectExplorer.ts` | M2 | PLANNED |
-| M6 | Modal Framework & Welcome Hub | Standardize modals with `ModalDialog`, deconstruct `HomePage.tsx` into `useHomeHub.ts` and modular subcomponents | M3, M4 | PLANNED |
-| M7 | Global One-Screen Rule Audit & Final Integration | Audit all files in `src/` for <= 100 LOC compliance, pass 100% tests and production build | M1, M2, M3, M4, M5, M6 | PLANNED |
+| M1 | Architectural Test Harness & Verification Runner | Create `scripts/verify-modularization.cjs` and add scripts to `package.json` | None | PARTIAL |
+| M2 | Deprecated Office Ribbon Deletion & State Retirement | Delete `src/components/ribbon/`, remove `RibbonTab` from `types`, `ViewerContext`, `App.tsx`, clean exports and templates | M1 | PARTIAL |
+| M3 | Modern Minimalist Editor Tooling | Deconstruct `EditorActionBar.tsx`, `FloatingBubbleMenu.tsx`, `SymbolPaletteDrawer.tsx`, and compact `ModalDialog.tsx` | M2 | DONE |
+| M4 | Streamlined Titlebar & Command Palette (Ctrl+P) | Remove `FileContextHub.tsx`, modularize `TabBar.tsx`, `HeaderActions.tsx`, `useHeaderActions.ts`, `CommandPaletteModal.tsx`, mount in `ModalHost` | M2 | DONE |
+| M5 | Unified Collapsible Inspector Dock | Replace `RightSidePanel.tsx` with `src/components/inspector/` dock, extract `useOutlineNavigator.ts` and `useProjectExplorer.ts` | M2 | DONE |
+| M6 | Modal Framework & Welcome Hub | Standardize modals with `ModalDialog`, deconstruct `HomePage.tsx` into `useHomeHub.ts` and modular subcomponents | M3, M4 | PARTIAL |
+| M7 | Global One-Screen Rule Audit & Final Integration | Audit all files in `src/` for <= 100 LOC compliance, pass 100% tests and production build | M1, M2, M3, M4, M5, M6 | NOT STARTED |
+
+### Milestone Status Evidence (checked against the code, 2026-12-21)
+
+| # | Status | Evidence |
+|---|--------|----------|
+| M1 | PARTIAL | `scripts/verify-modularization.cjs` and `tests/tier1-feature-coverage/` (3 suites, 12 tests, all passing with `node --test`) exist. No verifier or test script has been added to `package.json`. |
+| M2 | PARTIAL | `src/components/ribbon/` is gone, and the verifier finds no `RibbonTab` / `WordRibbon` tokens. Leftover user-facing ribbon text remains in `src/hooks/useDocumentTabs.ts` (new-document text) and `src/utils/templates.ts` (untitled template, a Mermaid sample and a CV sample). |
+| M3 | DONE | `EditorActionBar.tsx` (87 lines) delegates to the four `action-bar/` controls; `FloatingBubbleMenu.tsx` (87) uses `useFloatingBubblePosition.ts` (71); `paletteData.ts` is extracted; `ModalDialog.tsx` is 76 lines. Some files exceed their per-file targets but all are under 100 lines. |
+| M4 | DONE | `FileContextHub.tsx` is gone; `Navbar.tsx` mounts `CommandPaletteTrigger`; `TabBar` / `TabItem` / `TabContextMenu`, `ThemeDropdown` and `ExportDropdown` exist; `CommandPaletteModal` is mounted in `ModalHost`, and `Ctrl+P` opens it. `useHeaderActions.ts` is 139 lines, over the 100-line limit (tracked under M7). |
+| M5 | DONE | `RightSidePanel.tsx` is gone; `src/components/inspector/` holds `InspectorDock`, `InspectorHeader`, `OutlineNavigator`, `ProjectExplorer`, `ProjectTreeNode` and `InspectorStatsFooter`; `WorkspaceLayout` mounts `InspectorDock`. The dock has a third **Comments** tab (`rightPanelTab: 'outline' \| 'explorer' \| 'comments'`). |
+| M6 | PARTIAL | The home hub is split into `HomePage` (91 lines), `HomeSidebar`, `QuickStartGrid`, `RecentFilesTable`, `TemplatesGallery`, `TemplateCard` and `useHomeHub.ts`. Only 2 of the 16 dialogs in `src/components/modals/` (`InsertCalloutModal`, `InsertLinkModal`) use `<ModalDialog>`. |
+| M7 | NOT STARTED | `verify-modularization.cjs` reports 64 files over 100 lines (largest: `utils/templates.ts` 1156, `services/contextMenu/contextMenuProvider.ts` 976, `latex/latexParser.ts` 956, `context/ViewerContext.tsx` 409). The production build was not run for this check. |
 
 ---
 
@@ -67,9 +79,11 @@ Lumina is a technical and academic document studio for Markdown and LaTeX. The f
 - `WorkspaceLayout.tsx` replaces `<RightSidePanel />` with `<InspectorDock />`.
 - `InspectorDock.tsx` state:
   - `isRightPanelOpen: boolean` (from `ViewerContext`)
-  - `rightPanelTab: 'toc' | 'explorer'` (from `ViewerContext`)
-- When `rightPanelTab === 'toc'`, renders `<OutlineNavigator />` and `<InspectorStatsFooter />`.
+  - `rightPanelTab: 'outline' | 'explorer' | 'comments'` (from `ViewerContext`)
+- When `rightPanelTab === 'outline'`, renders `<OutlineNavigator />`.
 - When `rightPanelTab === 'explorer'`, renders `<ProjectExplorer />`.
+- When `rightPanelTab === 'comments'`, renders `<CommentsPanel />`.
+- `<InspectorStatsFooter />` is shown under every tab.
 
 ### 3. Editor Tooling ↔ Technical Code Editor
 - `TechnicalCodeEditor.tsx` mounts `<EditorActionBar />` and `<FloatingBubbleMenu />`.

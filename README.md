@@ -1,73 +1,85 @@
 # LuminaMD ✨
 
-> **Radiant Markdown Desktop Viewer, Editor & Annotation Suite**
+> **Markdown & LaTeX Desktop Editor, Viewer & Annotation Suite**
 
-[![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows)](https://github.com)
+![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows)
 [![Framework: Electron](https://img.shields.io/badge/Framework-Electron_35-47848F?logo=electron)](https://www.electronjs.org/)
 [![UI: React 18](https://img.shields.io/badge/UI-React_18-61DAFB?logo=react)](https://react.dev/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
-LuminaMD is a high-performance Windows desktop application for reading, editing, and publishing Markdown documents. Designed with the visual elegance of modern document processors and the raw speed of Markdown, LuminaMD bridges the gap between technical documentation and executive-ready presentations.
+LuminaMD (packaged as **Lumina**) is a Windows desktop application for reading, editing, annotating and exporting Markdown and LaTeX documents. It pairs a source editor with a live preview, and keeps the interface minimal: a slim title bar, a command palette, a compact editor action bar and a collapsible side dock.
 
 ---
 
 ## 🚀 Key Highlights
 
-- **Multi-Format Export Suite**: Export any Markdown document directly to **Microsoft Word (.docx)**, **Adobe PDF**, **HTML**, or formatted **Markdown**.
-- **Interactive Outline**: Instant table of contents generated on-the-fly with clean hierarchy badges (`H1`, `H2`, `H3`) and smooth scrolling.
-- **Word Processing Mode**: Full Office-style ribbon toolbar with typography, tables, callout blocks, and lists.
-- **Technical Content Ready**: Native rendering for **LaTeX Math** (KaTeX), **Mermaid Diagrams**, and **Syntax Highlighting** for 180+ languages.
-- **Modern Windows Integration**: Custom frameless titlebar, Windows Taskbar pinning, official file associations (`.md`, `.markdown`, `.mdown`, `.mkd`), and custom Windows icon resources.
+- **Command Palette (`Ctrl+P`)**: Search open tabs, document headings, recent files and every registered command from one box. Also opens with `Ctrl+Shift+P`, `F1` or the search pill in the title bar.
+- **Editor Action Bar & Bubble Menu**: A single compact bar above the editor for headings, inline formatting, lists, tables, math, links, images, emoji, the symbol palette, word wrap and font size. Selecting text shows a floating bubble menu with the most common formatting actions.
+- **Inspector Dock**: A collapsible right-hand dock with three tabs: **Outline** (clickable table of contents), **Explorer** (project folder tree) and **Comments**. Its footer shows word count, character count and reading time.
+- **Three View Modes**: Split (editor + live preview), Code (editor only) and Reader (preview only), switched from the status bar or with `Ctrl+1` / `Ctrl+2` / `Ctrl+3`.
+- **Home Page**: A start screen with quick actions (new document, open file, open folder), recent documents and a templates gallery.
+- **Multi-Format Export**: Export to **PDF**, **Microsoft Word (.docx)** and **HTML**, or save as Markdown.
+- **Technical Content**: **KaTeX** math, **Mermaid** diagrams and **highlight.js** syntax highlighting in Markdown, plus a LaTeX preview with a package manager and Markdown ↔ LaTeX conversion.
+- **Windows Integration**: Frameless custom title bar, single-instance window, and file associations for `.md`, `.markdown`, `.mdown`, `.mkd`, `.tex`, `.latex`, `.bib`, `.sty` and `.cls`.
 
 ---
 
 ## 📁 Project Structure
 
-The project is structured into three dedicated, organized top-level directories:
-
-- **`Releases/`**: Output folder for the Windows Setup installer (`LuminaMD-Setup-1.0.0.exe`). The installer isn't stored in the repository; it is created by `npm run build:release`.
-- **[`Source Code/`](Source%20Code/)**: Complete application codebase, build configs, and assets:
-  - `src/`: React 18 UI components, styling, and state management.
-  - `electron/`: Main process and secure preload bridge.
-  - `build/`: Multi-resolution Windows application `.ico` files and branding resources.
-  - `public/`: Master vector and PNG assets.
-  - `scripts/`: Icon generation and release cleanup automation.
-- **[`Documentation/`](Documentation/)**: Full documentation suite:
-  - [User Guide](Documentation/USER_GUIDE.md) - Features, keyboard shortcuts, and visual editing guide.
-  - [Architecture](Documentation/ARCHITECTURE.md) - Process topology, IPC design, and security model.
-  - [Installation & Releases Guide](Documentation/INSTALLATION_AND_RELEASES.md) - Distribution packages, NSIS wizard, and release packaging.
-  - [Export Suite](Documentation/EXPORT_SUITE.md) - Word (.docx), PDF, and HTML export pipeline.
-  - [Sample Document](Documentation/sample_demo.md) - Showcase markdown demo.
+- **[`Releases/`](Releases/)**: Windows installer output folder (installer binaries are not committed to git).
+- **[`Source Code/`](Source%20Code/)**: Application codebase, build configs and assets:
+  - `src/`: React 18 renderer (components, hooks, context, LaTeX engine, services).
+  - `electron/`: Main process (`main.ts`) and preload bridge (`preload.ts`).
+  - `build/`: Windows `.ico` icon resources.
+  - `public/`: Vector and PNG assets.
+  - `scripts/`: Icon generation, version bump, release cleanup and the modularization verifier.
+  - `tests/`: Architecture tests (one-screen rule, zero ribbon, minimalist tooling).
+- **[`Documentation/`](Documentation/)**: Documentation suite:
+  - [User Guide](Documentation/USER_GUIDE.md): Interface tour, editing, shortcuts and export.
+  - [Architecture](Documentation/ARCHITECTURE.md): Process topology, IPC contract and component tree.
+  - [Installation & Releases Guide](Documentation/INSTALLATION_AND_RELEASES.md): Installer and release packaging.
+  - [Export Suite](Documentation/EXPORT_SUITE.md): PDF, Word (.docx) and HTML export pipeline.
+  - [System Requirements](Documentation/SYSTEM_REQUIREMENTS.md): Supported platforms and hardware.
+  - [Sample Document](Documentation/sample_demo.md): Markdown showcase.
+- **[`PROJECT.md`](PROJECT.md)**: Redesign plan and milestone status.
 
 ---
 
 ## 🛠️ Quickstart & Development
 
+Dependencies live in `Source Code/`. The root `package.json` only forwards `dev`, `build`, `build:release`, `build:installer`, `version:bump` and `preview` to it.
+
 ### 1. Install Dependencies
 ```bash
-npm --prefix "Source Code" install
+cd "Source Code"
+npm install
 ```
 
 ### 2. Start Development Server
 ```bash
-npm run dev
+npm run dev          # from "Source Code/" or from the repository root
 ```
 
 ### 3. Generate Windows Icons
 ```bash
-npm --prefix "Source Code" run generate:icons
+npm run generate:icons   # from "Source Code/" only
+```
+
+### 4. Check the Architecture Rules
+```bash
+node scripts/verify-modularization.cjs   # from "Source Code/"
 ```
 
 ---
 
 ## 📦 Building Production Releases
 
-The production installer is output to the **`Releases/`** folder:
-
 ```bash
-# Build the official interactive multi-step Setup Installer
-npm run build:release
+npm run build            # type-check (tsc) and Vite production build
+npm run build:release    # icons + build + electron-builder NSIS installer + cleanup
 ```
 
-### Output Installer:
-- **`Releases/LuminaMD-Setup-1.0.0.exe`**: Multi-step Windows installer prompting for destination folder, creating desktop/start menu shortcuts, and registering file associations for `.md`, `.markdown`, `.mdown`, and `.mkd` files.
+`build:installer` runs the same steps as `build:release`.
+
+### Output Installer
+- **`Releases/Lumina-Setup-<version>.exe`** (from `productName` and `version` in `Source Code/package.json`): an x64 NSIS installer that lets you choose the install folder, creates desktop and Start menu shortcuts, and registers the file associations listed above.
