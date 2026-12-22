@@ -25,6 +25,8 @@ export interface ElectronAPI {
   readFile: (filePath: string, options?: { silent?: boolean }) => Promise<ReadFileResult>;
   /** Reads a dropped or picked File from its real path; null when it has none */
   readDroppedFile: (file: File) => Promise<ReadFileResult | null>;
+  /** Real path of a picked file; empty when it has none */
+  getPathForFile: (file: File) => string;
   confirmUnsaved: (name: string) => Promise<'save' | 'discard' | 'cancel'>;
   /** Uses the system spell checker; the languages come from Windows */
   checkSpelling: (word: string) => { isMisspelled: boolean; suggestions: string[] };
@@ -55,6 +57,7 @@ const api: ElectronAPI = {
     const filePath = webUtils.getPathForFile(file);
     return filePath ? ipcRenderer.invoke('file:readDropped', filePath) : null;
   },
+  getPathForFile: (file) => webUtils.getPathForFile(file),
   confirmUnsaved: (name) => ipcRenderer.invoke('dialog:confirmUnsaved', name),
   checkSpelling: (word) => {
     const isMisspelled = webFrame.isWordMisspelled(word);

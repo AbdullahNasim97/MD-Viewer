@@ -1,54 +1,36 @@
 import React, { useState } from 'react';
-import { TemplateItem, TEMPLATES } from '../../utils/templates';
+import { BUILT_IN_TEMPLATES, deleteCustomTemplate, getCustomTemplates, Template } from '../../templates';
+import { FilterPills } from '../ui/FilterPills';
 import { TemplateCard } from './TemplateCard';
 
-export type TemplateCategory = 'all' | TemplateItem['category'];
+const FILTERS = ['All', 'Academic LaTeX', 'Markdown', 'Custom'] as const;
 
-export interface TemplatesGalleryProps {
-  onSelectTemplate: (template: TemplateItem) => void;
-}
+export const TemplatesGallery: React.FC<{ onSelectTemplate: (template: Template) => void }> = ({ onSelectTemplate }) => {
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
+  const [custom, setCustom] = useState(getCustomTemplates);
+  const shown = [...custom, ...BUILT_IN_TEMPLATES].filter((t) => filter === 'All' || t.category === filter);
 
-const CATEGORIES: { id: TemplateCategory; label: string }[] = [
-  { id: 'all', label: 'All Templates' },
-  { id: 'Academic LaTeX', label: 'Academic LaTeX' },
-  { id: 'Markdown', label: 'Markdown' },
-  { id: 'Custom', label: 'Custom' },
-];
-
-export const TemplatesGallery: React.FC<TemplatesGalleryProps> = ({ onSelectTemplate }) => {
-  const [selectedCategory, setSelectedCategory] = useState<TemplateCategory>('all');
-
-  const filteredTemplates = TEMPLATES.filter((t) =>
-    selectedCategory === 'all' ? true : t.category === selectedCategory
-  );
+  const remove = (id: string) => {
+    deleteCustomTemplate(id);
+    setCustom(getCustomTemplates());
+  };
 
   return (
-    <div className="select-none text-xs">
-      <div className="flex items-center space-x-1 mb-4 overflow-x-auto pb-1">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat.id}
-            onClick={() => setSelectedCategory(cat.id)}
-            className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
-              selectedCategory === cat.id
-                ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-semibold border border-blue-200/60 dark:border-blue-900/40'
-                : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
-            }`}
-          >
-            {cat.label}
-          </button>
-        ))}
-      </div>
-
+    <div className="text-xs space-y-4 select-none">
+      <FilterPills label="Template type" options={FILTERS} value={filter} onChange={setFilter} />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {filteredTemplates.map((template) => (
+        {shown.map((template) => (
           <TemplateCard
             key={template.id}
             template={template}
-            onSelect={onSelectTemplate}
+            onSelect={() => onSelectTemplate(template)}
+            onDelete={template.category === 'Custom' ? () => remove(template.id) : undefined}
           />
         ))}
       </div>
+      {shown.length === 0 && (
+        <p className="py-10 text-center text-muted">Open a document and run “File: Save as Template” from the command palette to add one here.</p>
+      )}
     </div>
   );
 };

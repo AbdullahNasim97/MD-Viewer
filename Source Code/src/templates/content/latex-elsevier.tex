@@ -1,0 +1,78 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\journal{Journal of Systems Architecture}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{High-Throughput AST Decomposition for Zero-Latency Scientific Typesetting}
+
+\author[inst1]{Marcus Vance\corref{cor1}}
+\ead{m.vance@lumina.org}
+\cortext[cor1]{Corresponding author}
+
+\author[inst2]{Elena Rostova}
+\ead{elena@cs.zurich.ch}
+
+\affiliation[inst1]{organization={Lumina Research Institute},
+            addressline={Technology Parkway}, 
+            city={Cambridge},
+            postcode={CB2 1TN}, 
+            country={United Kingdom}}
+
+\affiliation[inst2]{organization={Cyber Systems Laboratory, ETH Zurich},
+            city={Zurich},
+            country={Switzerland}}
+
+\begin{abstract}
+Interactive document authoring in academic research requires seamless state reconciliation between Abstract Syntax Tree (AST) representations and rendered viewports. In this paper, we introduce a decoupled state tree architecture that isolates document synchronization from thread scheduling. Benchmarks across extensive technical corpora demonstrate a 64\% reduction in typing latency compared to monolithic web-based publishing environments.
+\end{abstract}
+
+\begin{keyword}
+Abstract Syntax Tree \sep Scientific Publishing \sep Concurrency Control \sep LaTeX Transformation
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+Modern computational sciences necessitate reproducible and rigorously structured publication manuscripts. The friction between lightweight Markdown notes and rigid LaTeX journal guidelines frequently impairs research velocity.
+
+\section{System Architecture}
+Let $\mathcal{T}$ denote the document transformation mapping from source token space $\Omega$ to output layout $\Lambda$:
+
+\begin{equation}
+\Lambda(t) = \int_{0}^{t} \kappa(t - \tau) \cdot \nabla \mathcal{L}(\tau) \, d\tau
+\end{equation}
+
+Where $\kappa(t)$ represents the temporal debouncing kernel and $\mathcal{L}$ corresponds to lexical token boundaries.
+
+\section{Experimental Results}
+\begin{table}[htbp]
+\centering
+\caption{Benchmark comparison of rendering latency and memory overhead.}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Workstation Engine} & \textbf{P95 Latency (ms)} & \textbf{Throughput (FPS)} & \textbf{Heap (MB)} \\
+\midrule
+Standard Cloud Suite & 48.2 & 32 & 420 \\
+Monolithic Webview & 29.5 & 45 & 285 \\
+\textbf{Lumina Dual Engine} & \textbf{8.4} & \textbf{60} & \textbf{142} \\
+\bottomrule
+\end{tabular}
+\label{tab:benchmarks}
+\end{table}
+
+\section{Conclusion}
+The proposed approach provides an offline, robust platform for scientific researchers submitting to international journals.
+
+\begin{thebibliography}{10}
+\bibitem{knuth84} D. E. Knuth, The \TeX book, Addison-Wesley, Reading, MA, 1984.
+\bibitem{lamport94} L. Lamport, \LaTeX: A Document Preparation System, 2nd Edition, Addison-Wesley, 1994.
+\end{thebibliography}
+
+\end{document}

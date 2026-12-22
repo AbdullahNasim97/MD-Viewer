@@ -1,15 +1,11 @@
 import React from 'react';
 import { formatInlineLatex } from '../../latex/latexStyler';
-import { LatexASTNode, ParsedLatexDocument } from '../../latex/types';
+import { NodeViewProps, sourceProps } from './nodeView';
 
-interface ListRendererProps {
-  el: LatexASTNode;
-  doc: ParsedLatexDocument;
-  onJumpToLine: (line?: number) => void;
-}
+type ListProps = Pick<NodeViewProps, 'el' | 'doc' | 'onJumpToLine'>;
 
-export const ListRenderer: React.FC<ListRendererProps> = ({ el, doc, onJumpToLine }) => (
-  <div data-line={el.lineNumber} onDoubleClick={() => onJumpToLine(el.lineNumber)} className="my-2.5 pl-4 space-y-1 break-inside-avoid text-justify">
+export const List: React.FC<ListProps> = ({ el, doc, onJumpToLine }) => (
+  <div {...sourceProps({ el, onJumpToLine })} className="my-2.5 pl-4 space-y-1 break-inside-avoid text-justify">
     {el.listItemsParsed?.map((item, i) => (
       <div key={i} className="flex items-start">
         {el.listType !== 'description' && (
@@ -22,7 +18,7 @@ export const ListRenderer: React.FC<ListRendererProps> = ({ el, doc, onJumpToLin
             <strong className="mr-1.5 text-neutral-950 dark:text-neutral-100">{formatInlineLatex(item.customLabel, doc)}</strong>
           )}
           {formatInlineLatex(item.text, doc)}
-          {item.children?.map((child, c) => <ListRenderer key={c} el={child} doc={doc} onJumpToLine={onJumpToLine} />)}
+          {item.children?.map((child, c) => <List key={c} el={child} doc={doc} onJumpToLine={onJumpToLine} />)}
         </div>
       </div>
     ))}

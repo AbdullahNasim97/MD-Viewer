@@ -1,5 +1,6 @@
 import type { Element, Root } from 'hast';
 import { SKIP, visit } from 'unist-util-visit';
+import { isSafeUrl } from './safeUrl';
 
 /** Removed together with everything inside them */
 const DROPPED = new Set(['script', 'style', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'link', 'meta', 'base', 'template', 'noscript', 'portal']);
@@ -7,12 +8,6 @@ const DROPPED = new Set(['script', 'style', 'iframe', 'frame', 'frameset', 'obje
 const FORM_CONTROLS = new Set(['form', 'button', 'input', 'select', 'textarea', 'option']);
 const URL_PROPERTIES = ['href', 'src', 'xLinkHref', 'poster', 'action', 'formAction', 'data', 'cite', 'background'];
 const SAFE_STYLE_RE = /^(?:color|background-color|text-align|text-decoration|font-(?:size|weight|style)|width|height|max-width|vertical-align|(?:margin|padding|border)(?:-[a-z]+)*)$/;
-
-export function isSafeUrl(url: string): boolean {
-  // Browsers ignore control characters and spaces inside the scheme
-  const scheme = url.replace(/[\u0000-\u0020]/g, '').match(/^([a-z][a-z0-9+.-]*):/i)?.[1].toLowerCase();
-  return !scheme || scheme.length === 1 || ['http', 'https', 'mailto', 'file', 'tel'].includes(scheme) || /^data:image\/(?:png|jpe?g|gif|webp|svg\+xml|avif|bmp);/i.test(url.trim());
-}
 
 const cleanStyle = (style: string) =>
   style

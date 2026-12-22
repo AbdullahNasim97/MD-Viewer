@@ -1,6 +1,8 @@
 import { useState, useMemo, useCallback } from 'react';
+import { findCommandArg } from '../latex/inline/braces';
 import { OutlineItem } from '../types';
-import { extractMarkdownHeadings, latexHeadingId, latexTitleText } from '../utils/markdownStructure';
+import { extractMarkdownHeadings } from '../utils/markdownStructure';
+import { latexHeadingId, latexTitleText } from '../utils/slug';
 
 const LATEX_LEVELS: Record<string, number> = {
   part: 1,
@@ -14,12 +16,13 @@ const LATEX_LEVELS: Record<string, number> = {
 function extractLatexHeadings(content: string): OutlineItem[] {
   const items: OutlineItem[] = [];
   content.split('\n').forEach((line, index) => {
-    const match = line.match(/^\s*\\(part|chapter|section|subsection|subsubsection|paragraph)\*?\{([^}]+)\}/);
-    if (!match) return;
+    const command = line.match(/^\s*\\(part|chapter|section|subsection|subsubsection|paragraph)\*?(?=\s*[[{])/);
+    const title = command && findCommandArg(line, command[1]);
+    if (!command || !title) return;
     items.push({
-      id: latexHeadingId(match[2], `sec-${index + 1}`),
-      level: LATEX_LEVELS[match[1]],
-      text: latexTitleText(match[2]),
+      id: latexHeadingId(index + 1),
+      level: LATEX_LEVELS[command[1]],
+      text: latexTitleText(title),
       line: index + 1,
     });
   });

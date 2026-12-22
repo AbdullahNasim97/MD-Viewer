@@ -1,8 +1,7 @@
 import { useCallback, useState } from 'react';
 import { applyTextOperation } from '../../services/editing/applyTextOperation';
 import { getCaretCoordinates } from '../../utils/caretCoordinates';
-import { CompletionItem } from '../../utils/completionData';
-import { CompletionMatch, findCompletions } from '../../utils/completionTriggers';
+import { CompletionItem, CompletionMatch, findCompletions } from '../../utils/completion';
 
 const POPUP_WIDTH = 256;
 const POPUP_HEIGHT = 224;

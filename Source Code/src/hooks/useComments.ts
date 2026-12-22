@@ -1,9 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { CommentAnnotation, CommentTag, DocumentTab, RightPanelTab } from '../types';
-import { SAMPLE_COMMENTS } from '../utils/sampleData';
+import { loadComments, saveComments } from '../utils/commentStorage';
 import { pulseElement } from '../utils/pulseElement';
-
-const STORAGE_COMMENTS_KEY = 'luminamd_comments_v1';
 
 export interface CommentTarget {
   line?: number;
@@ -15,19 +13,6 @@ const createId = () => `comment-${Date.now()}-${Math.random().toString(36).slice
 
 /** Notes belong to a file on disk, or to the tab until the document is first saved */
 const commentKey = ({ id, name, path }: DocumentTab) => path || (id === 'welcome-tab' ? name : id);
-
-export const isComment = (value: any): value is CommentAnnotation =>
-  Boolean(value) && typeof value.id === 'string' && typeof value.comment === 'string' && typeof value.tag === 'string';
-
-function loadComments(): CommentAnnotation[] {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_COMMENTS_KEY) || 'null');
-    if (Array.isArray(saved)) return saved.filter(isComment);
-  } catch {
-    // Unreadable notes: start with the samples
-  }
-  return SAMPLE_COMMENTS;
-}
 
 function findCommentElement({ line, selectedText }: CommentAnnotation): Element | undefined {
   if (line) return document.getElementById(`line-${line}`) ?? document.querySelector(`[data-line="${line}"]`) ?? undefined;
@@ -43,11 +28,7 @@ export function useComments(activeDocument: DocumentTab, showInspectorTab: (tab:
   const fileKey = commentKey(activeDocument);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_COMMENTS_KEY, JSON.stringify(comments));
-    } catch (err) {
-      console.error('Failed to save notes:', err);
-    }
+    saveComments(comments);
   }, [comments]);
 
   // Saving under a new path copies the notes along with the document

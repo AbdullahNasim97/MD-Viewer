@@ -1,4 +1,4 @@
-import { latexHeadingId } from '../../utils/markdownStructure';
+import { latexHeadingId } from '../../utils/slug';
 import { readMandatoryArg, readOptionalArg } from '../inline/braces';
 import type { LatexNodeType } from '../types';
 import { addText } from './paragraphs';
@@ -57,7 +57,7 @@ export const sectionHeading: BlockHandler = (line, state) => {
   const label = findLabel(line) ?? (nextLine.startsWith('\\label') ? findLabel(nextLine) : undefined);
 
   state.tocItems.push({
-    id: latexHeadingId(text, `sec-${state.nodes.length}`),
+    id: latexHeadingId(state.lineNumber),
     title: text,
     level: level + 1,
     numberPrefix: numberPrefix.trim(),

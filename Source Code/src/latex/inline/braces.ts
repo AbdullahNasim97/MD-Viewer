@@ -54,32 +54,10 @@ export function readMandatoryArg(src: string, pos: number): Group | null {
   return readGroup(src, skipWhitespace(src, pos));
 }
 
-/**
- * Finds the first `\cmd` (optionally starred, with optional `[...]` args) and
- * returns its first mandatory argument with nesting intact.
- */
-export function findCommandArg(src: string, cmd: string): string {
-  const re = new RegExp(`\\\\${cmd}(?![a-zA-Z])\\*?`, 'g');
-  let match: RegExpExecArray | null;
-  while ((match = re.exec(src)) !== null) {
-    let pos = match.index + match[0].length;
-    let opt: Group | null;
-    while ((opt = readOptionalArg(src, pos))) pos = opt.end;
-    const arg = readMandatoryArg(src, pos);
-    if (arg) return arg.content.trim();
-  }
-  return '';
-}
+type Replacer = (arg: string, opt: string | undefined, full: string) => string;
 
-/**
- * Replaces every `\cmd[opt]{arg}` with `replacer(arg, opt)`, reading the
- * argument with balanced braces.
- */
-export function replaceCommand(
-  src: string,
-  cmd: string,
-  replacer: (arg: string, opt: string | undefined, full: string) => string
-): string {
+/** Replaces every `\cmd[opt]{arg}`, reading the argument with balanced braces */
+export function replaceCommand(src: string, cmd: string, replacer: Replacer): string {
   const re = new RegExp(`\\\\${cmd}(?![a-zA-Z])\\*?`, 'g');
   let out = '';
   let last = 0;
@@ -114,3 +92,6 @@ export function findAllCommandArgs(src: string, cmd: string): string[] {
   }
   return results;
 }
+
+/** The first mandatory argument of the first `\cmd`, or an empty string */
+export const findCommandArg = (src: string, cmd: string) => findAllCommandArgs(src, cmd)[0] ?? '';

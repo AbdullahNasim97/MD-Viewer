@@ -1,0 +1,35 @@
+\documentclass{llncs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\title{Algorithmic Optimization of Real-Time Mathematical Typesetting}
+
+\author{David K. Miller\inst{1} \and Sophia Chen\inst{2}}
+\institute{Institute for Advanced Computation, Berlin \and Department of Informatics, Cambridge}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper presents a linear-time heuristic for math tokenization in web-based desktop applications. Our algorithm guarantees bounded lookahead for AST generation.
+\end{abstract}
+
+\section{Problem Statement}
+Let $\mathcal{G} = (V, E)$ be a directed acyclic parse graph representing LaTeX token dependencies.
+
+\section{Proposed Algorithm}
+The traversal algorithm operates in $\mathcal{O}(|V| + |E|)$ time complexity:
+
+\begin{equation}
+T(n) = 2T(n/2) + \Theta(n)
+\end{equation}
+
+\section{Summary}
+Experimental results confirm that the proposed algorithm meets real-time typing requirements.
+
+\begin{thebibliography}{1}
+\bibitem{lncs1} Springer-Verlag, \textit{Author Instructions for LNCS Proceedings}, 2023.
+\end{thebibliography}
+
+\end{document}

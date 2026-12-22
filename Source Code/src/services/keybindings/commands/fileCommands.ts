@@ -1,3 +1,5 @@
+import { saveCustomTemplate } from '../../../templates/customTemplates';
+import { isLatexDocument } from '../../../utils/formatDetector';
 import { CommandDefinition } from '../types';
 
 export const FILE_COMMANDS: CommandDefinition[] = [
@@ -10,6 +12,16 @@ export const FILE_COMMANDS: CommandDefinition[] = [
   { id: 'lumina.export.docx', title: 'Export: Word (.docx)', category: 'File', run: (ctx) => ctx.exportToDocx() },
   { id: 'lumina.export.html', title: 'Export: HTML', category: 'File', run: (ctx) => ctx.exportToHtml() },
   { id: 'lumina.versionHistory', title: 'File: Version History...', category: 'File', run: (ctx) => ctx.setActiveModal('versionHistory') },
+  {
+    id: 'lumina.saveAsTemplate',
+    title: 'File: Save as Template',
+    category: 'File',
+    run: (ctx) => {
+      const { name, content } = ctx.activeDocument;
+      const { title } = saveCustomTemplate(name, content, isLatexDocument(ctx.activeDocument));
+      ctx.notify(`Saved “${title}” to your templates on the Home screen.`);
+    },
+  },
   {
     id: 'workbench.action.files.copyPathOfActiveFile',
     title: 'File: Copy Path of Active File',

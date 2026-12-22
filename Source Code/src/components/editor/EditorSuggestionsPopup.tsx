@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Terminal, Hash } from 'lucide-react';
-import { CompletionItem } from '../../utils/completionData';
+import { CompletionItem } from '../../utils/completion';
 
 export interface EditorSuggestionsPopupProps {
   suggestions: CompletionItem[];
@@ -28,7 +28,7 @@ export const EditorSuggestionsPopup: React.FC<EditorSuggestionsPopupProps> = ({
   return (
     <div
       style={{ top: `${position.top}px`, left: `${position.left}px` }}
-      className="fixed z-50 w-64 max-h-56 overflow-y-auto bg-white dark:bg-[#161a22] border border-neutral-200/90 dark:border-neutral-800 shadow-xl rounded-md p-1 select-none text-xs animate-fadeIn"
+      className="fixed z-50 w-64 max-h-56 overflow-y-auto bg-white dark:bg-raised border border-neutral-200/90 dark:border-neutral-800 shadow-xl rounded-md p-1 select-none text-xs animate-fadeIn"
     >
       {suggestions.map((item, idx) => {
         const isSelected = idx === selectedIndex;
@@ -52,7 +52,7 @@ export const EditorSuggestionsPopup: React.FC<EditorSuggestionsPopupProps> = ({
               <span className="font-mono text-xs truncate">{item.label}</span>
             </div>
             {item.detail && (
-              <span className="text-[10px] text-neutral-400 dark:text-neutral-500 truncate ml-2 font-normal">
+              <span className="text-2xs text-muted truncate ml-2 font-normal">
                 {item.detail}
               </span>
             )}

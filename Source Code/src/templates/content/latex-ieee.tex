@@ -1,0 +1,78 @@
+\documentclass[conference,twocolumn]{IEEEtran}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+
+\title{Scalable Low-Latency Document Transformation in Desktop Workstations}
+
+\author{
+\IEEEauthorblockN{Alice Johnson}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{Lumina Research Institute}\\
+Email: alice@lumina.org}
+\and
+\IEEEauthorblockN{Robert Smith}
+\IEEEauthorblockA{\textit{Systems & Architecture Lab} \\
+\textit{Tech University}\\
+Email: rsmith@tech.edu}
+}
+
+\date{{{YEAR}}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Real-time document processing in desktop environments requires minimal memory overhead and zero serialization latency. In this paper, we propose a synchronized AST transformation architecture that enables concurrent bidirectional previewing of mixed Markdown and LaTeX documents. Benchmarks show a 4.2x reduction in heap allocation compared to standard web runtimes.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Abstract Syntax Tree, LaTeX, Markdown, Desktop Workstation, Performance Optimization.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Modern scientific writing demands rigorous structural formatting alongside rapid authoring feedback. While cloud-based collaborative suites offer broad accessibility, they frequently introduce latency penalties, subscription paywalls, and privacy vulnerabilities.
+
+Offline desktop workstations mitigate these concerns by operating directly on local storage buffers. However, integrating multi-engine parsing within a unified thread poses significant scheduling challenges.
+
+\section{Theoretical Formulation}
+Consider the document rendering operator $\mathcal{R}$ transforming source token sequence $S$ into structured DOM nodes:
+
+\begin{equation}
+\mathcal{R}(S) = \sum_{k=1}^{M} \alpha_k \cdot \phi(s_k) + \epsilon
+\end{equation}
+
+Where $\phi(s_k)$ represents recursive macro expansion and $\epsilon$ represents normalization bounds. Under synchronized scrolling constraints, the proportional offset mapping $\Delta(y)$ satisfies:
+
+\begin{equation}
+\Delta(y) = \frac{y_{\text{editor}}}{H_{\text{editor}}} \times H_{\text{preview}}
+\end{equation}
+
+\section{Experimental Evaluation}
+We evaluated our approach across standard technical corpora totaling over 50,000 lines. 
+
+\begin{itemize}
+\item \textbf{Throughput:} Maintained consistent 60 FPS rendering under rapid typing debouncing.
+\item \textbf{Memory Stability:} Idle working set remained bounded below 180 MB.
+\item \textbf{Equation Parsing:} Zero uncaught exceptions across complex AMS math environments.
+\end{itemize}
+
+\begin{figure}
+\includegraphics[width=\columnwidth]{system_architecture.png}
+\caption{High-level architectural pipeline of the dual-engine layout orchestrator.}
+\label{fig:arch}
+\end{figure}
+
+\section{Conclusion}
+The presented architecture provides a robust foundation for next-generation scientific writing, combining the speed of local desktop software with academic publication fidelity.
+
+\begin{thebibliography}{00}
+\bibitem{b1} G. Lamport, \textit{\LaTeX: A Document Preparation System}, 2nd ed. Reading, MA: Addison-Wesley, 1994.
+\bibitem{b2} J. Knuth, \textit{The \TeX book}. Reading, MA: Addison-Wesley, 1984.
+\bibitem{b3} IEEE Publications, \textit{Preparation of Papers in Two-Column Format for IEEE Transactions}, 2024.
+\end{thebibliography}
+
+\end{document}

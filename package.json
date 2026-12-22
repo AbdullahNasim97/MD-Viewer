@@ -9,6 +9,8 @@
     "build:release": "npm --prefix \"Source Code\" run build:release",
     "build:installer": "npm --prefix \"Source Code\" run build:installer",
     "version:bump": "node \"Source Code/scripts/bump-version.cjs\"",
-    "preview": "npm --prefix \"Source Code\" run preview"
+    "preview": "npm --prefix \"Source Code\" run preview",
+    "test": "npm --prefix \"Source Code\" test",
+    "verify": "npm --prefix \"Source Code\" run verify"
   }
 }

@@ -3,7 +3,7 @@ import { useViewer } from '../context/ViewerContext';
 import { CommentTag } from '../types';
 import { commentsToMarkdown } from '../utils/commentExport';
 import { downloadTextFile } from '../utils/downloadFile';
-import { isComment } from './useComments';
+import { isComment } from '../utils/commentStorage';
 
 export type StatusFilter = 'all' | 'open' | 'resolved';
 

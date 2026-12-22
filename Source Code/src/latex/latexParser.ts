@@ -7,11 +7,12 @@ import { BlockHandler, createState, ParserState } from './blocks/state';
 import { documentFlow, generatedList, runInHeading, sectionHeading } from './blocks/structureBlocks';
 import { abstractBlock, list, proof, quote, theorem, verse } from './blocks/textBlocks';
 import { findProblems } from './diagnostics';
+import { failedDocument } from './failedDocument';
 import { processThebibliographyLine, scanBibtexEntries } from './parsers/bibtexParser';
 import { extractBlock } from './parsers/environmentParser';
 import { extractFrontMatter } from './parsers/frontMatterParser';
 import { preprocess } from './preprocess';
-import type { DocumentGeometry, ParsedLatexDocument } from './types';
+import type { ParsedLatexDocument } from './types';
 
 /** Tried in order; a line that none of them handles is running text */
 const HANDLERS: BlockHandler[] = [
@@ -71,22 +72,6 @@ function compile(source: string): ParsedLatexDocument {
     indexEntries: state.indexEntries.sort(),
     acronyms: findAcronyms(text),
     diagnostics: findProblems(source, state),
-  };
-}
-
-const DEFAULT_GEOMETRY: DocumentGeometry = {
-  paperSize: 'letter', columns: 1, lineSpacing: 1.0, parIndent: '1.5em', parSkip: '0pt', fontScale: '11pt',
-};
-
-/** Shown instead of a crash while a document is in a state the parser cannot read */
-function failedDocument(error: unknown): ParsedLatexDocument {
-  const message = `This document could not be read: ${error instanceof Error ? error.message : 'unknown error'}`;
-  return {
-    title: '', authors: [], affiliations: [], date: '', keywords: [], abstract: '', geometry: DEFAULT_GEOMETRY,
-    nodes: [{ type: 'text', content: message, lineNumber: 1 }],
-    references: [], symbolTable: new Map(), tocItems: [], figuresList: [], tablesList: [], footnotes: [], marginNotes: [],
-    hasMaketitle: false, isBeamer: false, indexEntries: [], acronyms: new Map(),
-    diagnostics: [{ id: 'fatal', type: 'error', line: 1, message }],
   };
 }
 

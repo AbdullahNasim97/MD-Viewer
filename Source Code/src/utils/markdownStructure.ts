@@ -4,7 +4,9 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { toString } from 'mdast-util-to-string';
 import { visit, SKIP } from 'unist-util-visit';
-import type { Root, Heading, List, ListItem, Paragraph, PhrasingContent, Text } from 'mdast';
+import type { Root, Heading, Paragraph, Text } from 'mdast';
+import { buildTocList, MarkdownHeading, splitCitations } from './markdownNodes';
+import { createSlugger } from './slug';
 
 /**
  * Single source of truth for Markdown heading IDs. The preview, the outline
@@ -12,46 +14,8 @@ import type { Root, Heading, List, ListItem, Paragraph, PhrasingContent, Text } 
  * never disagree.
  */
 
-// GitHub-style slug: keeps letters/numbers in any script, one hyphen per space
-export function slugify(text: string): string {
-  return text
-    .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '')
-    .replace(/\s/g, '-');
-}
-
-/** Plain text of a LaTeX section title, e.g. `\textbf{Intro}` -> `Intro`. */
-export function latexTitleText(rawTitle: string): string {
-  const raw = rawTitle.trim();
-  return raw.replace(/\\[a-zA-Z]+/g, '').replace(/[{}]/g, '').trim() || raw;
-}
-
-/** Heading ID for a LaTeX section, shared by the LaTeX renderer and the outline. */
-export function latexHeadingId(rawTitle: string, fallback: string): string {
-  return slugify(latexTitleText(rawTitle)) || fallback;
-}
-
-export function createSlugger() {
-  const seen = new Map<string, number>();
-  return (text: string): string => {
-    const base = slugify(text) || 'section';
-    const count = seen.get(base) ?? 0;
-    seen.set(base, count + 1);
-    return count === 0 ? base : `${base}-${count}`;
-  };
-}
-
-export interface MarkdownHeading {
-  id: string;
-  level: number;
-  text: string;
-  line?: number;
-}
-
 const CALLOUT_RE = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*\r?\n?/i;
 const TOC_RE = /^\[\[?TOC\]\]?$/i;
-const CITATION_RE = /\[@([\w:-]+)\]/g;
 
 function assignHeadingIds(tree: Root): MarkdownHeading[] {
   const slug = createSlugger();
@@ -63,49 +27,6 @@ function assignHeadingIds(tree: Root): MarkdownHeading[] {
     headings.push({ id, level: node.depth, text, line: node.position?.start.line });
   });
   return headings;
-}
-
-function buildTocList(headings: MarkdownHeading[]): List {
-  const root: List = { type: 'list', ordered: false, spread: false, children: [] };
-  const stack: { level: number; list: List }[] = [{ level: 0, list: root }];
-  for (const h of headings) {
-    while (stack.length > 1 && stack[stack.length - 1].level >= h.level) stack.pop();
-    const item: ListItem = {
-      type: 'listItem',
-      spread: false,
-      children: [{
-        type: 'paragraph',
-        children: [{ type: 'link', url: `#${h.id}`, children: [{ type: 'text', value: h.text }] }],
-      }],
-    };
-    stack[stack.length - 1].list.children.push(item);
-    const sublist: List = { type: 'list', ordered: false, spread: false, children: [] };
-    item.children.push(sublist);
-    stack.push({ level: h.level, list: sublist });
-  }
-  // Drop the empty sublists created for leaf headings
-  visit(root, 'listItem', (item: ListItem) => {
-    item.children = item.children.filter((c) => c.type !== 'list' || c.children.length > 0);
-  });
-  return root;
-}
-
-function splitCitations(node: Text): PhrasingContent[] | null {
-  const parts: PhrasingContent[] = [];
-  let last = 0;
-  for (const match of node.value.matchAll(CITATION_RE)) {
-    const index = match.index ?? 0;
-    if (index > last) parts.push({ type: 'text', value: node.value.slice(last, index) });
-    parts.push({
-      type: 'text',
-      value: `[@${match[1]}]`,
-      data: { hName: 'cite', hProperties: { className: ['citation-pill'] } },
-    });
-    last = index + match[0].length;
-  }
-  if (parts.length === 0) return null;
-  if (last < node.value.length) parts.push({ type: 'text', value: node.value.slice(last) });
-  return parts;
 }
 
 /**

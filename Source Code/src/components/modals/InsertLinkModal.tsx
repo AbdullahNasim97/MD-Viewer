@@ -1,49 +1,32 @@
 import React, { useState } from 'react';
-import { useViewer } from '../../context/ViewerContext';
-import { ModalDialog } from '../ui/ModalDialog';
-import { Button } from '../ui/Button';
-import { TextInput } from '../ui/TextInput';
 import { Link } from 'lucide-react';
+import { useInsertDialog } from '../../hooks/useInsertDialog';
+import { escapeUrl } from '../../services/conversion/toLatex/latexText';
+import { Field } from '../ui/Field';
+import { TextInput } from '../ui/TextInput';
+import { FormDialog } from './FormDialog';
 
 export const InsertLinkModal: React.FC = () => {
-  const { activeModal, setActiveModal, insertTextAtCursor } = useViewer();
+  const { isLatex, close, insert } = useInsertDialog();
   const [text, setText] = useState('');
-  const [url, setUrl] = useState('');
+  const [address, setAddress] = useState('');
+  const url = address.trim();
 
-  if (activeModal !== 'link') return null;
-
-  const handleInsert = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!url.trim()) return;
-    const linkText = text.trim() || url.trim();
-    insertTextAtCursor(`[${linkText}](${url.trim()})`);
-    setActiveModal(null);
+  const submit = () => {
+    const label = text.trim();
+    if (isLatex) insert(label ? `\\href{${escapeUrl(url)}}{${label}}` : `\\url{${escapeUrl(url)}}`);
+    // Spaces and brackets end a Markdown address unless it is in angle brackets
+    else insert(`[${label || url}](${/[\s()]/.test(url) ? `<${url}>` : url})`);
   };
 
   return (
-    <ModalDialog
-      isOpen={true}
-      onClose={() => setActiveModal(null)}
-      title="Insert Hyperlink"
-      size="sm"
-      icon={<Link className="w-4 h-4 text-blue-500" />}
-      footer={
-        <>
-          <Button variant="ghost" onClick={() => setActiveModal(null)}>Cancel</Button>
-          <Button variant="primary" onClick={handleInsert}>Insert Link</Button>
-        </>
-      }
-    >
-      <form onSubmit={handleInsert} className="space-y-3">
-        <div>
-          <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">Text to display</label>
-          <TextInput value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Documentation" autoFocus />
-        </div>
-        <div>
-          <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">Link URL</label>
-          <TextInput value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com" />
-        </div>
-      </form>
-    </ModalDialog>
+    <FormDialog title="Insert link" size="sm" icon={<Link className="w-4 h-4" />} submitLabel="Insert link" canSubmit={Boolean(url)} onSubmit={submit} onClose={close}>
+      <Field label="Address">
+        <TextInput value={address} onChange={(e) => setAddress(e.target.value)} placeholder="https://example.com" autoFocus />
+      </Field>
+      <Field label="Text to show">
+        <TextInput value={text} onChange={(e) => setText(e.target.value)} placeholder="Leave empty to show the address" />
+      </Field>
+    </FormDialog>
   );
 };

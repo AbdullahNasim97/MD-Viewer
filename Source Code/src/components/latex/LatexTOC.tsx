@@ -1,126 +1,72 @@
 import React from 'react';
-import { ParsedLatexDocument, TOCItem, FloatIndexItem } from '../../latex/types';
+import { formatInlineLatex } from '../../latex/latexStyler';
+import type { FloatIndexItem } from '../../latex/types';
+import { NodeViewProps, sourceProps } from './nodeView';
 
-export const TableOfContentsRenderer: React.FC<{
-  items: TOCItem[];
-}> = ({ items }) => {
-  return (
-    <div className="my-5 p-4 border border-black/30 dark:border-gray-600 bg-gray-50/50 dark:bg-[#12151d] break-inside-avoid">
-      <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-center border-b border-black/20 dark:border-gray-600 pb-1 mb-3">
-        Contents
-      </h3>
-      <div className="space-y-1 text-xs">
-        {items.map((item, tIdx) => (
-          <div
-            key={tIdx}
-            style={{ paddingLeft: `${(item.level - 1) * 1}rem` }}
-            className="flex items-center justify-between hover:underline cursor-pointer py-0.5"
-            onClick={() => {
-              const target = document.getElementById(item.id);
-              if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }}
-          >
-            <span>
-              <span className="font-bold mr-1.5">{item.numberPrefix}</span>
-              {item.title}
-            </span>
-            <span className="border-b border-dotted border-gray-400 flex-1 mx-2" />
-            <span className="font-serif text-xs text-gray-600 dark:text-gray-400 font-normal">
-              {item.page || 1}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-export const ListOfFiguresRenderer: React.FC<{
-  figures: FloatIndexItem[];
-}> = ({ figures }) => {
-  return (
-    <div className="my-5 p-4 border border-black/30 dark:border-gray-600 bg-gray-50/50 dark:bg-[#12151d] break-inside-avoid">
-      <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-center border-b border-black/20 dark:border-gray-600 pb-1 mb-3">
-        List of Figures
-      </h3>
-      <div className="space-y-1 text-xs">
-        {figures.map((fig, fIdx) => (
-          <div
-            key={fIdx}
-            className="flex items-center justify-between hover:underline cursor-pointer py-0.5"
-            onClick={() => {
-              const target = document.getElementById(fig.id);
-              if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }}
-          >
-            <span>
-              <strong className="mr-1.5">Fig. {fig.number}:</strong> {fig.caption}
-            </span>
-            <span className="border-b border-dotted border-gray-400 flex-1 mx-2" />
-            <span className="font-serif text-xs text-gray-600 dark:text-gray-400 font-normal">
-              {fig.page || 1}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-export const ListOfTablesRenderer: React.FC<{
-  tables: FloatIndexItem[];
-}> = ({ tables }) => {
-  return (
-    <div className="my-5 p-4 border border-black/30 dark:border-gray-600 bg-gray-50/50 dark:bg-[#12151d] break-inside-avoid">
-      <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-center border-b border-black/20 dark:border-gray-600 pb-1 mb-3">
-        List of Tables
-      </h3>
-      <div className="space-y-1 text-xs">
-        {tables.map((tab, tIdx) => (
-          <div
-            key={tIdx}
-            className="flex items-center justify-between hover:underline cursor-pointer py-0.5"
-            onClick={() => {
-              const target = document.getElementById(tab.id);
-              if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }}
-          >
-            <span>
-              <strong className="mr-1.5">Table {tab.number}:</strong> {tab.caption}
-            </span>
-            <span className="border-b border-dotted border-gray-400 flex-1 mx-2" />
-            <span className="font-serif text-xs text-gray-600 dark:text-gray-400 font-normal">
-              {tab.page || 1}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-export const IndexRenderer: React.FC<{
-  doc: ParsedLatexDocument;
+interface Entry {
+  target?: string;
+  label?: string;
+  text: string;
   page?: number;
-}> = ({ doc, page }) => {
-  return (
-    <div className="my-6 break-inside-avoid">
-      <h2 className="text-xl font-bold font-serif text-left text-black dark:text-gray-100 mb-3 border-b border-black/30 dark:border-gray-600 pb-1">
-        Index
-      </h2>
-      {doc.indexEntries.length === 0 ? (
-        <p className="text-xs italic text-gray-500">[No index entries registered]</p>
-      ) : (
-        <div className="columns-2 gap-8 text-xs font-serif space-y-1.5">
-          {doc.indexEntries.map((entry, eIdx) => (
-            <div key={eIdx} className="flex items-baseline justify-between py-0.5">
-              <span className="font-medium text-black dark:text-gray-200">{entry}</span>
-              <span className="border-b border-dotted border-gray-400 flex-1 mx-2" />
-              <span className="text-gray-500 text-[11px]">{page || 1}</span>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
+  level?: number;
+}
+
+const ContentsList: React.FC<{ title: string; entries: Entry[]; node: NodeViewProps }> = ({ title, entries, node }) => (
+  <nav {...sourceProps(node)} aria-label={title} className="my-6 text-xs">
+    <h2 className="mb-2.5 text-lg font-bold text-left text-neutral-950 dark:text-neutral-100">{title}</h2>
+    {entries.map(({ target, label, text, page = 1, level = 1 }, i) => (
+      <a
+        key={i}
+        href={target && `#${target}`}
+        onClick={(e) => {
+          e.preventDefault();
+          if (target) document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }}
+        style={{ paddingLeft: `${level - 1}rem` }}
+        className={`flex items-baseline gap-2 py-0.5 text-left ${level === 1 ? 'font-semibold' : ''} ${target ? 'hover:underline' : ''}`}
+      >
+        <span>{label && <span className="mr-2">{label}</span>}{formatInlineLatex(text, node.doc)}</span>
+        <span className="flex-1 border-b border-dotted border-neutral-400" />
+        <span>{page}</span>
+      </a>
+    ))}
+  </nav>
+);
+
+export const TableOfContents: React.FC<NodeViewProps> = (props) => (
+  <ContentsList
+    title="Contents"
+    node={props}
+    entries={props.doc.tocItems.map(({ id, numberPrefix, title, page, level }) => ({ target: id, label: numberPrefix, text: title, page, level }))}
+  />
+);
+
+const floats = (items: FloatIndexItem[]): Entry[] => items.map(({ id, number, caption, page }) => ({ target: id, label: String(number), text: caption, page }));
+
+export const ListOfFigures: React.FC<NodeViewProps> = (props) => (
+  <ContentsList title="List of Figures" node={props} entries={floats(props.doc.figuresList)} />
+);
+
+export const ListOfTables: React.FC<NodeViewProps> = (props) => (
+  <ContentsList title="List of Tables" node={props} entries={floats(props.doc.tablesList)} />
+);
+
+export const IndexList: React.FC<NodeViewProps> = (props) => (
+  <section {...sourceProps(props)} className="my-6">
+    <h2 className="mb-2.5 text-xl font-bold text-left text-neutral-950 dark:text-neutral-100">Index</h2>
+    <ul className="columns-2 gap-8 text-xs text-left">
+      {props.doc.indexEntries.map((entry, i) => <li key={i} className="py-0.5">{formatInlineLatex(entry, props.doc)}</li>)}
+    </ul>
+  </section>
+);
+
+export const Glossary: React.FC<NodeViewProps> = (props) => (
+  <section {...sourceProps(props)} className="my-6">
+    <h2 className="mb-2.5 text-xl font-bold text-left text-neutral-950 dark:text-neutral-100">Glossary</h2>
+    <dl className="text-xs text-left space-y-1">
+      {[...props.doc.acronyms.values()].map(({ short, long }) => (
+        <div key={short}><dt className="inline font-bold mr-2">{short}</dt><dd className="inline">{long}</dd></div>
+      ))}
+    </dl>
+  </section>
+);

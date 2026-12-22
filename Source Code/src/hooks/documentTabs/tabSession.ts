@@ -1,5 +1,5 @@
 import { DocumentTab } from '../../types';
-import { SAMPLE_MARKDOWN } from '../../utils/sampleData';
+import welcomeText from '../../templates/content/welcome.md?raw';
 
 const STORAGE_TABS_KEY = 'luminamd_session_tabs_v1';
 const STORAGE_ACTIVE_TAB_KEY = 'luminamd_active_tab_v1';
@@ -19,7 +19,7 @@ export function isSamePath(a?: string, b?: string): boolean {
 const welcomeTab = (): DocumentTab => ({
   id: 'welcome-tab',
   name: 'welcome.md',
-  content: SAMPLE_MARKDOWN,
+  content: welcomeText,
   isDirty: false,
 });
 

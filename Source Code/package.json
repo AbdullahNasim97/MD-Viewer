@@ -11,7 +11,9 @@
     "build:release": "npm run generate:icons && tsc && vite build && electron-builder --win nsis && node scripts/cleanup-release.cjs",
     "build:installer": "npm run generate:icons && tsc && vite build && electron-builder --win nsis && node scripts/cleanup-release.cjs",
     "version:bump": "node scripts/bump-version.cjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "verify": "tsc --noEmit && npm test"
   },
   "keywords": [
     "markdown",

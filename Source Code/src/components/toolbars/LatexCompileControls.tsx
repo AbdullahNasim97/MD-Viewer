@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { useViewer } from '../../context/ViewerContext';
 import type { StudioToolbarProps } from './StudioToolbar';
 import { ToolbarButton } from './ToolbarButton';
@@ -7,7 +7,7 @@ import { ToolbarButton } from './ToolbarButton';
 const ICON = 'w-3 h-3';
 
 export const LatexCompileControls: React.FC<StudioToolbarProps> = ({ studio }) => {
-  const { settings, updateSettings, setActiveModal } = useViewer();
+  const { settings, updateSettings } = useViewer();
   const { isRecompiling, recompile, currentPage, totalPages, goToPage } = studio;
   const isAuto = settings.isAutoCompile !== false;
   const isDraft = Boolean(settings.isDraftMode);
@@ -36,12 +36,6 @@ export const LatexCompileControls: React.FC<StudioToolbarProps> = ({ studio }) =
       >
         Draft
       </ToolbarButton>
-      <ToolbarButton
-        icon={<SlidersHorizontal className={ICON} />}
-        onClick={() => setActiveModal('projectSettings')}
-        title="LaTeX project settings"
-        aria-label="LaTeX project settings"
-      />
       {totalPages > 1 && (
         <div className="shrink-0 flex items-center">
           <ToolbarButton icon={<ChevronLeft className={ICON} />} disabled={currentPage <= 1} onClick={() => goToPage(currentPage - 1)} title="Previous page" aria-label="Previous page" />

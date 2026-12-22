@@ -1,127 +1,65 @@
 import React from 'react';
-import { LatexASTNode, ParsedLatexDocument } from '../../latex/types';
 import { formatInlineLatex, parseDimension } from '../../latex/latexStyler';
+import { NodeViewProps, sourceProps } from './nodeView';
 
-export const AbstractRenderer: React.FC<{
-  el: LatexASTNode;
-  doc: ParsedLatexDocument;
-}> = ({ el, doc }) => {
+export const AbstractBlock: React.FC<NodeViewProps> = (props) => {
+  const { el, doc } = props;
   return (
-    <div className="my-6 mx-8 text-center break-inside-avoid">
-      <h3 className="font-serif font-bold text-sm uppercase tracking-wider mb-2 text-black dark:text-gray-100">
-        Abstract
-      </h3>
-      <div className="text-xs leading-relaxed text-justify font-serif text-gray-800 dark:text-gray-200">
-        {formatInlineLatex(el.content || '', doc)}
-      </div>
-    </div>
-  );
-};
-
-export const VerseRenderer: React.FC<{
-  el: LatexASTNode;
-  doc: ParsedLatexDocument;
-}> = ({ el, doc }) => {
-  return (
-    <div className="my-4 mx-10 font-serif leading-relaxed text-gray-800 dark:text-gray-200 break-inside-avoid space-y-1">
-      {el.verseLines?.map((vLine, vIdx) => (
-        <div key={vIdx} className={vLine === '' ? 'h-3' : 'pl-4 -indent-4'}>
-          {formatInlineLatex(vLine, doc)}
-        </div>
-      ))}
-    </div>
-  );
-};
-
-export const QuoteRenderer: React.FC<{
-  el: LatexASTNode;
-  doc: ParsedLatexDocument;
-  onJumpToLine: (line?: number) => void;
-}> = ({ el, doc, onJumpToLine }) => {
-  const isQuotation = el.quoteType === 'quotation';
-  return (
-    <blockquote
-      data-line={el.lineNumber}
-      onDoubleClick={() => onJumpToLine(el.lineNumber)}
-      className={`my-4 mx-8 font-serif leading-relaxed text-gray-800 dark:text-gray-200 text-justify break-inside-avoid ${
-        isQuotation ? 'indent-6' : 'indent-0'
-      }`}
-    >
-      {formatInlineLatex(el.content || '', doc)}
-    </blockquote>
-  );
-};
-
-export const MinipageRenderer: React.FC<{
-  el: LatexASTNode;
-  doc: ParsedLatexDocument;
-}> = ({ el, doc }) => {
-  const cssWidth = el.width ? parseDimension(el.width) : '48%';
-  return (
-    <div
-      style={{ width: cssWidth, maxWidth: '100%' }}
-      className="inline-block align-top p-2 my-2 border border-dashed border-gray-300 dark:border-gray-700 text-xs leading-relaxed break-inside-avoid"
-    >
-      {formatInlineLatex(el.content || '', doc)}
-    </div>
-  );
-};
-
-export const MulticolsRenderer: React.FC<{
-  el: LatexASTNode;
-  doc: ParsedLatexDocument;
-}> = ({ el, doc }) => {
-  return (
-    <div
-      style={{ columnCount: el.colsCount || 2, columnGap: '2rem' }}
-      className="my-4 text-xs leading-relaxed text-justify font-serif break-inside-avoid"
-    >
-      {formatInlineLatex(el.content || '', doc)}
-    </div>
-  );
-};
-
-export const CodeListingRenderer: React.FC<{
-  el: LatexASTNode;
-  isPrintWhite: boolean;
-  onJumpToLine: (line?: number) => void;
-}> = ({ el, isPrintWhite, onJumpToLine }) => {
-  return (
-    <div className="my-4 break-inside-avoid">
-      {el.listingCaption && (
-        <div className="text-xs font-serif font-bold text-black dark:text-gray-100 mb-1">
-          Listing {el.listingNumber || 1}: {el.listingCaption}
-        </div>
+    <div {...sourceProps(props)} className="my-6 mx-8 text-xs text-justify break-inside-avoid">
+      <h2 className="mb-2 text-sm text-center font-bold text-neutral-950 dark:text-neutral-100">Abstract</h2>
+      <p>{formatInlineLatex(el.content ?? '', doc)}</p>
+      {doc.keywords.length > 0 && (
+        <p className="mt-3">
+          <em className="font-bold">Keywords—</em>
+          {doc.keywords.map((keyword, i) => (
+            <React.Fragment key={i}>{i > 0 && ', '}{formatInlineLatex(keyword, doc)}</React.Fragment>
+          ))}
+        </p>
       )}
-      <pre
-        data-line={el.lineNumber}
-        onDoubleClick={() => onJumpToLine(el.lineNumber)}
-        className={`p-3 font-mono text-[11px] overflow-x-auto border break-inside-avoid ${
-          isPrintWhite
-            ? 'bg-gray-50 text-gray-900 border-gray-300'
-            : 'bg-[#10131a] text-gray-100 border-gray-800'
-        }`}
-      >
-        <code>{el.content}</code>
-      </pre>
     </div>
   );
 };
 
-export const DiagramRenderer: React.FC<{
-  el: LatexASTNode;
-  onJumpToLine: (line?: number) => void;
-}> = ({ el, onJumpToLine }) => {
-  return (
-    <div
-      data-line={el.lineNumber}
-      onDoubleClick={() => onJumpToLine(el.lineNumber)}
-      className="my-4 p-4 border border-dashed border-gray-400 dark:border-gray-600 bg-gray-50/80 dark:bg-[#151922] text-center break-inside-avoid"
-    >
-      <span className="text-[11px] font-mono text-gray-500">[TikZ / Vector Diagram]</span>
-      <pre className="text-[10px] font-mono text-gray-600 dark:text-gray-400 mt-2 text-left overflow-x-auto">
-        {el.content}
-      </pre>
-    </div>
-  );
-};
+export const VerseBlock: React.FC<NodeViewProps> = (props) => (
+  <div {...sourceProps(props)} className="my-4 mx-10 space-y-1 break-inside-avoid">
+    {props.el.verseLines?.map((line, i) => (
+      <div key={i} className={line ? 'pl-4 -indent-4' : 'h-3'}>{formatInlineLatex(line, props.doc)}</div>
+    ))}
+  </div>
+);
+
+export const QuoteBlock: React.FC<NodeViewProps> = (props) => (
+  <blockquote {...sourceProps(props)} className={`my-4 mx-8 text-justify break-inside-avoid ${props.el.quoteType === 'quotation' ? 'indent-6' : 'indent-0'}`}>
+    {formatInlineLatex(props.el.content ?? '', props.doc)}
+  </blockquote>
+);
+
+export const Minipage: React.FC<NodeViewProps> = (props) => (
+  <div {...sourceProps(props)} style={{ width: parseDimension(props.el.width || '0.48\\textwidth') }} className="inline-block align-top max-w-full my-2 pr-3 break-inside-avoid">
+    {formatInlineLatex(props.el.content ?? '', props.doc)}
+  </div>
+);
+
+export const Columns: React.FC<NodeViewProps> = (props) => (
+  <div {...sourceProps(props)} style={{ columnCount: props.el.colsCount || 2, columnGap: '2rem' }} className="my-4 text-justify">
+    {formatInlineLatex(props.el.content ?? '', props.doc)}
+  </div>
+);
+
+const CODE = 'p-3 font-mono text-2xs text-left whitespace-pre-wrap break-words border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/60';
+
+export const CodeListing: React.FC<NodeViewProps> = (props) => (
+  <figure {...sourceProps(props)} className="my-4 break-inside-avoid">
+    {props.el.listingCaption && (
+      <figcaption className="mb-1 text-xs"><strong>Listing {props.el.listingNumber ?? 1}:</strong> {formatInlineLatex(props.el.listingCaption, props.doc)}</figcaption>
+    )}
+    <pre className={CODE}>{props.el.content}</pre>
+  </figure>
+);
+
+export const Diagram: React.FC<NodeViewProps> = (props) => (
+  <figure {...sourceProps(props)} className="my-4 break-inside-avoid">
+    <figcaption className="mb-1 text-2xs font-sans text-muted">TikZ drawing. The preview shows its source; LaTeX draws it.</figcaption>
+    <pre className={CODE}>{props.el.content}</pre>
+  </figure>
+);

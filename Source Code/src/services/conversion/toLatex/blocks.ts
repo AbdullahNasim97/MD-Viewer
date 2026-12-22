@@ -2,13 +2,9 @@ import { toString } from 'mdast-util-to-string';
 import type { Blockquote, Code, List, ListItem, Paragraph, RootContent, Table } from 'mdast';
 import { convertInline, LatexContext, resolveImage } from './inline';
 import { escapeLatex } from './latexText';
+import { LISTING_LANGUAGES } from './listingLanguages';
 
 const HEADINGS = ['section', 'subsection', 'subsubsection', 'paragraph', 'subparagraph', 'subparagraph'];
-/** Names the listings package knows; any other language would stop the document from compiling */
-const LANGUAGES: Record<string, string> = {
-  python: 'Python', py: 'Python', java: 'Java', c: 'C', cpp: 'C++', 'c++': 'C++', csharp: '[Sharp]C', cs: '[Sharp]C', sh: 'bash', bash: 'bash',
-  sql: 'SQL', html: 'HTML', xml: 'XML', ruby: 'Ruby', php: 'PHP', r: 'R', matlab: 'Matlab', perl: 'Perl', haskell: 'Haskell', tex: 'TeX', latex: 'TeX',
-};
 
 const indent = (text: string) => text.replace(/^(?=.)/gm, '  ');
 const environment = (name: string, body: string, options = '') => `\\begin{${name}}${options}\n${body}\n\\end{${name}}`;
@@ -68,7 +64,7 @@ function convertQuote(node: Blockquote, ctx: LatexContext): string {
 function convertCode(node: Code, ctx: LatexContext): string {
   ctx.stats.codeBlocks++;
   if (node.lang === 'latex-tikz') return node.value;
-  const language = LANGUAGES[node.lang?.toLowerCase() ?? ''];
+  const language = LISTING_LANGUAGES[node.lang?.toLowerCase() ?? ''];
   const options = node.lang === 'mermaid' ? '[caption={Mermaid diagram}]' : language ? `[language=${language.startsWith('[') ? `{${language}}` : language}]` : '';
   return environment('lstlisting', node.value, options);
 }

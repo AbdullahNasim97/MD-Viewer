@@ -13,7 +13,6 @@ interface UseTabSavingOptions {
 }
 
 export function useTabSaving({ tabs, stateRef, setTabs, onAddToRecent, onError, autoSaveEnabled }: UseTabSavingOptions) {
-  const [lastAutoSaveTime, setLastAutoSaveTime] = useState<number | null>(null);
   const [isAutoSaving, setIsAutoSaving] = useState(false);
   // Writes run one after another so an older save can never land on top of a newer one
   const queueRef = useRef<Promise<unknown>>(Promise.resolve());
@@ -72,12 +71,11 @@ export function useTabSaving({ tabs, stateRef, setTabs, onAddToRecent, onError, 
     if (!autoSaveEnabled || !window.electronAPI || pending.length === 0) return;
     const timer = setTimeout(async () => {
       setIsAutoSaving(true);
-      const results = await Promise.all(pending.map((t) => saveTab(t.id)));
-      if (results.some(Boolean)) setLastAutoSaveTime(Date.now());
+      await Promise.all(pending.map((t) => saveTab(t.id)));
       setIsAutoSaving(false);
     }, 1500);
     return () => clearTimeout(timer);
   }, [tabs, autoSaveEnabled, saveTab]);
 
-  return { saveTab, saveCurrentDocument, lastAutoSaveTime, isAutoSaving };
+  return { saveTab, saveCurrentDocument, isAutoSaving };
 }

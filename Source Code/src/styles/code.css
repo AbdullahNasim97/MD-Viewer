@@ -1,0 +1,58 @@
+/* Code Blocks & Highlight.js theme overrides */
+pre {
+  position: relative;
+  margin: 1.25rem 0;
+  overflow: hidden;
+}
+
+pre code.hljs {
+  padding: 0;
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  display: block;
+  overflow-x: auto;
+  background-color: transparent !important;
+}
+
+/* Syntax Highlighting Tokens - Light Theme Palette (GitHub Light inspired) */
+.hljs { color: #24292f; }
+.hljs-keyword, .hljs-selector-tag, .hljs-subst { color: #cf222e; font-weight: 600; }
+.hljs-string, .hljs-title, .hljs-section, .hljs-attribute, .hljs-literal, .hljs-template-tag, .hljs-template-variable, .hljs-type { color: #0a3069; }
+.hljs-comment, .hljs-quote, .hljs-deletion, .hljs-meta { color: #6e7781; font-style: italic; }
+.hljs-number, .hljs-regexp, .hljs-link { color: #0550ae; }
+.hljs-variable, .hljs-tag, .hljs-name { color: #953800; }
+.hljs-built_in, .hljs-symbol, .hljs-bullet, .hljs-addition { color: #8250df; }
+.hljs-function { color: #8250df; }
+.hljs-params { color: #24292f; }
+.hljs-attr { color: #116329; }
+
+/* Syntax Highlighting Tokens - Dark Theme Palette (GitHub Dark inspired) */
+.dark .hljs { color: #e6edf3; }
+.dark .hljs-keyword, .dark .hljs-selector-tag, .dark .hljs-subst { color: #ff7b72; font-weight: 600; }
+.dark .hljs-string, .dark .hljs-title, .dark .hljs-section, .dark .hljs-attribute, .dark .hljs-literal, .dark .hljs-template-tag, .dark .hljs-template-variable, .dark .hljs-type { color: #7ee787; }
+.dark .hljs-comment, .dark .hljs-quote, .dark .hljs-deletion, .dark .hljs-meta { color: #8b949e; font-style: italic; }
+.dark .hljs-number, .dark .hljs-regexp, .dark .hljs-link { color: #79c0ff; }
+.dark .hljs-variable, .dark .hljs-tag, .dark .hljs-name { color: #ffa657; }
+.dark .hljs-built_in, .dark .hljs-symbol, .dark .hljs-bullet, .dark .hljs-addition { color: #d2a8ff; }
+.dark .hljs-function { color: #d2a8ff; }
+.dark .hljs-params { color: #c9d1d9; }
+.dark .hljs-attr { color: #7ee787; }
+
+/* KaTeX Math Equations & Horizontal Overflow Handling */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0;
+  margin: 1.25rem 0 !important;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.katex-display::-webkit-scrollbar {
+  display: none;
+}
+
+.katex {
+  font-size: 1.05em;
+  color: inherit;
+}

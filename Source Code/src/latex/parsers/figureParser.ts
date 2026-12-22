@@ -1,109 +1,49 @@
-import { LatexASTNode } from '../types';
+import type { LatexASTNode, LatexSubfigure } from '../types';
 import { extractArg } from './environmentParser';
 
-type Subfigure = NonNullable<LatexASTNode['subfigures']>[number];
-
-export interface ParsedFigureResult {
+export interface ParsedFigure {
   node: LatexASTNode;
   caption?: string;
   label?: string;
-  subfigures: Subfigure[];
 }
 
-/**
- * Parses LaTeX floating figure environments and nested subfigures.
- */
-export const parseFigureBlock = (
-  figBody: string,
-  figureNumber: number,
-  pageNumber: number,
-  lineNumber: number
-): ParsedFigureResult => {
-  const subfigures: Subfigure[] = [];
+const SUBFIGURE_RE = /\\begin\{subfigure\}(?:\[[^\]]*\])*\{([^}]+)\}([\s\S]*?)\\end\{subfigure\}/g;
 
-  // Parse nested subfigures: \begin{subfigure}[pos]{width}...\end{subfigure}
-  const subfigRegex = /\\begin\{subfigure\}(?:\[[^\]]*\])?\{([^}]+)\}([\s\S]*?)\\end\{subfigure\}/g;
-  let subMatch;
-  let subIdx = 0;
+const readLabel = (text: string) => text.match(/\\label\{([^}]+)\}/)?.[1].trim();
+const withoutCaption = (text: string) => text.replace(/\\(?:caption|label)\{[^}]*\}/g, '').trim();
 
-  while ((subMatch = subfigRegex.exec(figBody)) !== null) {
-    const subWidth = subMatch[1].trim();
-    const subContent = subMatch[2].trim();
-    const subLetter = String.fromCharCode(97 + subIdx); // 'a', 'b', 'c'
-    subIdx++;
+/** A figure environment with its subfigures */
+export function parseFigureBlock(body: string, figNumber: number, page: number, lineNumber: number): ParsedFigure & { subfigures: LatexSubfigure[] } {
+  const subfigures = Array.from(body.matchAll(SUBFIGURE_RE), ([, width, content], i): LatexSubfigure => ({
+    subLetter: String.fromCharCode(97 + i),
+    figNumber,
+    content: extractArg(content, 'includegraphics') || withoutCaption(content),
+    caption: extractArg(content, 'caption'),
+    width: width.trim(),
+    label: readLabel(content),
+  }));
 
-    const subCap = extractArg(subContent, 'caption');
-    const subImg = extractArg(subContent, 'includegraphics');
-    const subLblMatch = subContent.match(/\\label\{([^}]+)\}/);
-    const subLbl = subLblMatch ? subLblMatch[1].trim() : undefined;
-
-    subfigures.push({
-      subLetter,
-      figNumber: figureNumber,
-      content: subImg || subContent.replace(/\\caption\{[^}]+\}/g, '').replace(/\\label\{[^}]+\}/g, '').trim(),
-      caption: subCap,
-      width: subWidth,
-      label: subLbl,
-    });
-  }
-
-  // Parent caption & label (outside of subfigures)
-  const bodyWithoutSubfigs = figBody.replace(/\\begin\{subfigure\}[\s\S]*?\\end\{subfigure\}/g, '');
-  const caption = extractArg(bodyWithoutSubfigs, 'caption') || extractArg(figBody, 'caption');
-  const imgPath = extractArg(bodyWithoutSubfigs, 'includegraphics');
-  const labelMatch = bodyWithoutSubfigs.match(/\\label\{([^}]+)\}/) || figBody.match(/\\label\{([^}]+)\}/);
-  const label = labelMatch ? labelMatch[1].trim() : undefined;
-
+  const own = body.replace(SUBFIGURE_RE, '');
+  const caption = extractArg(own, 'caption');
+  const label = readLabel(own);
   const node: LatexASTNode = {
     type: 'figure',
-    content: imgPath,
+    content: extractArg(own, 'includegraphics'),
     caption,
     label,
-    figNumber: figureNumber,
+    figNumber,
     subfigures: subfigures.length > 0 ? subfigures : undefined,
-    page: pageNumber,
+    page,
     lineNumber,
   };
-
   return { node, caption, label, subfigures };
-};
-
-export interface ParsedWrapFigureResult {
-  node: LatexASTNode;
-  caption?: string;
-  label?: string;
 }
 
-/**
- * Parses LaTeX wrapfigure environments.
- */
-export const parseWrapFigureBlock = (
-  rawHeaderLine: string,
-  wrapBody: string,
-  figureNumber: number,
-  pageNumber: number,
-  lineNumber: number
-): ParsedWrapFigureResult => {
-  const wrapHeaderMatch = rawHeaderLine.match(/\\begin\{wrapfigure\}(?:\[[^\]]*\])?\{([^}]+)\}\{([^}]+)\}/);
-  const floatPos = wrapHeaderMatch ? wrapHeaderMatch[1].trim() : 'r';
-  const wrapWidth = wrapHeaderMatch ? wrapHeaderMatch[2].trim() : '0.45\\textwidth';
-
-  const caption = extractArg(wrapBody, 'caption');
-  const imgPath = extractArg(wrapBody, 'includegraphics');
-  const labelMatch = wrapBody.match(/\\label\{([^}]+)\}/);
-  const label = labelMatch ? labelMatch[1].trim() : undefined;
-
-  const node: LatexASTNode = {
-    type: 'wrapfigure',
-    floatPos,
-    width: wrapWidth,
-    content: imgPath || wrapBody.replace(/\\caption\{[^}]+\}/g, '').replace(/\\label\{[^}]+\}/g, '').trim(),
-    caption,
-    label,
-    figNumber: figureNumber,
-    page: pageNumber,
-    lineNumber,
-  };
-
-  return { node, caption, label };
-};
+/** A figure that text flows around */
+export function parseWrapFigureBlock(opening: string, body: string, figNumber: number, page: number, lineNumber: number): ParsedFigure {
+  const [, position = 'r', width = '0.45\\textwidth'] = opening.match(/\\begin\{wrapfigure\}(?:\[[^\]]*\])?\{([^}]+)\}\{([^}]+)\}/) ?? [];
+  const caption = extractArg(body, 'caption');
+  const label = readLabel(body);
+  const content = extractArg(body, 'includegraphics') || withoutCaption(body);
+  return { node: { type: 'wrapfigure', floatPos: position.trim(), width: width.trim(), content, caption, label, figNumber, page, lineNumber }, caption, label };
+}

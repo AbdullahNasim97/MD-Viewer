@@ -1,87 +1,46 @@
 import React from 'react';
-import { LatexASTNode, ParsedLatexDocument } from '../../latex/types';
 import { formatInlineLatex } from '../../latex/latexStyler';
+import { NodeViewProps, sourceProps } from './nodeView';
 
-export const TheoremRenderer: React.FC<{
-  el: LatexASTNode;
-  doc: ParsedLatexDocument;
-  slug: string;
-  onJumpToLine: (line?: number) => void;
-}> = ({ el, doc, slug, onJumpToLine }) => {
-  const isItalic = ['theorem', 'lemma', 'corollary', 'proposition'].includes(el.theoremType || '');
-  const typeLabel = (el.theoremType || 'theorem').charAt(0).toUpperCase() + (el.theoremType || 'theorem').slice(1);
+const ITALIC = ['theorem', 'lemma', 'corollary', 'proposition'];
 
+export const Theorem: React.FC<NodeViewProps> = (props) => {
+  const { el, id, doc } = props;
+  const type = el.theoremType ?? 'theorem';
   return (
-    <div
-      id={slug}
-      data-line={el.lineNumber}
-      onDoubleClick={() => onJumpToLine(el.lineNumber)}
-      className="my-3 leading-relaxed break-inside-avoid font-serif text-justify"
-    >
-      <strong className="font-bold mr-1.5 text-black dark:text-gray-100 font-serif">
-        {typeLabel} {el.theoremNumber}{el.theoremTitle ? ` (${el.theoremTitle})` : ''}.
+    <div id={id} {...sourceProps(props)} className="my-3 text-justify break-inside-avoid">
+      <strong className="mr-1.5 text-neutral-950 dark:text-neutral-100">
+        <span className="capitalize">{type}</span> {el.theoremNumber}
+        {el.theoremTitle && <> ({formatInlineLatex(el.theoremTitle, doc)})</>}.
       </strong>
-      <span className={isItalic ? 'italic font-serif' : 'font-serif'}>
-        {formatInlineLatex(el.content || '', doc)}
-      </span>
+      <span className={ITALIC.includes(type) ? 'italic' : ''}>{formatInlineLatex(el.content ?? '', doc)}</span>
     </div>
   );
 };
 
-export const ProofRenderer: React.FC<{
-  el: LatexASTNode;
-  doc: ParsedLatexDocument;
-  onJumpToLine: (line?: number) => void;
-}> = ({ el, doc, onJumpToLine }) => {
-  return (
-    <div
-      data-line={el.lineNumber}
-      onDoubleClick={() => onJumpToLine(el.lineNumber)}
-      className="my-3 text-[13px] leading-relaxed break-inside-avoid text-justify font-serif"
-    >
-      <span className="italic font-bold mr-1.5 text-black dark:text-gray-100">
-        {el.proofTitle || 'Proof'}.
-      </span>
-      <span>{formatInlineLatex(el.content || '', doc)}</span>
-      <span className="inline-block float-right text-sm leading-none font-mono select-none" title="Q.E.D.">
-        &#9633;
-      </span>
-    </div>
-  );
-};
+export const Proof: React.FC<NodeViewProps> = (props) => (
+  <div {...sourceProps(props)} className="my-3 text-justify break-inside-avoid flow-root">
+    <em className="mr-1.5">{formatInlineLatex(props.el.proofTitle || 'Proof', props.doc)}.</em>
+    {formatInlineLatex(props.el.content ?? '', props.doc)}
+    <span className="float-right" title="End of proof">□</span>
+  </div>
+);
 
-export const AlgorithmRenderer: React.FC<{
-  el: LatexASTNode;
-  slug: string;
-  onJumpToLine: (line?: number) => void;
-}> = ({ el, slug, onJumpToLine }) => {
+export const Algorithm: React.FC<NodeViewProps> = (props) => {
+  const { el, id, doc } = props;
   return (
-    <div
-      id={slug}
-      data-line={el.lineNumber}
-      onDoubleClick={() => onJumpToLine(el.lineNumber)}
-      className="my-6 border-t-2 border-b-2 border-black dark:border-gray-300 py-2 break-inside-avoid text-xs font-mono select-text"
-    >
+    <div id={id} {...sourceProps(props)} className="my-6 py-2 text-xs text-left border-y-2 border-neutral-900 dark:border-neutral-300 break-inside-avoid">
       {el.algTitle && (
-        <div className="font-sans font-bold text-xs pb-1.5 mb-1.5 border-b border-black/60 dark:border-gray-400 text-black dark:text-gray-100 flex items-center justify-between">
-          <span>Algorithm {el.algNumber}: {el.algTitle}</span>
+        <div className="pb-1.5 mb-1.5 border-b border-neutral-500">
+          <strong>Algorithm {el.algNumber}</strong> {formatInlineLatex(el.algTitle, doc)}
         </div>
       )}
-      <div className="space-y-1 py-1">
-        {el.algLines?.map((line, lIdx) => (
-          <div key={lIdx} className="flex items-start">
-            <span className="w-6 text-right text-gray-400 select-none pr-3 text-[10px] font-mono">
-              {line.lineNumber}:
-            </span>
-            <div
-              style={{ paddingLeft: `${line.indent * 1.25}rem` }}
-              className="flex-1 text-gray-800 dark:text-gray-200"
-            >
-              {line.text}
-            </div>
-          </div>
-        ))}
-      </div>
+      {el.algLines?.map((line) => (
+        <div key={line.lineNumber} className="flex py-0.5">
+          <span className="w-7 pr-2 shrink-0 text-right text-2xs text-muted select-none">{line.lineNumber}:</span>
+          <span style={{ paddingLeft: `${line.indent * 1.25}rem` }}>{formatInlineLatex(line.text, doc)}</span>
+        </div>
+      ))}
     </div>
   );
 };

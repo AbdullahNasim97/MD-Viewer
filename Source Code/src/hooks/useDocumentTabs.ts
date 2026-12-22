@@ -6,7 +6,7 @@ import { useTabClosing } from './documentTabs/useTabClosing';
 import { useTabOpening } from './documentTabs/useTabOpening';
 
 interface UseDocumentTabsOptions {
-  onRecordEdit?: (tabId: string, prevContent: string) => void;
+  onRecordEdit?: (tabId: string, previous: string, next: string) => void;
   onClearHistories?: (closedTabIds: string[]) => void;
   onAddToRecent?: (doc: { name: string; path: string; size?: number }) => void;
   onOpened?: () => void;
@@ -28,7 +28,7 @@ export function useDocumentTabs({
 }: UseDocumentTabsOptions) {
   const { tabs, activeTabId, stateRef, update, setTabs, setActiveTabId } = useTabsState();
 
-  const { saveTab, saveCurrentDocument, lastAutoSaveTime, isAutoSaving } = useTabSaving({
+  const { saveTab, saveCurrentDocument, isAutoSaving } = useTabSaving({
     tabs, stateRef, setTabs, onAddToRecent, onError, autoSaveEnabled,
   });
   const { closeTab, closeOtherTabs, closeAllTabs, closeTabsToRight } = useTabClosing({
@@ -60,7 +60,7 @@ export function useDocumentTabs({
       const { tabs: current, activeTabId: id } = stateRef.current;
       const previous = current.find((t) => t.id === id)?.content;
       if (previous === undefined || previous === newContent) return;
-      if (pushToHistory) onRecordEdit?.(id, previous);
+      if (pushToHistory) onRecordEdit?.(id, previous, newContent);
       setTabs((prev) => prev.map((t) => (t.id === id ? { ...t, content: newContent, isDirty: true } : t)));
     },
     [stateRef, setTabs, onRecordEdit]
@@ -84,7 +84,6 @@ export function useDocumentTabs({
     createNewDocument,
     updateActiveContent,
     saveCurrentDocument,
-    lastAutoSaveTime,
     isAutoSaving,
   };
 }

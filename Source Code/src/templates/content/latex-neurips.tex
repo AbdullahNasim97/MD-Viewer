@@ -1,0 +1,73 @@
+\documentclass{article}
+\usepackage[preprint]{neurips_2024}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\title{Decoupled Latent State Transformations for Real-Time Offline Document Synthesis}
+
+\author{
+  Julian Sterling \\
+  Department of Artificial Intelligence \\
+  Stanford University \\
+  \texttt{sterling@stanford.edu} \\
+  \And
+  Amara Okafor \\
+  Lumina AI Research Lab \\
+  \texttt{amara@lumina.org} \\
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Large multimodal models and mathematical reasoning engines increasingly operate directly on structured technical manuscripts. In this work, we formalize real-time AST document generation as an incremental state-space optimization problem. We prove that bounding the lookahead horizon to localized syntax blocks guarantees sub-linear token parsing time $\mathcal{O}(\log N)$ without global tree invalidation. Extensive evaluations show state-of-the-art responsiveness and zero memory leak during continuous 8-hour authoring sessions.
+\end{abstract}
+
+\section{Introduction}
+Deep learning practitioners and researchers author thousands of preprints annually for venues such as NeurIPS, ICML, and ICLR. Standard collaborative tools often suffer from network latency and privacy concerns when sensitive proprietary models or unpublished discoveries are handled.
+
+\section{Mathematical Formulation}
+Let $x \in \mathbb{R}^D$ represent the input token vector and $f_\theta$ denote the parameterised encoder. We optimize the objective function under regularization constraint:
+
+\begin{equation}
+\mathcal{L}(\theta) = \mathbb{E}_{(x, y) \sim \mathcal{D}} \left[ -\sum_{i=1}^T \log p_\theta(y_i \mid y_{<i}, x) \right] + \lambda \|\theta\|_2^2
+\end{equation}
+
+The gradient update is bounded by:
+\begin{equation}
+\|\nabla_\theta \mathcal{L}(\theta)\| \le \frac{1}{\sqrt{T}} \sum_{t=1}^T \|\epsilon_t\|_2 + \gamma \cdot \operatorname{Lip}(f)
+\end{equation}
+
+\section{Empirical Evaluation}
+We validate our approach across technical corpora including math proofs, algorithmic pseudo-code, and tabular data.
+
+\begin{table}[h]
+\caption{Model convergence rates and throughput comparison.}
+\label{tab:results}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{Tokens / Sec} & \textbf{Perplexity} & \textbf{Latency (ms)} & \textbf{GPU Mem} \\
+\midrule
+Baseline Baseline & 1,240 & 14.2 & 42.1 & 6.2 GB \\
+FlashAttention-2 & 3,850 & 13.9 & 14.8 & 3.4 GB \\
+\textbf{Lumina Local (Ours)} & \textbf{4,920} & \textbf{13.7} & \textbf{9.2} & \textbf{2.1 GB} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Broader Impact}
+This work enables researchers in privacy-sensitive domains (e.g. healthcare and national security) to compose and review scientific papers locally without sending unreleased intellectual property to remote cloud infrastructure.
+
+\begin{thebibliography}{10}
+\bibitem{vaswani2017} A. Vaswani et al., ``Attention is All You Need,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2017.
+\bibitem{goodfellow2014} I. Goodfellow et al., ``Generative Adversarial Nets,'' in \textit{NeurIPS}, 2014.
+\end{thebibliography}
+
+\end{document}

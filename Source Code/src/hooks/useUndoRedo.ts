@@ -9,7 +9,7 @@ const MAX_ENTRIES = 100;
 const TYPING_PAUSE_MS = 800;
 const EMPTY: TabHistory = { past: [], future: [] };
 
-/** Per-tab undo and redo. Edits less than 800 ms apart are undone as one step. */
+/** Per-tab undo and redo. Characters typed less than 800 ms apart are undone as one step. */
 export function useUndoRedo() {
   const [histories, setHistories] = useState<Record<string, TabHistory>>({});
   const historiesRef = useRef(histories);
@@ -21,11 +21,13 @@ export function useUndoRedo() {
   }, []);
 
   const recordEdit = useCallback(
-    (tabId: string, previous: string) => {
+    (tabId: string, previous: string, next: string) => {
       const now = Date.now();
       const history = historiesRef.current[tabId] ?? EMPTY;
-      const isNewStep = now - (lastEditRef.current[tabId] ?? 0) > TYPING_PAUSE_MS;
-      lastEditRef.current[tabId] = now;
+      const isTyping = Math.abs(next.length - previous.length) === 1;
+      const isNewStep = !isTyping || now - (lastEditRef.current[tabId] ?? 0) > TYPING_PAUSE_MS;
+      // An action such as Bold is its own step, and so is what is typed after it
+      lastEditRef.current[tabId] = isTyping ? now : 0;
       if (!isNewStep && history.future.length === 0) return;
       const past = isNewStep ? [...history.past, previous].slice(-MAX_ENTRIES) : history.past;
       store({ ...historiesRef.current, [tabId]: { past, future: [] } });

@@ -2,8 +2,10 @@ import React from 'react';
 import { useViewer } from '../../context/ViewerContext';
 import { ActiveModalType } from '../../types';
 import { AddCommentModal } from '../comments/AddCommentModal';
+import { PackageManagerModal } from '../packages/PackageManagerModal';
+import { AddReferenceModal } from '../references/AddReferenceModal';
+import { InsertReferenceModal } from '../references/InsertReferenceModal';
 import { SearchBar } from '../search/SearchBar';
-import { AddReferenceMaterialModal } from './AddReferenceMaterialModal';
 import { CommandPaletteModal } from './CommandPaletteModal';
 import { ConvertDocumentModal } from './ConvertDocumentModal';
 import { GoToLineModal } from './GoToLineModal';
@@ -12,12 +14,9 @@ import { InsertEmojiModal } from './InsertEmojiModal';
 import { InsertImageModal } from './InsertImageModal';
 import { InsertLinkModal } from './InsertLinkModal';
 import { InsertMathModal } from './InsertMathModal';
-import { InsertReferenceModal } from './InsertReferenceModal';
 import { InsertSymbolModal } from './InsertSymbolModal';
 import { InsertTableModal } from './InsertTableModal';
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
-import { PackageManagerModal } from './PackageManagerModal';
-import { ProjectSettingsModal } from './ProjectSettingsModal';
 import { SettingsModal } from './SettingsModal';
 import { VersionHistoryModal } from './VersionHistoryModal';
 
@@ -30,9 +29,8 @@ const MODALS: Record<NonNullable<ActiveModalType>, React.FC> = {
   emoji: InsertEmojiModal,
   symbol: InsertSymbolModal,
   reference: InsertReferenceModal,
-  'reference-detail': AddReferenceMaterialModal,
+  'reference-detail': AddReferenceModal,
   packages: PackageManagerModal,
-  projectSettings: ProjectSettingsModal,
   versionHistory: VersionHistoryModal,
   shortcuts: KeyboardShortcutsModal,
   convert: ConvertDocumentModal,
