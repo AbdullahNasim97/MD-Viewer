@@ -6,7 +6,7 @@ const STORAGE_SETTINGS_KEY = 'luminamd_settings_v1';
 
 const DEFAULT_SETTINGS: ViewerSettings = {
   fontSize: 'md',
-  fontFamily: 'sans',
+  fontFamily: 'serif',
   contentWidth: 'standard',
   lineNumbers: true,
   wordWrap: true,

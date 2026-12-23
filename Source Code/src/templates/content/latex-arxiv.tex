@@ -3,9 +3,10 @@
 \usepackage{amsmath,amssymb}
 \usepackage{hyperref}
 \usepackage{microtype}
+\usepackage{booktabs}
 
-\title{\textbf{High-Fidelity Offline Document Engineering: A Survey}}
-\author{Marcus Vance \\ \textit{Department of Informatics, Global University}}
+\title{\textbf{Title of the Preprint}}
+\author{Author Name \\ \textit{Department, Institution}}
 \date{\today}
 
 \begin{document}
@@ -13,24 +14,45 @@
 \maketitle
 
 \begin{abstract}
-This survey examines the technological evolution of local document editors over the past decade, comparing WebAssembly-based compilation against native Node.js sidecars.
+State the problem and why it matters. Describe the method in one or two sentences. Report the principal result with its measured value and uncertainty. State what follows from it.
 \end{abstract}
 
 \section{Introduction}
-Researchers spend a substantial portion of their working hours preparing manuscripts. The fragmentation between developer-friendly tools and journal requirements has created substantial friction.
+Introduce the research question, summarise the prior work it builds on, and state your contribution. Cite every claim that is not your own~\cite{ref1}.
 
-\section{Formulas & Derivations}
-Consider the Gauss-Markov theorem in generalized regression:
+\section{Method}
+Describe the materials, data and procedure in enough detail that another researcher could repeat the work. Equation~\ref{eq:mean} shows how an equation is numbered and cited.
 
 \begin{equation}
-\hat{\beta} = (X^T X)^{-1} X^T Y
+\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i
+\label{eq:mean}
 \end{equation}
 
-\section{Outlook}
-Future directions include local neural grammar verification without cloud data egress.
+\section{Results}
+Report what was measured, with units, sample sizes and uncertainty. Table~\ref{tab:results} gives the layout.
 
-\begin{thebibliography}{10}
-\bibitem{arxiv1} A. Turing, \textit{Computing Machinery and Intelligence}, Mind, 1950.
+\begin{table}[htbp]
+\centering
+\caption{Results by condition. Replace the dashes with measured values.}
+\begin{tabular}{lcc}
+\toprule
+Condition & Mean & Standard deviation \\
+\midrule
+Baseline & -- & -- \\
+Proposed & -- & -- \\
+\bottomrule
+\end{tabular}
+\label{tab:results}
+\end{table}
+
+\section{Discussion}
+Interpret the results, compare them with prior work, and state the limitations of the study.
+
+\section{Conclusion}
+Answer the research question and name the work that remains open.
+
+\begin{thebibliography}{9}
+\bibitem{ref1} A. Author and B. Author, ``Title of the article,'' \textit{Journal Name}, vol.~1, no.~1, pp.~1--10, Year.
 \end{thebibliography}
 
 \end{document}

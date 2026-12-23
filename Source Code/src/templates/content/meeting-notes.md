@@ -1,20 +1,18 @@
-# Team Sync & Project Agenda
+# Meeting Notes
 
-**Date**: 23/12/2026  
-**Facilitator**: Lead Architect  
-**Attendees**: @Alice, @Bob, @Charlie  
+**Date:** Date
+**Chair:** Name
+**Attendees:** Names
 
----
+## Agenda
 
-## 1. Agenda Items
-- [ ] Review sprint velocity and outstanding PRs
-- [ ] Align on Q3 technical milestones
-- [ ] Bug triage & customer feedback
+1. Item
+2. Item
 
-## 2. Key Decisions
-> [!IMPORTANT]
-> Transitioned workstation to support both Markdown and full academic LaTeX research papers.
+## Decisions
 
-## 3. Action Items
-- [ ] Complete end-to-end build verification (@Alice)
-- [ ] Update release documentation (@Bob)
+- Decision, with the reason for it.
+
+## Actions
+
+- [ ] Action (owner, due date)

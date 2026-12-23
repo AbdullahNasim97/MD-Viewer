@@ -35,7 +35,7 @@ export const ModalDialog: React.FC<ModalDialogProps> = ({ isOpen, onClose, title
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`outline-none w-full ${SIZES[size]} max-h-[90vh] flex flex-col overflow-hidden rounded-lg shadow-2xl border border-neutral-200 dark:border-line bg-white dark:bg-surface text-neutral-900 dark:text-neutral-100 animate-scaleUp`}
+        className={`outline-none w-full ${SIZES[size]} max-h-[90vh] flex flex-col overflow-hidden rounded shadow-xl border border-neutral-200 dark:border-line bg-white dark:bg-surface text-neutral-900 dark:text-neutral-100 animate-fadeIn`}
       >
         <div className={`${BAR} py-3 border-b`}>
           {icon && <span className="shrink-0 text-muted">{icon}</span>}

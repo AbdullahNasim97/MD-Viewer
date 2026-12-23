@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { UploadCloud } from 'lucide-react';
 import { useViewer } from '../../context/ViewerContext';
 import { ErrorBoundary } from '../common/ErrorBoundary';
 import { TechnicalCodeEditor } from '../editor/TechnicalCodeEditor';
 import { InspectorDock } from '../inspector';
+import { TabBar } from '../navigation/TabBar';
 import { DocumentPreview } from './DocumentPreview';
 import { SplitStudio } from './SplitStudio';
 
@@ -34,25 +34,29 @@ export const WorkspaceLayout: React.FC = () => {
       className="flex-1 flex overflow-hidden relative print:!overflow-visible print:!h-auto print:!block"
     >
       {isDraggingOver && (
-        <div className="absolute inset-0 z-50 bg-black/20 dark:bg-white/5 backdrop-blur-xs border-2 border-dashed border-blue-500 flex flex-col items-center justify-center pointer-events-none">
-          <UploadCloud className="w-12 h-12 text-blue-500 mb-2" />
-          <p className="text-sm font-semibold text-neutral-900 dark:text-white">Drop to open</p>
+        <div className="absolute inset-0 z-50 bg-panel/80 border-2 border-dashed border-accent flex items-center justify-center pointer-events-none">
+          <p className="text-sm font-semibold text-ink">Drop files to open them</p>
         </div>
       )}
 
-      <div className="flex-1 flex min-w-0 overflow-hidden">
-        <ErrorBoundary fallbackTitle="This document could not be shown" resetKey={activeTabId + viewMode}>
-          {viewMode === 'split' && <SplitStudio />}
-          {viewMode === 'source' && <TechnicalCodeEditor />}
-          {viewMode === 'continuous' && (
-            <div className="w-full h-full overflow-auto p-8 bg-neutral-100 dark:bg-canvas print:!p-0 print:!bg-white">
-              <DocumentPreview />
-            </div>
-          )}
-        </ErrorBoundary>
-      </div>
-
       <InspectorDock />
+
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden print:!block print:!overflow-visible">
+        <div className="no-print h-8 shrink-0 flex bg-chrome border-b border-edge">
+          <TabBar />
+        </div>
+        <div className="flex-1 flex min-h-0 overflow-hidden print:!block print:!overflow-visible">
+          <ErrorBoundary fallbackTitle="This document could not be shown" resetKey={activeTabId + viewMode}>
+            {viewMode === 'split' && <SplitStudio />}
+            {viewMode === 'source' && <TechnicalCodeEditor />}
+            {viewMode === 'continuous' && (
+              <div className="w-full h-full overflow-auto p-8 bg-desk print:!p-0 print:!bg-white">
+                <DocumentPreview />
+              </div>
+            )}
+          </ErrorBoundary>
+        </div>
+      </div>
     </div>
   );
 };

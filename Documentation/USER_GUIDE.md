@@ -1,14 +1,14 @@
 # Lumina: User Guide
 
-Welcome to **Lumina**, a desktop editor and viewer for Markdown and LaTeX documents. This guide covers the interface of version 1.1.0: the command palette, the editor action bar and bubble menu, the inspector dock, and the home page.
+Welcome to **Lumina**, a desktop editor and viewer for Markdown and LaTeX documents. This guide covers the interface of version 1.1.0: the menu bar and toolbar, the sidebar, the command palette and the start page.
 
 ---
 
 ## 1. Overview & Core Features
 
-- **Three View Modes**: Split (editor and live preview side by side), Code (editor only) and Reader (preview only).
+- **Three View Modes**: Split (source and preview side by side), Source and Preview.
 - **Command Palette**: One search box for open tabs, headings, recent files and commands (`Ctrl+P`).
-- **Inspector Dock**: Outline, project explorer and notes in one collapsible side panel.
+- **Sidebar**: Contents, project files and notes in one collapsible panel on the left.
 - **Multi-Format Export**:
   - **Microsoft Word (.docx)**: Converts the rendered preview to a Word document.
   - **PDF**: Prints the document to an A4 PDF with 0.5-inch margins.
@@ -19,67 +19,52 @@ Welcome to **Lumina**, a desktop editor and viewer for Markdown and LaTeX docume
   - **Mermaid Diagrams**: Rendered from fenced `mermaid` code blocks.
   - **Syntax-Highlighted Code Blocks**: Powered by highlight.js.
   - **LaTeX Documents**: `.tex` files open with a LaTeX preview, a package manager and a symbol palette, and documents can be converted between Markdown and LaTeX.
-- **Reading Comfort**: Dark, Light and Sepia themes, and zoom from 40% to 200%.
+- **Reading Comfort**: Light (default), Dark and Sepia themes, chosen in Settings,, and zoom from 40% to 200%.
 
 ---
 
 ## 2. Navigating the Interface
 
-### 2.1 Title Bar
-Lumina uses a frameless window with its own title bar. From left to right:
-- **Logo and Document Tabs**: One tab per open document. Right-click a tab for **Close Tab**, **Close Other Tabs**, **Close Tabs to Right**, **Reveal in File Explorer** and **Copy Path**.
-- **Command Palette Trigger**: The search pill in the centre opens the command palette.
-- **Header Actions**:
-  - `Open` file, `Open Folder` and `Save`.
-  - `Find in Document` (`Ctrl+F`).
-  - `Toggle Inspector` (`Alt+P`).
-  - **Theme** menu: Dark, Light, Sepia or Match system.
-  - **Export** menu: Export PDF, Export Word (.docx), Export HTML, Export project as ZIP and Save As.
-  - `Settings` (`Ctrl+,`).
-- **Window Controls**: Minimize, Maximize/Restore and Close.
+### 2.1 Title Bar and Menus
+Lumina uses a frameless window. From left to right the title bar has:
+- **Lumina**: opens the start page.
+- **Menus**: File, Edit, Insert, View and Help. Each entry shows its shortcut.
+- The name of the open document.
+- **Search**: opens the command palette.
+- Minimize, Maximize/Restore and Close.
 
-### 2.2 Command Palette (`Ctrl+P`)
-Press `Ctrl+P`, `Ctrl+Shift+P` or `F1`, or click the search pill in the title bar. Type to filter, then press Enter or click a result. The palette searches:
+### 2.2 Toolbar and Tabs
+The toolbar has the sidebar button; headings and quote; bold, italic, underline, strikethrough, inline code and highlight; lists; **Citation**, **Equation**, **Table**, **Figure** and **Link**; find; and the view switch **Source / Split / Preview**. Writing tools are hidden in Preview.
+
+Below the toolbar is one tab per open document. Right-click a tab for **Close Tab**, **Close Other Tabs**, **Close Tabs to Right**, **Reveal in File Explorer** and **Copy Path**.
+
+### 2.3 Command Palette (`Ctrl+P`)
+Press `Ctrl+P`, `Ctrl+Shift+P` or `F1`, or click **Search** in the title bar. Type to filter, then press Enter or click a result. The palette searches:
 - Open tabs (switch to a tab).
 - Registered commands (for example Save, New File, Zoom In, Open Settings).
 - Headings in the active document (jump to a section).
 - Up to 8 recent files that are not already open.
 
-### 2.3 Inspector Dock (Right Side)
-Open or close the dock with the **Toggle Inspector** button in the title bar, `Alt+P`, or `Ctrl+B` outside the editor. In a small window it starts closed. It has three tabs:
-- **Outline**: The document's headings as a clickable table of contents.
-- **Explorer**: A tree of the open project folder.
-- **Notes**: Comments on the active document. Add one by selecting text in the preview, or with the note button beside a paragraph.
+### 2.4 Sidebar (Left)
+Open or close it with the toolbar button, `Alt+P`, or `Ctrl+B` outside the editor. In a small window it starts closed. It has three tabs:
+- **Contents**: the document's headings.
+- **Files**: a tree of the open project folder.
+- **Notes**: comments on the active document. Add one by selecting text in the preview, or with the note button beside a paragraph.
 
-The dock footer shows the word count, character count and estimated reading time (200 words per minute).
+### 2.5 Status Bar
+Save state, word and character counts, the document language (click to convert) and zoom.
 
-### 2.4 Status Bar (Bottom)
-- Word and character count.
-- Save state, such as `Not saved to a file` or `Saved`.
-- Document language (Markdown or LaTeX). Click it to convert the document.
-- View mode buttons: Split (`Ctrl+1`), Code (`Ctrl+2`) and Reader (`Ctrl+3`).
-- Zoom out, zoom level and zoom in.
+### 2.6 Pane Headers
+- **Source**: the symbol palette, smaller and larger text, and for LaTeX the package manager.
+- **Preview**: **Find cursor**, **Find in source**, **Sync scroll** and **Fit width**. For LaTeX also **Live** (update while typing; turning it off shows **Update**) and **Draft** (placeholders instead of figures).
 
-### 2.5 Preview Toolbar
-In Split view, a toolbar above the preview has:
-- **To preview** and **To code**: show the same place in the other pane.
-- A link button that makes both panes scroll together.
-- **Fit**: fit the page to the pane. This happens on its own when the pane is narrower than the page.
-- **PDF** export.
-- For LaTeX: **Recompile**, **Auto** (update while typing) and **Draft** (placeholders instead of images).
+The preview fits the page to its pane until you choose a zoom level yourself. A LaTeX page also has a **Two columns** button and a choice of page colour. Problems found in the document are listed below the page; click one to go to its line.
 
-A LaTeX page also has a **Two columns** button and a choice of page colour. Problems found in the document are listed below the page; click one to go to its line.
+### 2.7 Start Page
+Open it with **File, Start page and templates**, or by clicking **Lumina**. It lists the start actions, recent documents and templates. Templates contain labelled placeholders to replace, not sample results. `Esc` returns to the open document.
 
-### 2.6 Home Page
-The home page appears when you close the last open tab. It has three sections:
-- **Home**: Quick-start cards (new document, open file, open folder) and recent documents.
-- **Templates**: A gallery of Markdown and LaTeX document templates.
-- **Recent Files**: The full recent documents list, with options to remove entries or clear the list.
-
-Use **Back to Editor** (`Esc`) to return to open tabs.
-
-### 2.7 Opening Files
-- Use `Open` in the title bar or `Ctrl+O`.
+### 2.8 Opening Files
+- Choose **File, Open file** or press `Ctrl+O`.
 - Drag and drop files onto the workspace.
 - Double-click an associated file in Windows Explorer (`.md`, `.markdown`, `.mdown`, `.mkd`, `.tex`, `.latex`, `.bib`, `.sty`, `.cls`).
 
@@ -87,12 +72,8 @@ Use **Back to Editor** (`Esc`) to return to open tabs.
 
 ## 3. Editing Documents
 
-### 3.1 Editor Action Bar
-A single bar sits above the editor in Split and Code modes:
-- **Headings** 1 to 3 and quote.
-- **Text**: bold, italic, underline, strikethrough, inline code and a highlight colour.
-- **Insert**: bullet, numbered and task lists, table, formula, link, image and emoji.
-- **View**: LaTeX packages (LaTeX documents only), symbols, word wrap and editor text size.
+### 3.1 Toolbar and Insert Menu
+The toolbar (section 2.2) holds the common formatting tools. The **Insert** menu also has symbols, callouts, emoji and LaTeX packages.
 
 ### 3.2 Floating Bubble Menu
 Select text in the editor and a small menu appears above the selection with Bold, Italic, Underline, Strikethrough, Inline Code, Highlight, Link, Quote, H1 and H2.
@@ -116,7 +97,7 @@ Right-clicking in the editor gives cut, copy and paste, bold, italic and highlig
 | Trim trailing spaces | `Ctrl+K Ctrl+X` |
 | Undo, redo | `Ctrl+Z`, `Ctrl+Y` |
 
-In a LaTeX document in Split view, `Ctrl+Enter` recompiles the preview instead. Brackets, quotes and `$` close themselves.
+In a LaTeX document in Split view, `Ctrl+Enter` updates the preview instead. Brackets, quotes and `$` close themselves.
 
 ### 3.6 Application Shortcuts
 | Action | Shortcut |
@@ -127,15 +108,15 @@ In a LaTeX document in Split view, `Ctrl+Enter` recompiles the preview instead. 
 | Close tab, close all tabs | `Ctrl+W`, `Ctrl+K Ctrl+W` |
 | Next, previous tab | `Ctrl+Tab`, `Ctrl+Shift+Tab` |
 | Find, replace, go to line | `Ctrl+F`, `Ctrl+H`, `Ctrl+G` |
-| Split, Code, Reader | `Ctrl+1`, `Ctrl+2`, `Ctrl+3` |
-| Show or hide the inspector | `Alt+P` |
+| Split, Source, Preview | `Ctrl+1`, `Ctrl+2`, `Ctrl+3` |
+| Show or hide the sidebar | `Alt+P` |
 | Zoom in, out, reset | `Ctrl+=`, `Ctrl+-`, `Ctrl+0` |
 | Word wrap, full screen | `Alt+Z`, `F11` |
 | Convert the document | `Ctrl+K M` |
 | Settings, all shortcuts | `Ctrl+,`, `Ctrl+K Ctrl+S` |
 
 ### 3.7 Your Own Templates
-Run **File: Save as Template** from the command palette. The document then appears on the Home page under **Templates**, **Custom**.
+Run **File: Save as Template** from the command palette. The document then appears on the start page under **Templates**, **Custom**.
 
 ---
 
@@ -154,4 +135,4 @@ All exports are in the **Export** menu (download icon) in the title bar.
    - Saves a standalone `.html` file with its styles and images inside, so it can be sent on its own.
 4. **Save As...**: Saves the source text to a new file.
 
-The Export menu can also save a LaTeX project as a **.zip** file, and the preview toolbar has its own **PDF** button.
+The **File** menu can also save a LaTeX project as a **.zip** file.

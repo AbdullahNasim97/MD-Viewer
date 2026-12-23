@@ -24,7 +24,7 @@ export const FloatingBubbleMenu: React.FC<{ textareaRef: React.RefObject<HTMLTex
       style={position}
       // Pressing a button must not take the selection away from the editor
       onMouseDown={(e) => e.preventDefault()}
-      className="no-print fixed z-40 flex items-center p-1 rounded-md shadow-xl animate-scaleUp select-none bg-white dark:bg-raised border border-neutral-300 dark:border-line"
+      className="no-print fixed z-40 flex items-center p-1 rounded-md shadow-xl animate-fadeIn select-none bg-white dark:bg-raised border border-neutral-300 dark:border-line"
     >
       {isPickingColor ? (
         <div className="flex items-center gap-1.5 px-1 h-6">

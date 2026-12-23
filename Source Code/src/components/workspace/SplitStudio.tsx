@@ -19,16 +19,14 @@ export const SplitStudio: React.FC = () => {
         onMouseDown={studio.startDragging}
         onDoubleClick={studio.resetSplitRatio}
         title="Drag to resize, double-click to reset"
-        className={`group w-1.5 h-full cursor-col-resize z-20 flex items-center justify-center shrink-0 no-print hover:bg-neutral-400 ${
-          isDragging ? 'bg-neutral-500' : 'bg-neutral-200 dark:bg-raised'
+        className={`group w-1 h-full cursor-col-resize z-20 flex items-center justify-center shrink-0 no-print hover:bg-accent/60 ${
+          isDragging ? 'bg-accent' : 'bg-edge'
         }`}
-      >
-        <div className="w-0.5 h-8 bg-neutral-400 dark:bg-neutral-600 rounded-full group-hover:h-12 transition-all" />
-      </div>
+      ></div>
 
       <div style={{ width: `${100 - splitRatio}%` }} className="h-full overflow-hidden flex flex-col min-w-[200px] print:!w-full">
         <StudioToolbar studio={studio} />
-        <div ref={studio.previewScrollRef} onScroll={studio.handlePreviewScroll} className="flex-1 overflow-auto p-6 bg-neutral-200/60 dark:bg-canvas print:!p-0 print:!bg-white">
+        <div ref={studio.previewScrollRef} onScroll={studio.handlePreviewScroll} className="flex-1 overflow-auto p-6 bg-desk print:!p-0 print:!bg-white">
           <DocumentPreview content={studio.compiledContent} />
         </div>
       </div>

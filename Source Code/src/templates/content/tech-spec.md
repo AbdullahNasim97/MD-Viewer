@@ -1,12 +1,12 @@
 # Technical Specification: [System Name]
 
-**Author**: Engineering Architecture Team  
-**Status**: Approved  
-**Target Delivery**: Q4 2026  
+**Author**: Name  
+**Status**: Draft  
+**Target Delivery**: Date  
 
 ---
 
-## 1. Executive Summary
+## 1. Summary
 Provide a high-level overview of the proposed architecture, problem statement, and requirements.
 
 ## 2. Architecture Diagram

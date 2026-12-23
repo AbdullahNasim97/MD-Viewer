@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { BUILT_IN_TEMPLATES, deleteCustomTemplate, getCustomTemplates, Template } from '../../templates';
 import { FilterPills } from '../ui/FilterPills';
-import { TemplateCard } from './TemplateCard';
+import { TemplateRow } from './TemplateRow';
 
 const FILTERS = ['All', 'Academic LaTeX', 'Markdown', 'Custom'] as const;
 
@@ -16,21 +16,22 @@ export const TemplatesGallery: React.FC<{ onSelectTemplate: (template: Template)
   };
 
   return (
-    <div className="text-xs space-y-4 select-none">
-      <FilterPills label="Template type" options={FILTERS} value={filter} onChange={setFilter} />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {shown.map((template) => (
-          <TemplateCard
-            key={template.id}
-            template={template}
-            onSelect={() => onSelectTemplate(template)}
-            onDelete={template.category === 'Custom' ? () => remove(template.id) : undefined}
-          />
-        ))}
+    <section aria-labelledby="templates-heading" className="text-xs">
+      <div className="flex items-end justify-between flex-wrap gap-2 pb-1.5 border-b border-ink">
+        <h2 id="templates-heading" className="font-serif text-lg font-bold">Templates</h2>
+        <FilterPills label="Template type" options={FILTERS} value={filter} onChange={setFilter} />
       </div>
+      {shown.map((template) => (
+        <TemplateRow
+          key={template.id}
+          template={template}
+          onSelect={() => onSelectTemplate(template)}
+          onDelete={template.category === 'Custom' ? () => remove(template.id) : undefined}
+        />
+      ))}
       {shown.length === 0 && (
-        <p className="py-10 text-center text-muted">Open a document and run “File: Save as Template” from the command palette to add one here.</p>
+        <p className="py-3 text-muted">To add one, open a document and choose File, then Save as template.</p>
       )}
-    </div>
+    </section>
   );
 };

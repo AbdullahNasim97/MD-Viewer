@@ -19,7 +19,9 @@ async function renderSvgToPng(svgPath, size) {
     },
   });
 
-  const svgContent = fs.readFileSync(svgPath, 'utf8');
+  // The text lines in the mark blur at small sizes, so those show the letter alone
+  const source = fs.readFileSync(svgPath, 'utf8');
+  const svgContent = size <= 24 ? source.replace(/<path id="lines"[^>]*\/>/, '') : source;
   const html = `
     <!DOCTYPE html>
     <html>

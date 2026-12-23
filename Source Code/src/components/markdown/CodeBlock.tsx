@@ -34,21 +34,21 @@ const HighlightedCode: React.FC<{ language?: string; code: string }> = ({ langua
   };
 
   return (
-    <div className="relative group overflow-hidden my-4 border border-neutral-200 dark:border-[#282d37] bg-neutral-50 dark:bg-[#0d1117] text-neutral-800 dark:text-neutral-100 transition-colors">
-      <div className="flex items-center justify-between px-3.5 py-1.5 bg-neutral-100 dark:bg-[#161b22] border-b border-neutral-200 dark:border-[#21262d] text-xs text-neutral-500 dark:text-neutral-400 select-none">
-        <span className="font-mono uppercase font-semibold text-[11px] text-neutral-600 dark:text-neutral-300 tracking-wider">
+    <div className="relative group overflow-hidden my-4 border border-neutral-300 dark:border-line text-neutral-900 dark:text-neutral-100">
+      <div className="flex items-center justify-between px-3 py-1 border-b border-neutral-200 dark:border-line font-sans text-xs text-neutral-500 dark:text-neutral-400 select-none">
+        <span className="text-[11px] text-neutral-600 dark:text-neutral-300">
           {language || 'code'}
         </span>
         <button
           onClick={handleCopy}
-          className="flex items-center space-x-1.5 px-2 py-0.5 rounded text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/80 dark:hover:bg-[#30363d] transition-colors"
+          className="flex items-center space-x-1.5 px-2 py-0.5 rounded text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/80 dark:hover:bg-hover transition-colors"
           title="Copy code to clipboard"
           aria-label="Copy code to clipboard"
         >
           {copied ? (
             <>
               <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Copied!</span>
+              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Copied</span>
             </>
           ) : (
             <>
@@ -58,7 +58,7 @@ const HighlightedCode: React.FC<{ language?: string; code: string }> = ({ langua
           )}
         </button>
       </div>
-      <pre className="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed m-0 border-0 bg-transparent">
+      <pre className="p-3 overflow-x-auto text-xs sm:text-[13px] font-mono leading-relaxed m-0 border-0 bg-transparent">
         <code
           className={`hljs font-mono ${language ? `language-${language}` : ''}`}
           dangerouslySetInnerHTML={{ __html: html }}

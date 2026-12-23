@@ -1,18 +1,15 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useViewer } from '../context/ViewerContext';
 import { isLatexDocument } from '../utils/formatDetector';
+import { useAutoFit } from './splitStudio/useAutoFit';
 import { useCompiledContent } from './splitStudio/useCompiledContent';
 import { usePageNavigation } from './splitStudio/usePageNavigation';
 import { useScrollSync } from './splitStudio/useScrollSync';
 import { useSourceNavigation } from './splitStudio/useSourceNavigation';
 import { useSplitRatio } from './splitStudio/useSplitRatio';
 
-/** Letter width at 96 dpi, and the preview pane's horizontal padding */
-const PAGE_WIDTH = 816;
-const PANE_PADDING = 48;
-
 export function useSplitStudio() {
-  const { activeDocument, editorTextareaRef, settings, setZoomLevel, recompileRef } = useViewer();
+  const { activeDocument, editorTextareaRef, settings, zoomLevel, setZoomLevel, recompileRef } = useViewer();
   const previewScrollRef = useRef<HTMLDivElement>(null);
   const isLatex = isLatexDocument(activeDocument);
 
@@ -31,16 +28,7 @@ export function useSplitStudio() {
     };
   }, [recompile, recompileRef]);
 
-  const fitWidth = useCallback(() => {
-    if (!previewScrollRef.current) return;
-    const available = previewScrollRef.current.clientWidth - PANE_PADDING;
-    setZoomLevel(Math.min(Math.max(Math.floor((available / PAGE_WIDTH) * 100), 50), 200));
-  }, [setZoomLevel]);
-
-  // Start with the whole page in view when the pane is narrower than it
-  useLayoutEffect(() => {
-    if (previewScrollRef.current && previewScrollRef.current.clientWidth < PAGE_WIDTH + PANE_PADDING) fitWidth();
-  }, [fitWidth]);
+  const fitWidth = useAutoFit(previewScrollRef, zoomLevel, setZoomLevel);
 
   return { isLatex, previewScrollRef, fitWidth, ...split, ...scroll, ...navigation, ...compiled, ...pages };
 }

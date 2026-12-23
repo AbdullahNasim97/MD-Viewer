@@ -6,7 +6,7 @@ const clampRatio = (ratio: number) => Math.min(Math.max(ratio, 20), 80);
 
 /** Width of the editor pane in percent, changed by dragging the divider */
 export function useSplitRatio() {
-  const [splitRatio, setSplitRatio] = useState(() => clampRatio(Number(readStored(STORAGE_KEY)) || 50));
+  const [splitRatio, setSplitRatio] = useState(() => clampRatio(Number(readStored(STORAGE_KEY)) || 45));
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -14,7 +14,7 @@ export function useSplitRatio() {
     e.preventDefault();
     setIsDragging(true);
   }, []);
-  const resetSplitRatio = useCallback(() => setSplitRatio(50), []);
+  const resetSplitRatio = useCallback(() => setSplitRatio(45), []);
 
   useEffect(() => {
     if (!isDragging) return;

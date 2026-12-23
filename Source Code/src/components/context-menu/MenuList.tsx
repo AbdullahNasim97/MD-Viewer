@@ -58,7 +58,7 @@ export const MenuList: React.FC<MenuListProps> = ({ items, x, y, onClose, onBack
         role="menu"
         style={position}
         onKeyDown={handleKeyDown}
-        className="no-print fixed z-50 w-56 py-1 rounded-md shadow-2xl text-xs select-none bg-white dark:bg-raised border border-neutral-200 dark:border-line text-neutral-700 dark:text-neutral-200"
+        className="no-print fixed z-50 w-56 py-1 rounded-md shadow-xl text-xs select-none bg-white dark:bg-raised border border-neutral-200 dark:border-line text-neutral-700 dark:text-neutral-200"
       >
         {items.map((item) => (
           <div key={item.id}>

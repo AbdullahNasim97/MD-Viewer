@@ -10,10 +10,10 @@ export const ToolbarButton: React.FC<ToolbarButtonProps> = ({ icon, isActive, ch
   <button
     {...props}
     aria-pressed={isActive}
-    className={`shrink-0 h-6 px-1.5 inline-flex items-center gap-1 rounded text-2xs font-medium whitespace-nowrap transition-colors disabled:opacity-40 disabled:pointer-events-none ${
+    className={`shrink-0 h-5 px-1.5 inline-flex items-center gap-1 rounded-xs text-2xs whitespace-nowrap transition-colors disabled:opacity-40 disabled:pointer-events-none ${
       isActive
-        ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
-        : 'text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-hover'
+        ? 'bg-accent/15 text-accent font-semibold'
+        : 'text-ink hover:bg-edge/60'
     } ${className}`}
   >
     {icon}

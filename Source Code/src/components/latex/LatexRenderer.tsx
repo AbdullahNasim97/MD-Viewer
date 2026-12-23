@@ -7,7 +7,7 @@ import { LatexArticle, LatexSlides } from './LatexArticle';
 import { LatexPreviewBar } from './LatexPreviewBar';
 import { LatexProblems } from './LatexProblems';
 
-const PAPER = 'latex-preview relative mx-auto shadow-md border overflow-hidden';
+const PAPER = 'latex-preview relative mx-auto shadow-page overflow-hidden';
 const PRINT = 'print:!p-0 print:!shadow-none print:!border-none print:!min-h-0 print:!overflow-visible print:!bg-white print:!text-black print:!w-full';
 const LINE_HEIGHTS: Record<number, string> = { 1.5: '1.75', 2: '2' };
 
@@ -32,7 +32,7 @@ export const LatexRenderer: React.FC<{ content: string; draftMode?: boolean }> =
   );
 
   return (
-    <div style={{ width: doc.isBeamer ? 960 : 816 }} className="mx-auto select-text font-serif print:!w-full print:!m-0">
+    <div style={{ width: doc.isBeamer ? 960 : 816 }} className="mx-auto select-text font-latex print:!w-full print:!m-0">
       <LatexPreviewBar
         zoom={zoomLevel}
         summary={doc.isBeamer ? 'Slides' : `${totalPages} page${totalPages === 1 ? '' : 's'}`}
@@ -42,7 +42,7 @@ export const LatexRenderer: React.FC<{ content: string; draftMode?: boolean }> =
         onPaperChange={(latexPaperTheme) => updateSettings({ latexPaperTheme })}
       />
       <div
-        className={`${PAPER} ${PRINT} ${isDarkPaper ? 'paper-dark bg-[#181a20] text-[#d5d8de] border-line' : 'paper-light bg-white text-neutral-900 border-neutral-300'}`}
+        className={`${PAPER} ${PRINT} ${isDarkPaper ? 'paper-dark bg-surface text-neutral-200' : 'paper-light bg-white text-neutral-900'}`}
         style={{ minHeight: doc.isBeamer ? 540 : 1056, padding: doc.isBeamer ? 32 : 56, lineHeight: LINE_HEIGHTS[doc.geometry.lineSpacing] ?? '1.5' }}
       >
         {doc.geometry.hasWatermark && (

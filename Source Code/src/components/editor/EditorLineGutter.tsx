@@ -15,7 +15,7 @@ export const EditorLineGutter: React.FC<EditorLineGutterProps> = ({ gutterRef, l
     ref={gutterRef}
     aria-hidden="true"
     style={style}
-    className="no-print py-4 pl-3 pr-2 min-w-11 select-none text-right font-mono text-muted bg-neutral-50 dark:bg-surface border-r border-neutral-200 dark:border-line overflow-hidden shrink-0"
+    className="no-print py-4 pl-3 pr-2 min-w-11 select-none text-right font-mono text-muted bg-panel border-r border-edge/60 overflow-hidden shrink-0"
   >
     {Array.from({ length: lineCount }, (_, i) => (
       // A wrapped line is taller than one row; its number stays on the first row

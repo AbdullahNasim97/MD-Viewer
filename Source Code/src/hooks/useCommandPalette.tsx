@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Clock, Command, FileText, Hash } from 'lucide-react';
+import { ChevronRight, Clock, FileText, Hash } from 'lucide-react';
 import { useViewer, ViewerContextType } from '../context/ViewerContext';
 import { commandRegistry, formatChordForDisplay } from '../services/keybindings';
 import { isSamePath } from './documentTabs/tabSession';
@@ -42,7 +42,7 @@ function buildItems(viewer: ViewerContextType): PaletteItemData[] {
         id: `cmd-${cmd.id}`,
         title: cmd.title,
         badge: binding && formatChordForDisplay(binding.keyChord),
-        icon: <Command className={ICON} />,
+        icon: <ChevronRight className={ICON} />,
         run: () => commandRegistry.dispatch(cmd.id, viewer),
       };
     });

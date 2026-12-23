@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTechnicalEditor } from '../../hooks/useTechnicalEditor';
-import { EditorActionBar } from './EditorActionBar';
+import { SourceHeader } from './SourceHeader';
 import { EditorLineGutter } from './EditorLineGutter';
 import { EditorSuggestionsPopup } from './EditorSuggestionsPopup';
 import { FloatingBubbleMenu } from './FloatingBubbleMenu';
@@ -20,7 +20,7 @@ export const TechnicalCodeEditor: React.FC<{ onScroll?: () => void }> = ({ onScr
   const wrapClass = wordWrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre';
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-white dark:bg-surface overflow-hidden select-text relative">
+    <div className="flex-1 flex flex-col h-full bg-panel overflow-hidden select-text relative">
       {/* Off-screen copy of the text, used to measure wrapped line heights for the gutter */}
       {wordWrap && settings.lineNumbers && (
         <div ref={editor.mirrorContainerRef} aria-hidden="true" style={style} className={`absolute -left-[9999px] font-mono invisible pointer-events-none ${wrapClass}`}>
@@ -28,7 +28,7 @@ export const TechnicalCodeEditor: React.FC<{ onScroll?: () => void }> = ({ onScr
         </div>
       )}
 
-      <EditorActionBar isPaletteOpen={isPaletteOpen} onTogglePalette={() => setIsPaletteOpen(!isPaletteOpen)} />
+      <SourceHeader isLatex={isLatex} isPaletteOpen={isPaletteOpen} onTogglePalette={() => setIsPaletteOpen(!isPaletteOpen)} />
 
       <div className="flex-1 flex overflow-hidden relative">
         {settings.lineNumbers && (
@@ -52,7 +52,7 @@ export const TechnicalCodeEditor: React.FC<{ onScroll?: () => void }> = ({ onScr
             placeholder={isLatex ? 'Write LaTeX here. Type \\ for suggestions.' : 'Write Markdown here.'}
             spellCheck={Boolean(settings.spellCheck)}
             wrap={wordWrap ? 'soft' : 'off'}
-            className={`relative flex-1 p-4 bg-transparent outline-none resize-none font-mono [scrollbar-gutter:stable] placeholder:text-muted ${isLatex ? OVERLAID_TEXT : PLAIN_TEXT} ${wordWrap ? '' : 'whitespace-pre overflow-x-auto'}`}
+            className={`relative flex-1 p-4 bg-transparent caret-accent outline-none resize-none font-mono [scrollbar-gutter:stable] placeholder:text-muted ${isLatex ? OVERLAID_TEXT : PLAIN_TEXT} ${wordWrap ? '' : 'whitespace-pre overflow-x-auto'}`}
             style={style}
           />
         </div>

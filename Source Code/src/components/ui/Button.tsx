@@ -26,7 +26,6 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    // Base styling: flat matte, crisp borders, subtle transitions
     const baseClasses =
       'inline-flex items-center justify-center font-medium transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 disabled:opacity-45 disabled:pointer-events-none cursor-pointer';
 
@@ -38,10 +37,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       icon: 'h-7 w-7 p-0 rounded items-center justify-center',
     }[size];
 
-    // Aesthetic variants matching Linear / Raycast precision craft
     const variantClasses = {
       primary:
-        'bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100 shadow-xs border border-transparent font-semibold',
+        'bg-accent text-panel hover:opacity-90 border border-transparent font-semibold',
       secondary:
         'bg-neutral-100/90 text-neutral-800 hover:bg-neutral-200/80 dark:bg-neutral-800/80 dark:text-neutral-200 dark:hover:bg-neutral-700/80 border border-neutral-200/70 dark:border-neutral-700/60',
       outline:

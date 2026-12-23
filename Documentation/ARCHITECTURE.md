@@ -38,10 +38,10 @@ Lumina is engineered on Electron's multi-process architecture, isolating low-lev
 │                    RENDERER PROCESS (REACT 18)                         │
 │                    (src/main.tsx -> src/App.tsx)                       │
 │   - Central State: ViewerContext (Tabs, History, Settings, Theme)      │
-│   - Top Shell: Navbar (Tabs, Command Palette Trigger, Header Actions)  │
+│   - Top Shell: Navbar (menu bar, search), DocumentToolbar           │
 │   - Workspace: SplitStudio / TechnicalCodeEditor / Markdown & LaTeX    │
-│     renderers, with EditorActionBar and FloatingBubbleMenu             │
-│   - Inspector Dock: Outline, Project Explorer, Notes                   │
+│     renderers, TabBar and FloatingBubbleMenu                       │
+│   - Sidebar (InspectorDock): Contents, Files, Notes                    │
 │   - Overlays: HomePage, ModalHost (incl. Command Palette), ContextMenu │
 └────────────────────────────────────────────────────────────────────────┘
 ```
@@ -72,7 +72,7 @@ The renderer reaches the main process only through `window.electronAPI`. Its typ
 
 ### 3.1 State (`context/ViewerContext.tsx`)
 `ViewerContext` is the single provider for shared state. It joins smaller hooks from `hooks/` and `context/`: tabs and saving (`hooks/documentTabs/`), undo, recent files, comments, export, settings, the project folder, the outline and the open panels.
-* **View modes:** `split`, `source` and `continuous` (Reader)
+* **View modes:** `split`, `source` and `continuous` (Preview)
 * **Themes:** Dark, Light, Sepia and System. The theme class is set before the first paint.
 * **Kept between sessions:** tabs, recent files, comments, settings and custom templates, in `localStorage`
 
@@ -87,15 +87,16 @@ The renderer reaches the main process only through `window.electronAPI`. Its typ
 <ErrorBoundary>
  └── <ViewerProvider>
       └── <App>
-           ├── <Navbar>            Tabs, command palette button, header menus, window buttons
+           ├── <Navbar>            Title bar: menu bar, search, window buttons
+           ├── <DocumentToolbar>   Formatting, find, view switch
            ├── <WorkspaceLayout>
            │    ├── <SplitStudio>          Split: editor and preview with <StudioToolbar>
-           │    ├── <TechnicalCodeEditor>  Code: action bar, bubble menu, symbol drawer
+           │    ├── <TechnicalCodeEditor>  Source: pane header, bubble menu, symbol drawer
            │    ├── <MarkdownRenderer> or <LatexRenderer>   Reader
-           │    └── <InspectorDock>        Outline, Explorer, Notes and the word count
+           │    └── <InspectorDock>        Left sidebar: Contents, Files, Notes
            ├── <WordStatusBar>
            ├── <ContextMenu>
-           ├── <HomePage>          Quick start, templates, recent files
+           ├── <HomePage>          Start actions, recent documents, templates
            └── <ModalHost>         Every dialog, the command palette and the find bar
 ```
 

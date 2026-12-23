@@ -26,7 +26,7 @@ export const LatexArticle: React.FC<LatexArticleProps> = ({ isTwoColumn, totalPa
   return (
     <>
       {doc.hasMaketitle && doc.title && <TitleBlock doc={doc} />}
-      <div className={`text-justify text-[13px] leading-relaxed ${isTwoColumn ? 'columns-2 gap-10' : ''}`}>
+      <div className={`text-justify text-[14px] leading-[1.5] hyphens-auto ${isTwoColumn ? 'columns-2 gap-10' : ''}`}>
         {doc.nodes.map((el, i) => <LatexNode key={i} el={el} id={nodeId(el, i)} {...shared} />)}
         <Bibliography doc={doc} />
         <PageFootnotes doc={doc} page={totalPages} />
@@ -44,7 +44,7 @@ export const LatexSlides: React.FC<{ doc: ParsedLatexDocument }> = ({ doc }) => 
     </header>
     {doc.nodes.filter((node) => node.type === 'frame').map((frame, i) => (
       <section key={i} data-line={frame.lineNumber} className="min-h-80 p-8 border border-neutral-300 dark:border-neutral-700 break-inside-avoid">
-        {frame.frameTitle && <h2 className="text-lg font-bold text-blue-700 dark:text-blue-300">{formatInlineLatex(frame.frameTitle, doc)}</h2>}
+        {frame.frameTitle && <h2 className="text-lg font-bold text-neutral-950 dark:text-neutral-50">{formatInlineLatex(frame.frameTitle, doc)}</h2>}
         {frame.frameSubtitle && <h3 className="text-xs">{formatInlineLatex(frame.frameSubtitle, doc)}</h3>}
         <div className="mt-4 text-sm leading-relaxed whitespace-pre-line">{formatInlineLatex(frame.content ?? '', doc)}</div>
       </section>

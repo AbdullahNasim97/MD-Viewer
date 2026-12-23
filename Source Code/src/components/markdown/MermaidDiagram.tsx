@@ -65,7 +65,7 @@ export const MermaidDiagram: React.FC<{ chart: string; isDark: boolean }> = ({ c
       <div className="p-3 my-2 text-xs bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900/50">
         <div className="font-semibold mb-1">Mermaid Diagram Error:</div>
         <div className="font-mono text-[11px] mb-2">{error}</div>
-        <pre className="p-2 bg-neutral-100 dark:bg-[#181b22] border border-neutral-200 dark:border-[#262c3a] text-neutral-800 dark:text-neutral-200 overflow-x-auto text-[10px]">
+        <pre className="p-2 bg-neutral-100 dark:bg-raised border border-neutral-200 dark:border-line text-neutral-800 dark:text-neutral-200 overflow-x-auto text-[10px]">
           {chart}
         </pre>
       </div>
@@ -74,7 +74,7 @@ export const MermaidDiagram: React.FC<{ chart: string; isDark: boolean }> = ({ c
 
   return (
     <div
-      className="mermaid-diagram my-4 p-4 min-h-[3rem] bg-neutral-50/50 dark:bg-[#15181e] border border-neutral-200 dark:border-[#2e3540] overflow-x-auto flex justify-center"
+      className="mermaid-diagram my-4 p-4 min-h-[3rem] font-sans overflow-x-auto flex justify-center"
       // The previous diagram stays visible until the new render finishes, so editing doesn't flicker
       dangerouslySetInnerHTML={{ __html: svg }}
     />

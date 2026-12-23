@@ -26,7 +26,7 @@ const REHYPE_PLUGINS: MarkdownProps['rehypePlugins'] = [rehypeRaw, rehypeSanitiz
 const keepSafeUrl = (url: string) => (isSafeUrl(url) ? url : '');
 
 const FONT_CLASSES = { sans: 'font-sans', serif: 'font-serif', mono: 'font-mono' };
-const SIZE_CLASSES = { sm: 'text-sm', md: 'text-base', lg: 'text-lg', xl: 'text-xl' };
+const SIZE_CLASSES = { sm: 'text-sm', md: 'text-[15px]', lg: 'text-lg', xl: 'text-xl' };
 const WIDTH_CLASSES = { narrow: 'max-w-lg', standard: 'max-w-2xl', wide: 'max-w-none', full: 'max-w-none' };
 
 function groupByLine(comments: CommentAnnotation[]) {

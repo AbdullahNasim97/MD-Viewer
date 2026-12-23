@@ -80,7 +80,7 @@ const Blockquote: Components['blockquote'] = ({ node: _node, children, ...props 
 
 const Table: Components['table'] = ({ node: _node, children, ...props }) => (
   <div className="overflow-x-auto my-6">
-    <table className="w-full text-left" {...props}>
+    <table {...props}>
       {children}
     </table>
   </div>

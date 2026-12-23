@@ -7,7 +7,7 @@ export function isDarkTheme(theme: ThemeMode): boolean {
 
 export const STORAGE_THEME_KEY = 'luminamd_theme_v1';
 
-export const loadTheme = () => (localStorage.getItem(STORAGE_THEME_KEY) as ThemeMode | null) ?? 'dark';
+export const loadTheme = () => (localStorage.getItem(STORAGE_THEME_KEY) as ThemeMode | null) ?? 'light';
 
 export function applyTheme(theme: ThemeMode) {
   const applied = theme === 'sepia' ? 'theme-sepia' : isDarkTheme(theme) ? 'dark' : 'light';

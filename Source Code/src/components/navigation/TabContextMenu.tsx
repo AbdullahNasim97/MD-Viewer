@@ -36,7 +36,7 @@ export const TabContextMenu: React.FC<TabContextMenuProps> = ({
   return (
     <div
       style={{ top: `${position.y}px`, left: `${position.x}px` }}
-      className="fixed z-50 w-48 bg-white dark:bg-[#161a22] border border-neutral-200/90 dark:border-neutral-800 shadow-xl rounded-md py-1 text-xs text-neutral-700 dark:text-neutral-300 select-none animate-fadeIn"
+      className="fixed z-50 w-48 bg-white dark:bg-surface border border-neutral-200/90 dark:border-neutral-800 shadow-xl rounded-md py-1 text-xs text-neutral-700 dark:text-neutral-300 select-none animate-fadeIn"
       onMouseLeave={onClose}
     >
       <button

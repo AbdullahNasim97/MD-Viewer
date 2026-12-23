@@ -23,7 +23,7 @@ export const ProjectTreeNode: React.FC<ProjectTreeNodeProps> = ({
       <button
         onClick={() => onFileClick(node)}
         style={{ paddingLeft: `${Math.max(8, level * 14 + 8)}px` }}
-        className="w-full py-1 pr-2 rounded flex items-center space-x-1.5 hover:bg-neutral-100 dark:hover:bg-[#1a1e27] text-neutral-700 dark:text-neutral-300 transition-colors text-left cursor-pointer"
+        className="w-full py-1 pr-2 rounded flex items-center space-x-1.5 hover:bg-neutral-100 dark:hover:bg-hover text-neutral-700 dark:text-neutral-300 transition-colors text-left cursor-pointer"
       >
         {node.isDirectory ? (
           <>

@@ -51,7 +51,7 @@ export const Popover: React.FC<PopoverProps> = ({
   return (
     <div
       ref={popoverRef}
-      className={`absolute top-full mt-1.5 z-40 bg-white dark:bg-[#161a22] border border-neutral-200/90 dark:border-neutral-800 shadow-xl rounded-md p-2 animate-fadeIn ${alignClasses} ${className}`}
+      className={`absolute top-full mt-1.5 z-40 bg-white dark:bg-surface border border-neutral-200/90 dark:border-neutral-800 shadow-xl rounded-md p-2 animate-fadeIn ${alignClasses} ${className}`}
     >
       {children}
     </div>

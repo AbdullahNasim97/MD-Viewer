@@ -21,79 +21,79 @@ import type { Template } from './types';
 
 export const BUILT_IN_TEMPLATES: Template[] = [
   {
-    id: 'blank-md', title: 'Blank Markdown Document', category: 'Markdown', fileExtension: 'md',
-    description: 'An empty Markdown document.', content: blankMd,
+    id: 'blank-md', title: 'Blank Markdown document', category: 'Markdown', fileExtension: 'md',
+    description: 'Empty.', content: blankMd,
   },
   {
-    id: 'blank-tex', title: 'Blank LaTeX Document', category: 'Academic LaTeX', fileExtension: 'tex',
-    description: 'A minimal LaTeX article.', content: blankTex,
+    id: 'blank-tex', title: 'Blank LaTeX article', category: 'Academic LaTeX', fileExtension: 'tex',
+    description: 'Title, author and one section.', content: blankTex,
   },
   {
-    id: 'latex-ieee', title: 'IEEE Conference & Transactions', category: 'Academic LaTeX', fileExtension: 'tex',
-    description: 'Standard IEEEtran two-column format with roman numeral sections, author affiliation block, and IEEE bibstyle.', content: latexIeee,
+    id: 'latex-ieee', title: 'IEEE conference paper', category: 'Academic LaTeX', fileExtension: 'tex',
+    description: 'IEEEtran, two columns.', content: latexIeee,
   },
   {
-    id: 'latex-acm', title: 'ACM Conference Proceedings (acmart)', category: 'Academic LaTeX', fileExtension: 'tex',
-    description: 'ACM SIG proceedings format with CCS concepts, ACM keywords, and two-column publication layout.', content: latexAcm,
+    id: 'latex-acm', title: 'ACM conference paper', category: 'Academic LaTeX', fileExtension: 'tex',
+    description: 'acmart, sigconf format.', content: latexAcm,
   },
   {
-    id: 'latex-lncs', title: 'Springer LNCS (Lecture Notes in CS)', category: 'Academic LaTeX', fileExtension: 'tex',
-    description: 'Standard single-column European format widely used in AI, robotics, and theoretical computer science conferences.', content: latexLncs,
+    id: 'latex-lncs', title: 'Springer LNCS paper', category: 'Academic LaTeX', fileExtension: 'tex',
+    description: 'llncs, single column.', content: latexLncs,
   },
   {
-    id: 'latex-arxiv', title: 'ArXiv Academic Preprint', category: 'Academic LaTeX', fileExtension: 'tex',
-    description: 'Clean single-column preprint template with AMS packages, hyperref, and modern margins, ready for arXiv submission.', content: latexArxiv,
+    id: 'latex-arxiv', title: 'Preprint', category: 'Academic LaTeX', fileExtension: 'tex',
+    description: 'Single-column article with AMS packages.', content: latexArxiv,
   },
   {
-    id: 'latex-thesis', title: 'Master / PhD Thesis & Technical Report', category: 'Academic LaTeX', fileExtension: 'tex',
-    description: 'Structured report format with dedicated frontmatter, abstract, multi-chapter hierarchy, and references.', content: latexThesis,
+    id: 'latex-thesis', title: 'Thesis or technical report', category: 'Academic LaTeX', fileExtension: 'tex',
+    description: 'Report class with chapters and a table of contents.', content: latexThesis,
   },
   {
-    id: 'latex-elsevier', title: 'Elsevier Science & Technology Journal (elsarticle)', category: 'Academic LaTeX', fileExtension: 'tex',
-    description: 'Standard elsarticle format used across Elsevier peer-reviewed journals with author affiliations, keywords, and graphical abstract.', content: latexElsevier,
+    id: 'latex-elsevier', title: 'Elsevier journal article', category: 'Academic LaTeX', fileExtension: 'tex',
+    description: 'elsarticle with author affiliations and keywords.', content: latexElsevier,
   },
   {
-    id: 'latex-neurips', title: 'NeurIPS / ICML Machine Learning Conference', category: 'Academic LaTeX', fileExtension: 'tex',
-    description: 'Premier AI and machine learning paper format with loss equations, algorithmic bounds, and broader impact analysis.', content: latexNeurips,
+    id: 'latex-neurips', title: 'NeurIPS paper', category: 'Academic LaTeX', fileExtension: 'tex',
+    description: 'neurips_2024 preprint option.', content: latexNeurips,
   },
   {
-    id: 'latex-nature', title: 'Nature & Springer Nature Journal (sn-jnl)', category: 'Academic LaTeX', fileExtension: 'tex',
-    description: 'Premier multidisciplinary journal format with structured abstract, numbered citations, methods section, and data availability statement.', content: latexNature,
+    id: 'latex-nature', title: 'Springer Nature journal article', category: 'Academic LaTeX', fileExtension: 'tex',
+    description: 'sn-jnl with methods and data availability.', content: latexNature,
   },
   {
-    id: 'latex-apa', title: 'APA 7th Edition Paper (Psychology & Social Sciences)', category: 'Academic LaTeX', fileExtension: 'tex',
-    description: 'Official American Psychological Association 7th ed. layout with running head, author note, structured empirical sections, and APA references.', content: latexApa,
+    id: 'latex-apa', title: 'APA 7th edition paper', category: 'Academic LaTeX', fileExtension: 'tex',
+    description: 'apa7 manuscript with title page and author note.', content: latexApa,
   },
   {
-    id: 'latex-revtex', title: 'Physical Review & APS Journal (RevTeX 4-2)', category: 'Academic LaTeX', fileExtension: 'tex',
-    description: 'Official American Physical Society format for Physical Review Letters, Physical Review A-E, and quantum/condensed matter physics.', content: latexRevtex,
+    id: 'latex-revtex', title: 'Physical Review letter', category: 'Academic LaTeX', fileExtension: 'tex',
+    description: 'REVTeX 4-2.', content: latexRevtex,
   },
   {
-    id: 'latex-cv', title: 'Academic LaTeX Curriculum Vitae (CV)', category: 'Academic LaTeX', fileExtension: 'tex',
-    description: 'Publication-focused academic CV for researchers, professors, and PhD candidates with education, grants, honors, and bibtex papers.', content: latexCv,
+    id: 'latex-cv', title: 'Curriculum vitae (LaTeX)', category: 'Academic LaTeX', fileExtension: 'tex',
+    description: 'Education, appointments, publications and teaching.', content: latexCv,
   },
   {
-    id: 'md-tables', title: 'Tables & Data Analysis', category: 'Markdown', fileExtension: 'md',
-    description: 'Formatted financial KPIs, comparison matrices, aligned headers, and summary callouts.', content: mdTables,
+    id: 'md-tables', title: 'Results report', category: 'Markdown', fileExtension: 'md',
+    description: 'Numbered tables with a written analysis.', content: mdTables,
   },
   {
-    id: 'md-diagrams', title: 'Diagrams & Charts Showcase', category: 'Markdown', fileExtension: 'md',
-    description: 'Flowcharts, Sequence Diagrams, Gantt Project Roadmaps, and Git Branching Graphs.', content: mdDiagrams,
+    id: 'md-diagrams', title: 'Diagram examples', category: 'Markdown', fileExtension: 'md',
+    description: 'Mermaid flowchart, sequence diagram and Gantt chart.', content: mdDiagrams,
   },
   {
-    id: 'md-chat', title: 'Chat & Conversation Log', category: 'Markdown', fileExtension: 'md',
-    description: 'Formatted conversational chat with user prompts, AI responses, timestamps, and syntax cards.', content: mdChat,
+    id: 'md-chat', title: 'Consultation record', category: 'Markdown', fileExtension: 'md',
+    description: 'Questions, answers and what was verified.', content: mdChat,
   },
   {
-    id: 'md-cv', title: 'Professional CV & Resume Writer', category: 'Markdown', fileExtension: 'md',
-    description: 'Executive resume with contact header, skills matrix, career timeline, education, and credentials.', content: mdCv,
+    id: 'md-cv', title: 'Curriculum vitae (Markdown)', category: 'Markdown', fileExtension: 'md',
+    description: 'Education, appointments and publications.', content: mdCv,
   },
   {
-    id: 'tech-spec', title: 'Technical Specification', category: 'Markdown', fileExtension: 'md',
-    description: 'System architecture, API design, contracts, data schemas, and sequence diagrams.', content: techSpec,
+    id: 'tech-spec', title: 'Technical specification', category: 'Markdown', fileExtension: 'md',
+    description: 'Summary, architecture and data schema.', content: techSpec,
   },
   {
-    id: 'meeting-notes', title: 'Meeting Notes & Agenda', category: 'Markdown', fileExtension: 'md',
-    description: 'Discussion topics, attendees, key decisions, action items, and checklists.', content: meetingNotes,
+    id: 'meeting-notes', title: 'Meeting notes', category: 'Markdown', fileExtension: 'md',
+    description: 'Agenda, decisions and actions.', content: meetingNotes,
   },
 ];

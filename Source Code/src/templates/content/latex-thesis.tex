@@ -3,9 +3,10 @@
 \usepackage{amsmath,amssymb}
 \usepackage{setspace}
 \onehalfspacing
+\usepackage{booktabs}
 
-\title{\Huge \textbf{Architectural Principles of Modern Document Workstations} \\ \vspace{1cm} \large A Thesis Submitted for the Degree of Doctor of Philosophy}
-\author{Alexandria Thorne}
+\title{\Huge \textbf{Title of the Thesis} \\ \vspace{1cm} \large A thesis submitted for the degree of Doctor of Philosophy}
+\author{Author Name}
 \date{{{YEAR}}}
 
 \begin{document}
@@ -13,26 +14,50 @@
 \maketitle
 
 \begin{abstract}
-This dissertation investigates the design space of hybrid document environments that bridge human-readable Markdown with mathematically rigorous LaTeX.
+State the problem and why it matters. Describe the method in one or two sentences. Report the principal result with its measured value and uncertainty. State what follows from it.
 \end{abstract}
 
 \tableofcontents
 
-\chapter{Introduction and Motivation}
-As technical documentation expands in complexity, the boundaries between informal note-taking and formal academic publishing continue to blur.
+\chapter{Introduction}
+Introduce the research question, summarise the prior work it builds on, and state your contribution. Cite every claim that is not your own~\cite{ref1}.
 
-\chapter{System Implementation}
-We discuss the design of the state synchronization bridge and error containment boundaries.
+\chapter{Literature Review}
+Organise prior work by theme and show the gap this thesis addresses.
+
+\chapter{Method}
+Describe the materials, data and procedure in enough detail that another researcher could repeat the work.
 
 \begin{equation}
-\sigma(z) = \frac{1}{1 + e^{-z}}
+\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i
+\label{eq:mean}
 \end{equation}
 
-\chapter{Empirical Validation}
-\section{Method}
-Describe how the results were measured.
+\chapter{Results}
+Report what was measured, with units, sample sizes and uncertainty. Table~\ref{tab:results} gives the layout.
 
-\section{Results}
-Present and discuss the results.
+\begin{table}[htbp]
+\centering
+\caption{Results by condition. Replace the dashes with measured values.}
+\begin{tabular}{lcc}
+\toprule
+Condition & Mean & Standard deviation \\
+\midrule
+Baseline & -- & -- \\
+Proposed & -- & -- \\
+\bottomrule
+\end{tabular}
+\label{tab:results}
+\end{table}
+
+\chapter{Discussion}
+Interpret the results, compare them with prior work, and state the limitations of the study.
+
+\chapter{Conclusion}
+Answer the research question and name the work that remains open.
+
+\begin{thebibliography}{9}
+\bibitem{ref1} A. Author and B. Author, ``Title of the article,'' \textit{Journal Name}, vol.~1, no.~1, pp.~1--10, Year.
+\end{thebibliography}
 
 \end{document}

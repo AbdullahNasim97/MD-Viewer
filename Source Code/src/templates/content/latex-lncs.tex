@@ -1,35 +1,57 @@
 \documentclass{llncs}
 \usepackage{amsmath}
 \usepackage{graphicx}
+\usepackage{booktabs}
 
-\title{Algorithmic Optimization of Real-Time Mathematical Typesetting}
+\title{Title of the Paper}
 
-\author{David K. Miller\inst{1} \and Sophia Chen\inst{2}}
-\institute{Institute for Advanced Computation, Berlin \and Department of Informatics, Cambridge}
+\author{First Author\inst{1} \and Second Author\inst{2}}
+\institute{First Institution, City \and Second Institution, City}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-This paper presents a linear-time heuristic for math tokenization in web-based desktop applications. Our algorithm guarantees bounded lookahead for AST generation.
+State the problem and why it matters. Describe the method in one or two sentences. Report the principal result with its measured value and uncertainty. State what follows from it.
 \end{abstract}
 
-\section{Problem Statement}
-Let $\mathcal{G} = (V, E)$ be a directed acyclic parse graph representing LaTeX token dependencies.
+\section{Introduction}
+Introduce the research question, summarise the prior work it builds on, and state your contribution. Cite every claim that is not your own~\cite{ref1}.
 
-\section{Proposed Algorithm}
-The traversal algorithm operates in $\mathcal{O}(|V| + |E|)$ time complexity:
+\section{Method}
+Describe the materials, data and procedure in enough detail that another researcher could repeat the work. Equation~\ref{eq:mean} shows how an equation is numbered and cited.
 
 \begin{equation}
-T(n) = 2T(n/2) + \Theta(n)
+\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i
+\label{eq:mean}
 \end{equation}
 
-\section{Summary}
-Experimental results confirm that the proposed algorithm meets real-time typing requirements.
+\section{Results}
+Report what was measured, with units, sample sizes and uncertainty. Table~\ref{tab:results} gives the layout.
 
-\begin{thebibliography}{1}
-\bibitem{lncs1} Springer-Verlag, \textit{Author Instructions for LNCS Proceedings}, 2023.
+\begin{table}[htbp]
+\centering
+\caption{Results by condition. Replace the dashes with measured values.}
+\begin{tabular}{lcc}
+\toprule
+Condition & Mean & Standard deviation \\
+\midrule
+Baseline & -- & -- \\
+Proposed & -- & -- \\
+\bottomrule
+\end{tabular}
+\label{tab:results}
+\end{table}
+
+\section{Discussion}
+Interpret the results, compare them with prior work, and state the limitations of the study.
+
+\section{Conclusion}
+Answer the research question and name the work that remains open.
+
+\begin{thebibliography}{9}
+\bibitem{ref1} A. Author and B. Author, ``Title of the article,'' \textit{Journal Name}, vol.~1, no.~1, pp.~1--10, Year.
 \end{thebibliography}
 
 \end{document}

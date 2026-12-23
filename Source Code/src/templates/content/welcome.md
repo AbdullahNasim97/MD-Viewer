@@ -1,6 +1,6 @@
 # Welcome to Lumina
 
-Lumina is a desktop editor and reader for **Markdown** and **LaTeX**. Write on the left, read on the right, and export when you are done. This document is a tour, so edit anything you like.
+Lumina is a desktop editor and reader for **Markdown** and **LaTeX**. Write on the left, read on the right, and export when you are done. This document is a short tour; edit any of it.
 
 > [!TIP]
 > Press `Ctrl+Shift+P` to open the command palette. Every action in Lumina can be found there by name.
@@ -13,14 +13,14 @@ Lumina is a desktop editor and reader for **Markdown** and **LaTeX**. Write on t
 | Go to a file | `Ctrl+P` |
 | Save | `Ctrl+S` |
 | Find and replace | `Ctrl+F`, `Ctrl+H` |
-| Show or hide the side panel | `Alt+P` |
+| Show or hide the sidebar | `Alt+P` |
 | See every shortcut | `Ctrl+K Ctrl+S` |
 
-The side panel holds the **outline** of the document, the **files** of the open folder and your **notes**.
+The sidebar on the left holds the **contents** of the document, the **files** of the open folder and your **notes**.
 
 ## Writing
 
-Format with the bar above the editor, the right-click menu, or by typing Markdown. Task lists, tables and footnotes[^1] work as they do on GitHub.
+Format with the toolbar, the Insert menu, the right-click menu, or by typing Markdown. Task lists, tables and footnotes[^1] work as they do on GitHub.
 
 - [x] Open Lumina
 - [ ] Change this list
@@ -58,7 +58,7 @@ flowchart LR
 
 ## Where to go next
 
-- The **Home** screen has templates for papers, theses, CVs, notes and more.
+- The **start page** (File menu) has templates for papers, theses, CVs, notes and more.
 - `.tex` files open with a page preview, a table of contents and a list of problems.
 - The command palette converts a document from Markdown to LaTeX or back.
 

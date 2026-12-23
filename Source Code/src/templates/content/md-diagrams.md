@@ -1,69 +1,42 @@
-# Visual Architecture & System Workflow Showcase
+# Diagram Examples
 
-Comprehensive collection of interactive Mermaid.js diagrams rendered natively in Lumina.
+Mermaid diagrams are written as code and drawn in the preview. Edit the examples below.
 
----
+## Flowchart
 
-## 1. System Architecture Flowchart
+Figure 1. Stages of a study.
 
 ```mermaid
 flowchart TD
-    User(["Desktop User"]) --> UI["Lumina UI Shell"]
-    UI --> Editor["Split Studio Editor"]
-    UI --> ActionBar["Formatting Action Bar"]
-    
-    Editor --> Engine["Dual Parser Router"]
-    Engine -->|*.md| MD["Markdown AST Engine"]
-    Engine -->|*.tex| TeX["Academic LaTeX Engine"]
-    
-    MD --> DOM["Live Preview Viewport"]
-    TeX --> DOM
-    
-    UI --> Export["Multi-Format Export Suite"]
-    Export --> PDF["Native Paginated PDF"]
-    Export --> DOCX["Microsoft Word (.docx)"]
-    Export --> HTML["Self-Contained HTML"]
+    Question[Research question] --> Design[Study design]
+    Design --> Data[Data collection]
+    Data --> Analysis[Analysis]
+    Analysis --> Report[Report]
+    Analysis -->|inconclusive| Design
 ```
 
----
+## Sequence Diagram
 
-## 2. Document Save & Auto-Save Sequence
+Figure 2. Order of steps in peer review.
 
 ```mermaid
 sequenceDiagram
-    autonumber
-    actor Author as User
-    participant Editor as Technical Editor
-    participant Context as Viewer Context
-    participant Bridge as Preload IPC Bridge
-    participant Main as Electron Main
-    participant Disk as Local Storage Buffer
-
-    Author->>Editor: Types document changes
-    Editor->>Context: updateActiveContent(content)
-    Note over Context: Debounce typing timer (1500ms)
-    Context->>Bridge: window.electronAPI.saveFile()
-    Bridge->>Main: ipcRenderer.invoke('file:save')
-    Main->>Disk: fs.promises.writeFile(path, content)
-    Disk-->>Main: Write Confirmed (0ms)
-    Main-->>Context: { success: true }
-    Context-->>Editor: Mark isDirty = false (Saved)
+    Author->>Editor: Submit manuscript
+    Editor->>Reviewer: Request review
+    Reviewer-->>Editor: Report
+    Editor-->>Author: Decision
 ```
 
----
+## Gantt Chart
 
-## 3. Project Release Roadmap (Gantt Chart)
+Figure 3. Project schedule.
 
 ```mermaid
 gantt
-    title Lumina Academic Workstation Roadmap
-    dateFormat  YYYY-MM-DD
-    section Core Workstation
-    Zero-Tab Home Hub & Templates     :done,    des1, 2026-09-01, 2026-09-05
-    Frameless Window & System Handlers :done,    des2, 2026-09-06, 2026-09-09
-    section LaTeX Engine
-    KaTeX Math Pipeline Integration   :active,  des3, 2026-09-10, 2026-09-15
-    Multi-File Project Workspace      :active,  des4, 2026-09-12, 2026-09-18
-    section Offline Local AI
-    On-Demand GGUF Model Downloader   :         des5, 2026-09-20, 2026-09-30
+    title Schedule
+    dateFormat YYYY-MM-DD
+    section Study
+    Literature review :a1, 2027-01-04, 30d
+    Data collection   :a2, after a1, 45d
+    Writing           :a3, after a2, 30d
 ```

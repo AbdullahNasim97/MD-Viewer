@@ -1,5 +1,5 @@
 import React from 'react';
-import { FolderTree, FolderPlus, FilePlus } from 'lucide-react';
+import { FolderPlus, FilePlus } from 'lucide-react';
 import { useProjectExplorer } from '../../hooks/useProjectExplorer';
 import { ProjectTreeNode } from './ProjectTreeNode';
 import { Button } from '../ui/Button';
@@ -10,12 +10,10 @@ export const ProjectExplorer: React.FC = () => {
 
   if (!workspaceProject || !workspaceProject.tree || workspaceProject.tree.length === 0) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-xs text-neutral-500">
-        <FolderTree className="w-10 h-10 text-neutral-300 dark:text-neutral-600 mb-3 stroke-[1.5]" />
-        <p className="font-semibold text-neutral-700 dark:text-neutral-300 mb-1">No Folder Open</p>
-        <p className="text-[11px] text-muted mb-4">Open a folder to browse its documents here.</p>
-        <Button variant="primary" size="sm" onClick={openWorkspaceFolder} icon={<FolderPlus className="w-3.5 h-3.5" />}>
-          Open Folder
+      <div className="p-3 text-xs">
+        <p className="text-muted mb-3">Open a folder to browse its documents here.</p>
+        <Button variant="primary" size="sm" onClick={openWorkspaceFolder} >
+          Open folder
         </Button>
       </div>
     );
@@ -23,8 +21,8 @@ export const ProjectExplorer: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden text-xs">
-      <div className="px-3 py-1.5 border-b border-neutral-200/80 dark:border-[#222732] flex items-center justify-between bg-neutral-50/50 dark:bg-[#151821]/50 shrink-0">
-        <span className="font-semibold text-[11px] text-neutral-600 dark:text-neutral-400 uppercase tracking-wider truncate">
+      <div className="px-3 py-1.5 border-b border-neutral-200/80 dark:border-line flex items-center justify-between bg-neutral-50/50 dark:bg-surface shrink-0">
+        <span className="font-semibold text-2xs text-ink truncate">
           {workspaceProject.folderName || 'Workspace'}
         </span>
         <div className="flex items-center space-x-1">

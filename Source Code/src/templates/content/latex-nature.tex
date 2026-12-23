@@ -6,44 +6,56 @@
 
 \begin{document}
 
-\title[Accelerated Offline Scientific Computing]{Sub-millisecond Document Synchronization for Accelerated Offline Scientific Discovery}
+\title[Short title]{Title of the Article}
 
-\author*[1,2]{\fnm{Dr. Catherine} \sur{Chen}}\email{c.chen@cambridge.ac.uk}
-\author[2]{\fnm{Liam} \sur{O'Connor}}\email{liam@lumina.org}
+\author*[1]{\fnm{First} \sur{Author}}\email{first@example.org}
+\author[2]{\fnm{Second} \sur{Author}}\email{second@example.org}
 
-\affil*[1]{\orgdiv{Department of Physics}, \orgname{University of Cambridge}, \orgaddress{\city{Cambridge}, \postcode{CB3 0HE}, \country{United Kingdom}}}
-\affil[2]{\orgdiv{Laboratory of Computational Biophysics}, \orgname{Lumina Foundation}, \orgaddress{\city{London}, \country{United Kingdom}}}
+\affil*[1]{\orgdiv{Department}, \orgname{First Institution}, \orgaddress{\city{City}, \country{Country}}}
+\affil[2]{\orgdiv{Department}, \orgname{Second Institution}, \orgaddress{\city{City}, \country{Country}}}
 
-\abstract{Scientific breakthroughs increasingly rely on high-velocity authoring environments capable of processing mathematical models, biological sequences, and interactive visual data in real time. Here, we present a unified computational framework that eliminates the latency barrier between local source code editing and publication-grade typesetting. Across 10,000 simulated laboratory workflows, our architecture achieves 99.9\% determinism and zero packet egress, guaranteeing complete intellectual property security for scientific research institutions.}
+\abstract{State the problem and why it matters. Describe the method in one or two sentences. Report the principal result with its measured value and uncertainty. State what follows from it.}
 
-\keywords{Scientific Workstations, Reproducible Research, Computational Physics, Data Security}
+\keywords{first keyword, second keyword, third keyword}
 
 \maketitle
 
 \section{Introduction}
-Modern scientific inquiry generates immense volumes of experimental data that must be distilled into peer-reviewed manuscripts. While Web-first collaborative software has democratized access, it introduces dependency on remote servers, recurring subscription fees, and vulnerabilities to external outages.
+Introduce the research question, summarise the prior work it builds on, and state your contribution. Cite every claim that is not your own~\cite{ref1}.
 
 \section{Results}
-Our framework was deployed across computational biology and high-energy physics teams. Figure 1 illustrates the observed response curve across variable document lengths.
+Report what was measured, with units, sample sizes and uncertainty. Table~\ref{tab:results} gives the layout.
 
-\begin{equation}
-\Psi(r, t) = \sum_{n=1}^{\infty} A_n e^{-i \omega_n t} \cdot J_0\left(\frac{\alpha_n r}{R}\right)
-\end{equation}
-
-Where $J_0$ is the zeroth-order Bessel function of the first kind and $\alpha_n$ represents the discrete spectral eigenvalues.
+\begin{table}[htbp]
+\centering
+\caption{Results by condition. Replace the dashes with measured values.}
+\begin{tabular}{lcc}
+\toprule
+Condition & Mean & Standard deviation \\
+\midrule
+Baseline & -- & -- \\
+Proposed & -- & -- \\
+\bottomrule
+\end{tabular}
+\label{tab:results}
+\end{table}
 
 \section{Discussion}
-The integration of native KaTeX acceleration alongside instant local disk serialization provides a new benchmark for academic document tools.
+Interpret the results, compare them with prior work, and state the limitations of the study.
 
 \section{Methods}
-All benchmarking experiments were performed on standard x86-64 workstations equipped with 16 GB RAM running Windows and Linux environments without internet connectivity.
+Describe the materials, data and procedure in enough detail that another researcher could repeat the work.
+
+\begin{equation}
+\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i
+\label{eq:mean}
+\end{equation}
 
 \section*{Data Availability}
-All source templates, benchmark datasets, and performance measurement scripts are included directly within the local Lumina distribution.
+State where the data can be obtained, or why they cannot be shared.
 
-\begin{thebibliography}{5}
-\bibitem{nature1} Watson, J. D. \& Crick, F. H. C. Molecular structure of nucleic acids: a structure for deoxyribose nucleic acid. \textit{Nature} \textbf{171}, 737--738 (1953).
-\bibitem{nature2} Einstein, A. On the electrodynamics of moving bodies. \textit{Annalen der Physik} \textbf{17}, 891--921 (1905).
+\begin{thebibliography}{9}
+\bibitem{ref1} A. Author and B. Author, ``Title of the article,'' \textit{Journal Name}, vol.~1, no.~1, pp.~1--10, Year.
 \end{thebibliography}
 
 \end{document}

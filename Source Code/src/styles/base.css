@@ -5,24 +5,24 @@
 @layer base {
   :root {
     --bg-primary: #ffffff;
-    --bg-secondary: #f8fafc;
-    --bg-tertiary: #f1f5f9;
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #5b6472;
-    --border-color: #e2e8f0;
-    --accent: #2563eb;
+    --bg-secondary: #f6f6f4;
+    --bg-tertiary: #efefec;
+    --text-primary: #1c1c1e;
+    --text-secondary: #4f4f4d;
+    --text-muted: #636360;
+    --border-color: #d6d6d2;
+    --link: #23476d;
   }
 
   .dark {
-    --bg-primary: #121417;
-    --bg-secondary: #181b20;
-    --bg-tertiary: #20242b;
-    --text-primary: #f1f5f9;
-    --text-secondary: #94a3b8;
-    --text-muted: #98a2b3;
-    --border-color: #2e3540;
-    --accent: #3b82f6;
+    --bg-primary: #202022;
+    --bg-secondary: #28282a;
+    --bg-tertiary: #323235;
+    --text-primary: #efefec;
+    --text-secondary: #b4b4b8;
+    --text-muted: #a2a2a7;
+    --border-color: #45454a;
+    --link: #94b2d3;
   }
 
   .theme-sepia {
@@ -33,7 +33,7 @@
     --text-secondary: #63533c;
     --text-muted: #6d5c43;
     --border-color: #dcd0ba;
-    --accent: #925828;
+    --link: #7a481e;
   }
 }
 
@@ -61,7 +61,7 @@ a {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(150, 150, 150, 0.25);
+  background: rgba(128, 128, 128, 0.35);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {

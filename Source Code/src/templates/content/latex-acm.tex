@@ -2,41 +2,65 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 
-\title{Lumina: An Extensible Workstation for Academic Publishing}
+\title{Title of the Paper}
 
-\author{Elena Rostova}
+\author{First Author}
 \affiliation{
-  \institution{Cyber Systems Research}
-  \city{Zurich}
-  \country{Switzerland}
+  \institution{Institution}
+  \city{City}
+  \country{Country}
 }
-\email{elena@cs.org}
+\email{first@example.org}
 
 \begin{abstract}
-Scientific workflows often force researchers to choose between lightweight markdown note-taking and heavyweight LaTeX typesetting. We demonstrate Lumina, a unified offline environment supporting lossless multi-format documentation.
+State the problem and why it matters. Describe the method in one or two sentences. Report the principal result with its measured value and uncertainty. State what follows from it.
 \end{abstract}
 
-\keywords{Document engineering, LaTeX, human-computer interaction}
+\keywords{first keyword, second keyword, third keyword}
 
 \begin{document}
 
 \maketitle
 
 \section{Introduction}
-Authoring scientific literature involves complex multi-file structures including bibliographies, figures, and modular sections. 
+Introduce the research question, summarise the prior work it builds on, and state your contribution. Cite every claim that is not your own~\cite{ref1}.
 
-\section{Methodology}
-We leverage asynchronous context isolation to separate file I/O operations from client-side visual layout updates.
+\section{Method}
+Describe the materials, data and procedure in enough detail that another researcher could repeat the work. Equation~\ref{eq:mean} shows how an equation is numbered and cited.
 
 \begin{equation}
-f(x) = \int_{-\infty}^{\infty} e^{-\pi t^2} dt = 1
+\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i
+\label{eq:mean}
 \end{equation}
 
+\section{Results}
+Report what was measured, with units, sample sizes and uncertainty. Table~\ref{tab:results} gives the layout.
+
+\begin{table}[htbp]
+\centering
+\caption{Results by condition. Replace the dashes with measured values.}
+\begin{tabular}{lcc}
+\toprule
+Condition & Mean & Standard deviation \\
+\midrule
+Baseline & -- & -- \\
+Proposed & -- & -- \\
+\bottomrule
+\end{tabular}
+\label{tab:results}
+\end{table}
+
+\section{Discussion}
+Interpret the results, compare them with prior work, and state the limitations of the study.
+
+\section{Conclusion}
+Answer the research question and name the work that remains open.
+
 \section{Acknowledgments}
-This work was supported by the Open Document Engineering Initiative.
+Name funders, grant numbers and people who helped but are not authors.
 
 \begin{thebibliography}{9}
-\bibitem{acm1} ACM Guidelines for Authorship and Conference Proceedings, 2024.
+\bibitem{ref1} A. Author and B. Author, ``Title of the article,'' \textit{Journal Name}, vol.~1, no.~1, pp.~1--10, Year.
 \end{thebibliography}
 
 \end{document}

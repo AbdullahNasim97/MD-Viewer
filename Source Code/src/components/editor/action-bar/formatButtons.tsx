@@ -1,5 +1,4 @@
-import { Bold, CheckSquare, Code, Heading1, Heading2, Heading3, Image, Italic, Link, List, ListOrdered, MessageSquareWarning, Quote, Sigma, Smile, Strikethrough, Table, Underline } from 'lucide-react';
-import { ActiveModalType } from '../../../types';
+import { Bold, CheckSquare, Code, Heading1, Heading2, Heading3, Italic, List, ListOrdered, Quote, Strikethrough, Underline } from 'lucide-react';
 import { BlockStyle, ListStyle } from '../../../services/editing/blockOperations';
 import { InlineFormat } from '../../../services/editing/toggleWrap';
 
@@ -31,13 +30,4 @@ export const LIST_BUTTONS: FormatButton<ListStyle>[] = [
   { value: 'bullet', label: 'Bullet list', icon: <List className={ICON} /> },
   { value: 'ordered', label: 'Numbered list', icon: <ListOrdered className={ICON} /> },
   { value: 'task', label: 'Task list', icon: <CheckSquare className={ICON} />, markdownOnly: true },
-];
-
-export const INSERT_BUTTONS: FormatButton<ActiveModalType>[] = [
-  { value: 'table', label: 'Insert table', icon: <Table className={ICON} /> },
-  { value: 'math', label: 'Insert formula', icon: <Sigma className={ICON} /> },
-  { value: 'link', label: 'Insert link', icon: <Link className={ICON} /> },
-  { value: 'image', label: 'Insert image', icon: <Image className={ICON} /> },
-  { value: 'callout', label: 'Insert callout', icon: <MessageSquareWarning className={ICON} />, markdownOnly: true },
-  { value: 'emoji', label: 'Insert emoji', icon: <Smile className={ICON} /> },
 ];

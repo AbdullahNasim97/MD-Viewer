@@ -15,7 +15,7 @@ export const DocumentPreview: React.FC<{ content?: string }> = ({ content }) => 
       {isLatexDocument(activeDocument) ? (
         <LatexRenderer content={text} draftMode={Boolean(settings.isDraftMode)} />
       ) : (
-        <div className="rendered-document-sheet w-[816px] px-14 py-10 shadow-lg bg-white dark:bg-raised border border-neutral-200 dark:border-line">
+        <div className="rendered-document-sheet w-[816px] min-h-[1056px] px-[88px] py-[72px] shadow-page bg-white dark:bg-surface">
           <MarkdownRenderer content={text} />
         </div>
       )}

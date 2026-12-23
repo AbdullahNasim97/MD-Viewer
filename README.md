@@ -7,17 +7,17 @@
 [![UI: React 18](https://img.shields.io/badge/UI-React_18-61DAFB?logo=react)](https://react.dev/)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
-Lumina is a Windows desktop application for reading, editing, annotating and exporting Markdown and LaTeX documents. It pairs a source editor with a live preview, and keeps the interface minimal: a slim title bar, a command palette, a compact editor action bar and a collapsible side dock.
+Lumina is a Windows desktop application for reading, editing, annotating and exporting Markdown and LaTeX documents. It pairs a source editor with a live preview, and is laid out like an academic writing tool: a menu bar, one toolbar, a contents sidebar, and documents typeset as manuscripts.
 
 ---
 
 ## 🚀 Key Highlights
 
 - **Command Palette (`Ctrl+P`)**: Search open tabs, document headings, recent files and every registered command from one box. Also opens with `Ctrl+Shift+P`, `F1` or the search pill in the title bar.
-- **Editor Action Bar & Bubble Menu**: A single compact bar above the editor for headings, inline formatting, lists, tables, math, links, images, emoji, the symbol palette, word wrap and font size. Selecting text shows a floating bubble menu with the most common formatting actions.
-- **Inspector Dock**: A collapsible right-hand dock with three tabs: **Outline** (clickable table of contents), **Explorer** (project folder tree) and **Notes** (comments on the document). Its footer shows word count, character count and reading time.
+- **Toolbar & Bubble Menu**: One toolbar for headings, inline formatting and lists, with named buttons for citations, equations, tables, figures and links. Selecting text shows a floating menu with the most common formatting actions.
+- **Sidebar**: On the left, with three tabs: **Contents** (clickable outline), **Files** (project folder tree) and **Notes** (comments on the document). Word and character counts are in the status bar.
 - **Three View Modes**: Split (editor + live preview), Code (editor only) and Reader (preview only), switched from the status bar or with `Ctrl+1` / `Ctrl+2` / `Ctrl+3`.
-- **Home Page**: A start screen with quick actions (new document, open file, open folder), recent documents and a templates gallery.
+- **Start Page**: New Markdown or LaTeX document, open file or folder, recent documents and the template list. Templates hold labelled placeholders, never sample results.
 - **Multi-Format Export**: Export to **PDF**, **Microsoft Word (.docx)** and **HTML**. Images are stored inside the Word and HTML files, and diagrams reach Word as pictures.
 - **Technical Content**: **KaTeX** math, **Mermaid** diagrams and **highlight.js** syntax highlighting in Markdown, plus a LaTeX page preview (chapters, contents, references, figures, two columns, slides) with a problem list, a package manager and Markdown ↔ LaTeX conversion.
 - **Safe by Design**: The app can only read and write files you have opened or chosen, and HTML inside documents is cleaned before it is shown.
