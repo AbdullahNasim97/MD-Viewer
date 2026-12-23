@@ -1,0 +1,31 @@
+/* The neutral colours that Tailwind classes use, as RGB so that opacity works */
+:root {
+  --white: 255 255 255;
+  --neutral-50: 250 250 250;
+  --neutral-100: 245 245 245;
+  --neutral-200: 229 229 229;
+  --neutral-300: 212 212 212;
+  --neutral-400: 163 163 163;
+  --neutral-500: 115 115 115;
+  --neutral-600: 82 82 82;
+  --neutral-700: 64 64 64;
+  --neutral-800: 38 38 38;
+  --neutral-900: 23 23 23;
+  --neutral-950: 10 10 10;
+}
+
+/* Not named .sepia: Tailwind has a filter with that name */
+.theme-sepia {
+  --white: 253 249 240;
+  --neutral-50: 248 242 228;
+  --neutral-100: 241 233 215;
+  --neutral-200: 228 216 192;
+  --neutral-300: 208 193 164;
+  --neutral-400: 163 146 114;
+  --neutral-500: 117 100 74;
+  --neutral-600: 99 83 60;
+  --neutral-700: 76 63 44;
+  --neutral-800: 58 47 32;
+  --neutral-900: 45 36 23;
+  --neutral-950: 28 22 13;
+}

@@ -8,6 +8,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 
 const ICON_CANDIDATES = ['../build/icon.ico', '../dist/logo.png', '../public/logo.png'];
 
+export const WINDOW_COLOR = '#121417';
+
 let mainWindow: BrowserWindow | null = null;
 
 export const getMainWindow = () => mainWindow;
@@ -22,7 +24,7 @@ export function createWindow() {
     height: 860,
     minWidth: 850,
     minHeight: 580,
-    backgroundColor: '#121417',
+    backgroundColor: WINDOW_COLOR,
     frame: false, // The header draws its own titlebar and window buttons
     titleBarStyle: 'hidden',
     title: 'Lumina',

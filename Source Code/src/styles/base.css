@@ -25,8 +25,8 @@
     --accent: #3b82f6;
   }
 
-  .sepia {
-    --bg-primary: #fbf7ee;
+  .theme-sepia {
+    --bg-primary: #fdf9f0;
     --bg-secondary: #f3ecdb;
     --bg-tertiary: #e9dec7;
     --text-primary: #2d2417;
@@ -38,7 +38,7 @@
 }
 
 /* Electron Frameless Window Titlebar Dragging */
-header,
+header.titlebar-drag-region,
 .app-drag {
   -webkit-app-region: drag;
 }

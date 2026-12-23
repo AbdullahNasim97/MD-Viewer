@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import { ViewerProvider } from './context/ViewerContext';
 import { ErrorBoundary } from './components';
+import './styles/palette.css';
 import './styles/base.css';
 import './styles/motion.css';
 import './styles/markdown.css';

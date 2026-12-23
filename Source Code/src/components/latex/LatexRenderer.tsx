@@ -22,7 +22,6 @@ export const LatexRenderer: React.FC<{ content: string; draftMode?: boolean }> =
 
   const paper = settings.latexPaperTheme ?? 'auto';
   const isDarkPaper = paper === 'auto' ? isDarkTheme(theme) : paper === 'dark';
-  const lightPaper = theme === 'sepia' ? 'bg-[#fbf7ee] text-[#2d2417]' : 'bg-white text-neutral-900';
 
   // Stable, so blocks that did not change are not rendered again
   const jumpToLine = useCallback(
@@ -43,7 +42,7 @@ export const LatexRenderer: React.FC<{ content: string; draftMode?: boolean }> =
         onPaperChange={(latexPaperTheme) => updateSettings({ latexPaperTheme })}
       />
       <div
-        className={`${PAPER} ${PRINT} ${isDarkPaper ? 'paper-dark bg-[#181a20] text-[#d5d8de] border-line' : `paper-light ${lightPaper} border-neutral-300`}`}
+        className={`${PAPER} ${PRINT} ${isDarkPaper ? 'paper-dark bg-[#181a20] text-[#d5d8de] border-line' : 'paper-light bg-white text-neutral-900 border-neutral-300'}`}
         style={{ minHeight: doc.isBeamer ? 540 : 1056, padding: doc.isBeamer ? 32 : 56, lineHeight: LINE_HEIGHTS[doc.geometry.lineSpacing] ?? '1.5' }}
       >
         {doc.geometry.hasWatermark && (

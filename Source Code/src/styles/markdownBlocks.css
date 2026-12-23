@@ -80,6 +80,6 @@
 .dark .markdown-body code:not(pre code) {
   color: #f43f5e;
 }
-.sepia .markdown-body code:not(pre code) {
+.theme-sepia .markdown-body code:not(pre code) {
   color: #9f1239;
 }

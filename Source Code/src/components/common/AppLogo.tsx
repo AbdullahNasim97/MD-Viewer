@@ -62,7 +62,7 @@ export const AppLogo: React.FC<AppLogoProps> = ({
       {/* Radiant Brand Wordmark */}
       {showText && (
         <div className="flex items-center space-x-1 tracking-tight">
-          <span className="font-bold text-sm text-gray-900 dark:text-white tracking-tight">
+          <span className="font-bold text-sm text-neutral-900 dark:text-white tracking-tight">
             Lumina
           </span>
         </div>

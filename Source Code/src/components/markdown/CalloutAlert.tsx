@@ -42,7 +42,7 @@ export const CalloutAlert: React.FC<{ type: CalloutType; children: React.ReactNo
         {config.icon}
         <span>{config.title}</span>
       </div>
-      <div className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed pl-6">{children}</div>
+      <div className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed pl-6">{children}</div>
     </div>
   );
 };

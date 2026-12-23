@@ -3,6 +3,7 @@ import type { SaveResult } from '../../electron/preload';
 import { DocumentTab, ThemeMode, ViewMode } from '../types';
 import { downloadTextFile } from '../utils/downloadFile';
 import { cloneForExport, findPreview, htmlPage } from '../utils/exportDocument';
+import { replaceDiagrams } from '../utils/svgToPng';
 
 interface UseExportSuiteOptions {
   activeDocument: DocumentTab;
@@ -64,7 +65,9 @@ export function useExportSuite({ activeDocument, viewMode, setViewMode, setTheme
   const exportToDocx = useCallback(
     () =>
       withPreview(async (preview) => {
-        const htmlContent = htmlPage(baseName, cloneForExport(preview, 'tex').innerHTML, '');
+        const clone = cloneForExport(preview, 'tex');
+        await replaceDiagrams(clone);
+        const htmlContent = htmlPage(baseName, clone.innerHTML, '');
         if (window.electronAPI) return window.electronAPI.exportDocx({ htmlContent, defaultName: name });
         // Word opens HTML saved as .doc
         downloadTextFile(`${baseName}.doc`, `\ufeff${htmlContent}`, 'application/msword');

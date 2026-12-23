@@ -34,7 +34,7 @@ export const CommentableParagraph: Components['p'] = ({ node, children, ...props
           )}
         </div>
       )}
-      <p className="m-0 text-gray-800 dark:text-gray-200 leading-relaxed" {...props}>
+      <p className="m-0 text-neutral-800 dark:text-neutral-200 leading-relaxed" {...props}>
         {children}
       </p>
     </div>

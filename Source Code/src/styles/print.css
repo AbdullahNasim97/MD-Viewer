@@ -19,12 +19,10 @@
   }
 
   /* Completely eliminate all application chrome, toolbars, and editor panes */
+  /* A document has headers, contents lists and margin notes of its own, which stay */
   .no-print,
   .app-drag,
-  header,
-  footer,
-  aside,
-  nav,
+  :is(header, footer, aside, nav):not(.latex-preview *, .markdown-body *),
   button,
   .resize-gutter,
   .technical-code-editor {

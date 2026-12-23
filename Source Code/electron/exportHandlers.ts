@@ -1,7 +1,8 @@
 import { dialog, ipcMain } from 'electron';
 import fs from 'fs';
 import path from 'path';
-import { windowOf } from './mainWindow';
+import { embedImages } from './embedImages';
+import { WINDOW_COLOR, windowOf } from './mainWindow';
 
 interface HtmlExport {
   htmlContent: string;
@@ -36,7 +37,7 @@ async function exportTo(
 async function toDocx({ htmlContent, defaultName }: HtmlExport): Promise<Uint8Array> {
   const module = await import('html-to-docx');
   const convert = (module as any).default ?? module;
-  const docx = await convert(htmlContent, null, {
+  const docx = await convert(await embedImages(htmlContent, 'word'), null, {
     table: { row: { cantSplit: true } },
     footer: true,
     pageNumber: true,
@@ -45,19 +46,26 @@ async function toDocx({ htmlContent, defaultName }: HtmlExport): Promise<Uint8Ar
   return Buffer.from(docx);
 }
 
+async function toPdf(win: Electron.BrowserWindow): Promise<Uint8Array> {
+  win.setBackgroundColor('#ffffff'); // It would fill the page margins
+  try {
+    return await win.webContents.printToPDF({
+      printBackground: true,
+      pageSize: 'A4',
+      margins: { top: 0.5, bottom: 0.5, left: 0.5, right: 0.5 },
+    });
+  } finally {
+    win.setBackgroundColor(WINDOW_COLOR);
+  }
+}
+
 export function registerExportHandlers() {
   ipcMain.handle('dialog:exportPdf', (event, name?: string) =>
-    exportTo(event, { title: 'Export to PDF', name, extension: 'pdf', type: 'PDF Document' }, (win) =>
-      win.webContents.printToPDF({
-        printBackground: true,
-        pageSize: 'A4',
-        margins: { top: 0.5, bottom: 0.5, left: 0.5, right: 0.5 },
-      })
-    )
+    exportTo(event, { title: 'Export to PDF', name, extension: 'pdf', type: 'PDF Document' }, toPdf)
   );
 
   ipcMain.handle('dialog:exportHtml', (event, data: HtmlExport) =>
-    exportTo(event, { title: 'Export HTML File', name: data.defaultName, extension: 'html', type: 'HTML Document' }, async () => data.htmlContent)
+    exportTo(event, { title: 'Export HTML File', name: data.defaultName, extension: 'html', type: 'HTML Document' }, () => embedImages(data.htmlContent, 'html'))
   );
 
   ipcMain.handle('dialog:exportDocx', (event, data: HtmlExport) =>

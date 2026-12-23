@@ -34,14 +34,14 @@ const HighlightedCode: React.FC<{ language?: string; code: string }> = ({ langua
   };
 
   return (
-    <div className="relative group overflow-hidden my-4 border border-gray-200 dark:border-[#282d37] bg-gray-50 dark:bg-[#0d1117] text-gray-800 dark:text-gray-100 transition-colors">
-      <div className="flex items-center justify-between px-3.5 py-1.5 bg-gray-100 dark:bg-[#161b22] border-b border-gray-200 dark:border-[#21262d] text-xs text-gray-500 dark:text-gray-400 select-none">
-        <span className="font-mono uppercase font-semibold text-[11px] text-gray-600 dark:text-gray-300 tracking-wider">
+    <div className="relative group overflow-hidden my-4 border border-neutral-200 dark:border-[#282d37] bg-neutral-50 dark:bg-[#0d1117] text-neutral-800 dark:text-neutral-100 transition-colors">
+      <div className="flex items-center justify-between px-3.5 py-1.5 bg-neutral-100 dark:bg-[#161b22] border-b border-neutral-200 dark:border-[#21262d] text-xs text-neutral-500 dark:text-neutral-400 select-none">
+        <span className="font-mono uppercase font-semibold text-[11px] text-neutral-600 dark:text-neutral-300 tracking-wider">
           {language || 'code'}
         </span>
         <button
           onClick={handleCopy}
-          className="flex items-center space-x-1.5 px-2 py-0.5 rounded text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200/80 dark:hover:bg-[#30363d] transition-colors"
+          className="flex items-center space-x-1.5 px-2 py-0.5 rounded text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/80 dark:hover:bg-[#30363d] transition-colors"
           title="Copy code to clipboard"
           aria-label="Copy code to clipboard"
         >

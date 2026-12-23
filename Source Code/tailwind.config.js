@@ -1,3 +1,6 @@
+const shade = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+const NEUTRALS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+
 /** @type {import('tailwindcss').Config} */
 export default {
   // dark: follows the app theme (.dark on <html>), except inside a document
@@ -8,6 +11,9 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Set in styles/palette.css, so the sepia theme can warm them
+        white: shade('white'),
+        neutral: Object.fromEntries(NEUTRALS.map((n) => [n, shade(`neutral-${n}`)])),
         // Dark-theme surfaces, from back to front
         canvas: '#0d0f13',
         surface: '#12151b',

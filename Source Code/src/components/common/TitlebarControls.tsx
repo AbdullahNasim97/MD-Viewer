@@ -62,7 +62,7 @@ export const TitlebarControls: React.FC = () => {
         onClick={handleMinimize}
         title="Minimize"
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-        className="no-drag h-10 w-11 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-200/80 dark:hover:bg-[#252a35] hover:text-gray-900 dark:hover:text-white active:scale-95 transition-all"
+        className="no-drag h-10 w-11 flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/80 dark:hover:bg-[#252a35] hover:text-neutral-900 dark:hover:text-white active:scale-95 transition-all"
       >
         <Minus className="w-3.5 h-3.5" />
       </button>
@@ -71,7 +71,7 @@ export const TitlebarControls: React.FC = () => {
         onClick={handleMaximize}
         title={isMaximized ? 'Restore Down' : 'Maximize'}
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-        className="no-drag h-10 w-11 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-200/80 dark:hover:bg-[#252a35] hover:text-gray-900 dark:hover:text-white active:scale-95 transition-all"
+        className="no-drag h-10 w-11 flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/80 dark:hover:bg-[#252a35] hover:text-neutral-900 dark:hover:text-white active:scale-95 transition-all"
       >
         {isMaximized ? <Copy className="w-3 h-3 rotate-180" /> : <Square className="w-3 h-3" />}
       </button>
@@ -80,7 +80,7 @@ export const TitlebarControls: React.FC = () => {
         onClick={handleClose}
         title="Close"
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-        className="no-drag h-10 w-11 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-[#e81123] hover:text-white active:bg-[#bf0f1d] active:text-white transition-all"
+        className="no-drag h-10 w-11 flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-[#e81123] hover:text-white active:bg-[#bf0f1d] active:text-white transition-all"
       >
         <X className="w-3.5 h-3.5" />
       </button>

@@ -24,8 +24,7 @@ export default defineConfig({
         },
       },
       {
-        // Preload scripts entry file
-        entry: 'electron/preload.ts',
+        // Preload script. It is an input rather than an "entry", which would always be built as an ES module
         onstart(options) {
           // Notify the Renderer process to reload the page when the Preload scripts build is complete
           options.reload();
@@ -34,6 +33,7 @@ export default defineConfig({
           build: {
             outDir: 'dist-electron',
             rollupOptions: {
+              input: 'electron/preload.ts',
               external: ['electron'],
               // Sandboxed preload scripts must be CommonJS
               output: { format: 'cjs', entryFileNames: 'preload.cjs' },
