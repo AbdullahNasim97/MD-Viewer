@@ -14,10 +14,10 @@ flowchart TD
     A[Markdown File .md] -->|Open With / Double Click| B[Electron Main Process]
     B -->|Single Instance Lock / CLI Args| C[Preload IPC Bridge]
     C -->|Typed Events| D[React 18 Lumina Viewer Engine]
-    D --> E[Dynamic Outline Sidebar with H1-H6 Badges]
+    D --> E[Outline Panel]
     D --> F[Rich Markdown & Math Renderer]
     D --> G[Multi-Format Export Suite: Word, PDF, HTML]
-    D --> H[Dark / Light / High-Contrast Themes]
+    D --> H[Dark / Light / Sepia Themes]
 ```
 
 ---
@@ -52,7 +52,7 @@ $$P(x) = \frac{1}{\sigma \sqrt{2\pi}} e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\
 > Use the **Export** menu in the top navigation bar to convert this document into a Microsoft Word (`.docx`) file or Adobe PDF.
 
 > [!IMPORTANT]
-> You can switch between **Reading Mode**, **Word Editor Mode** (with formatting ribbon), and **Source Editor Mode** at any time.
+> Switch between **Split**, **Code** and **Reader** with `Ctrl+1`, `Ctrl+2` and `Ctrl+3`.
 
 > [!WARNING]
 > Use `Ctrl+S` or the top Save button to persist any changes you make to the file.

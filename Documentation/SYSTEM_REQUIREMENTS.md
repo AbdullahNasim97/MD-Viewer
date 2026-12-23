@@ -5,6 +5,8 @@
 **Classification:** Technical Architecture & System Requirements Document  
 **Status:** Active Baseline  
 
+> This is the original requirements document for version 0.9.1, kept for reference. The ribbon and other parts it describes were later replaced; see the [User Guide](USER_GUIDE.md) for the current app.
+
 ---
 
 ## 1. Executive Summary & Product Scope

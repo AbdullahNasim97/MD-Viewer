@@ -31,4 +31,11 @@ function updatePackageVersion(filePath) {
 updatePackageVersion(rootPackagePath);
 updatePackageVersion(sourcePackagePath);
 
-console.log(`Successfully bumped LuminaMD to v${newVersion}!`);
+// The lock file repeats the version twice
+const lockPath = path.resolve(__dirname, '../package-lock.json');
+const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+lock.version = newVersion;
+lock.packages[''].version = newVersion;
+fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + '\n', 'utf8');
+
+console.log(`Successfully bumped Lumina to v${newVersion}!`);

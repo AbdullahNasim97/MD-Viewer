@@ -1,4 +1,4 @@
-# LuminaMD ✨
+# Lumina ✨
 
 > **Markdown & LaTeX Desktop Editor, Viewer & Annotation Suite**
 
@@ -7,7 +7,7 @@
 [![UI: React 18](https://img.shields.io/badge/UI-React_18-61DAFB?logo=react)](https://react.dev/)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
-LuminaMD (packaged as **Lumina**) is a Windows desktop application for reading, editing, annotating and exporting Markdown and LaTeX documents. It pairs a source editor with a live preview, and keeps the interface minimal: a slim title bar, a command palette, a compact editor action bar and a collapsible side dock.
+Lumina is a Windows desktop application for reading, editing, annotating and exporting Markdown and LaTeX documents. It pairs a source editor with a live preview, and keeps the interface minimal: a slim title bar, a command palette, a compact editor action bar and a collapsible side dock.
 
 ---
 
@@ -15,11 +15,12 @@ LuminaMD (packaged as **Lumina**) is a Windows desktop application for reading, 
 
 - **Command Palette (`Ctrl+P`)**: Search open tabs, document headings, recent files and every registered command from one box. Also opens with `Ctrl+Shift+P`, `F1` or the search pill in the title bar.
 - **Editor Action Bar & Bubble Menu**: A single compact bar above the editor for headings, inline formatting, lists, tables, math, links, images, emoji, the symbol palette, word wrap and font size. Selecting text shows a floating bubble menu with the most common formatting actions.
-- **Inspector Dock**: A collapsible right-hand dock with three tabs: **Outline** (clickable table of contents), **Explorer** (project folder tree) and **Comments**. Its footer shows word count, character count and reading time.
+- **Inspector Dock**: A collapsible right-hand dock with three tabs: **Outline** (clickable table of contents), **Explorer** (project folder tree) and **Notes** (comments on the document). Its footer shows word count, character count and reading time.
 - **Three View Modes**: Split (editor + live preview), Code (editor only) and Reader (preview only), switched from the status bar or with `Ctrl+1` / `Ctrl+2` / `Ctrl+3`.
 - **Home Page**: A start screen with quick actions (new document, open file, open folder), recent documents and a templates gallery.
-- **Multi-Format Export**: Export to **PDF**, **Microsoft Word (.docx)** and **HTML**, or save as Markdown.
-- **Technical Content**: **KaTeX** math, **Mermaid** diagrams and **highlight.js** syntax highlighting in Markdown, plus a LaTeX preview with a package manager and Markdown ↔ LaTeX conversion.
+- **Multi-Format Export**: Export to **PDF**, **Microsoft Word (.docx)** and **HTML**. Images are stored inside the Word and HTML files, and diagrams reach Word as pictures.
+- **Technical Content**: **KaTeX** math, **Mermaid** diagrams and **highlight.js** syntax highlighting in Markdown, plus a LaTeX page preview (chapters, contents, references, figures, two columns, slides) with a problem list, a package manager and Markdown ↔ LaTeX conversion.
+- **Safe by Design**: The app can only read and write files you have opened or chosen, and HTML inside documents is cleaned before it is shown.
 - **Windows Integration**: Frameless custom title bar, single-instance window, and file associations for `.md`, `.markdown`, `.mdown`, `.mkd`, `.tex`, `.latex`, `.bib`, `.sty` and `.cls`.
 
 ---
@@ -29,11 +30,11 @@ LuminaMD (packaged as **Lumina**) is a Windows desktop application for reading, 
 - **[`Releases/`](Releases/)**: Windows installer output folder (installer binaries are not committed to git).
 - **[`Source Code/`](Source%20Code/)**: Application codebase, build configs and assets:
   - `src/`: React 18 renderer (components, hooks, context, LaTeX engine, services).
-  - `electron/`: Main process (`main.ts`) and preload bridge (`preload.ts`).
+  - `electron/`: Main process (file access, dialogs, export) and the preload bridge.
   - `build/`: Windows `.ico` icon resources.
   - `public/`: Vector and PNG assets.
-  - `scripts/`: Icon generation, version bump, release cleanup and the modularization verifier.
-  - `tests/`: Architecture tests (one-screen rule, zero ribbon, minimalist tooling).
+  - `scripts/`: Icon generation, version bump and release cleanup.
+  - `tests/`: Tests that run the app's real source, described in [`TEST_INFRA.md`](TEST_INFRA.md).
 - **[`Documentation/`](Documentation/)**: Documentation suite:
   - [User Guide](Documentation/USER_GUIDE.md): Interface tour, editing, shortcuts and export.
   - [Architecture](Documentation/ARCHITECTURE.md): Process topology, IPC contract and component tree.
@@ -41,13 +42,13 @@ LuminaMD (packaged as **Lumina**) is a Windows desktop application for reading, 
   - [Export Suite](Documentation/EXPORT_SUITE.md): PDF, Word (.docx) and HTML export pipeline.
   - [System Requirements](Documentation/SYSTEM_REQUIREMENTS.md): Supported platforms and hardware.
   - [Sample Document](Documentation/sample_demo.md): Markdown showcase.
-- **[`PROJECT.md`](PROJECT.md)**: Redesign plan and milestone status.
+- **[`PROJECT.md`](PROJECT.md)**: Architecture rules and project status.
 
 ---
 
 ## 🛠️ Quickstart & Development
 
-Dependencies live in `Source Code/`. The root `package.json` only forwards `dev`, `build`, `build:release`, `build:installer`, `version:bump` and `preview` to it.
+Dependencies live in `Source Code/`. The root `package.json` only forwards `dev`, `build`, `build:release`, `build:installer`, `test`, `verify`, `version:bump` and `preview` to it.
 
 ### 1. Install Dependencies
 ```bash
@@ -65,9 +66,10 @@ npm run dev          # from "Source Code/" or from the repository root
 npm run generate:icons   # from "Source Code/" only
 ```
 
-### 4. Check the Architecture Rules
+### 4. Check a Change
 ```bash
-node scripts/verify-modularization.cjs   # from "Source Code/"
+npm test             # all tests, including the one-screen rule
+npm run verify       # type-check, then the tests
 ```
 
 ---
