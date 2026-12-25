@@ -1,64 +1,35 @@
 import React, { useEffect, useState } from 'react';
+import { renderDiagram } from '../../utils/renderDiagram';
+import { DiagramSkeleton } from '../common/Skeletons';
 
-type MermaidApi = typeof import('mermaid').default;
-
-let mermaidModule: Promise<MermaidApi> | null = null;
-let initializedTheme: string | null = null;
-let renderQueue: Promise<unknown> = Promise.resolve();
-let renderCounter = 0;
-
-// Loaded on first use so documents without diagrams don't pay for Mermaid at startup
-const loadMermaid = () => {
-  mermaidModule ??= import('mermaid').then((m) => m.default);
-  return mermaidModule;
-};
-
-/**
- * Mermaid keeps global state (config, temporary render nodes), so concurrent
- * renders interfere with each other. Every render goes through one queue.
- */
-function renderDiagram(chart: string, isDark: boolean): Promise<string> {
-  const job = renderQueue.then(async () => {
-    const mermaid = await loadMermaid();
-    const theme = isDark ? 'dark' : 'default';
-    if (initializedTheme !== theme) {
-      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme, suppressErrorRendering: true });
-      initializedTheme = theme;
-    }
-    const id = `lumina-mermaid-${++renderCounter}`;
-    try {
-      const { svg } = await mermaid.render(id, chart);
-      return svg;
-    } finally {
-      // Mermaid can leave its temporary container behind when parsing fails
-      document.getElementById(`d${id}`)?.remove();
-    }
-  });
-  renderQueue = job.catch(() => undefined);
-  return job;
+/** What was drawn, and for which chart and theme */
+interface Result {
+  request: string;
+  svg?: string;
+  error?: string;
 }
 
 export const MermaidDiagram: React.FC<{ chart: string; isDark: boolean }> = ({ chart, isDark }) => {
-  const [svg, setSvg] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const request = `${isDark}:${chart}`;
+  const [result, setResult] = useState<Result>({ request: '' });
+  const { svg, error } = result;
+  const isDrawing = Boolean(chart.trim()) && result.request !== request;
 
   useEffect(() => {
     if (!chart.trim()) return;
     let cancelled = false;
     renderDiagram(chart, isDark).then(
       (rendered) => {
-        if (cancelled) return;
-        setSvg(rendered);
-        setError(null);
+        if (!cancelled) setResult({ request, svg: rendered });
       },
       (err) => {
-        if (!cancelled) setError(err?.message || 'Failed to parse Mermaid diagram syntax.');
+        if (!cancelled) setResult({ request, error: err?.message || 'Failed to parse Mermaid diagram syntax.' });
       }
     );
     return () => {
       cancelled = true;
     };
-  }, [chart, isDark]);
+  }, [chart, isDark, request]);
 
   if (error) {
     return (
@@ -72,8 +43,11 @@ export const MermaidDiagram: React.FC<{ chart: string; isDark: boolean }> = ({ c
     );
   }
 
+  if (!svg) return isDrawing ? <div data-preview-loading><DiagramSkeleton /></div> : null;
+
   return (
     <div
+      data-preview-loading={isDrawing || undefined}
       className="mermaid-diagram my-4 p-4 min-h-[3rem] font-sans overflow-x-auto flex justify-center"
       // The previous diagram stays visible until the new render finishes, so editing doesn't flicker
       dangerouslySetInnerHTML={{ __html: svg }}

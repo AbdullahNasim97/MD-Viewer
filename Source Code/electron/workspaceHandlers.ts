@@ -57,6 +57,7 @@ export function registerWorkspaceHandlers() {
     });
     if (canceled || filePaths.length === 0) return null;
 
+    event.sender.send('workspace:reading');
     const folderPath = filePaths[0];
     const folderName = path.basename(folderPath) || folderPath;
     try {

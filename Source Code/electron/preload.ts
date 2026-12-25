@@ -39,6 +39,8 @@ export interface ElectronAPI {
   setTitle: (title: string) => Promise<void>;
   onFileOpenedFromSystem: (callback: (file: OpenedFile) => void) => () => void;
   openDirectoryDialog: () => Promise<OpenDirectoryResult | null>;
+  /** The user chose a folder and it is being read */
+  onFolderReading: (callback: () => void) => () => void;
   // Window controls & External link opener
   minimizeWindow: () => Promise<void>;
   maximizeWindow: () => Promise<void>;
@@ -52,6 +54,11 @@ export interface ElectronAPI {
 const api: ElectronAPI = {
   openFileDialog: () => ipcRenderer.invoke('dialog:openFile'),
   openDirectoryDialog: () => ipcRenderer.invoke('dialog:openDirectory'),
+  onFolderReading: (callback) => {
+    const subscription = () => callback();
+    ipcRenderer.on('workspace:reading', subscription);
+    return () => void ipcRenderer.removeListener('workspace:reading', subscription);
+  },
   readFile: (filePath, options) => ipcRenderer.invoke('file:read', filePath, options),
   readDroppedFile: async (file) => {
     const filePath = webUtils.getPathForFile(file);

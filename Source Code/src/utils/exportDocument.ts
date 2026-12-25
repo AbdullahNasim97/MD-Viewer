@@ -45,4 +45,16 @@ export function cloneForExport(preview: Element, math: 'mathml' | 'tex'): HTMLEl
   return clone;
 }
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export const findPreview = () => document.querySelector('.latex-preview') ?? document.querySelector('.markdown-body');
+
+/** The preview, once its page and diagrams are drawn. Gives up waiting after 10 seconds. */
+export async function previewWhenReady(): Promise<Element | null> {
+  await wait(100); // A change of view or theme shows on the next render
+  for (let tries = 0; tries < 200; tries++) {
+    if (findPreview() && !document.querySelector('[data-preview-loading]')) break;
+    await wait(50);
+  }
+  return findPreview();
+}

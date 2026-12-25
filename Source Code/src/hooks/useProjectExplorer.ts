@@ -4,7 +4,7 @@ import { ProjectNode } from '../types';
 import { isDocumentPath } from '../utils/documentPaths';
 
 export function useProjectExplorer() {
-  const { workspaceProject, openWorkspaceFolder, openFilePath, createNewDocument, notify } = useViewer();
+  const { workspaceProject, isReadingFolder, openWorkspaceFolder, openFilePath, createNewDocument, notify } = useViewer();
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
 
   const toggleFolder = (path: string) => setExpandedFolders((prev) => ({ ...prev, [path]: !prev[path] }));
@@ -15,5 +15,5 @@ export function useProjectExplorer() {
     else notify(`"${node.name}" is not a text document, so it can't be edited here.`);
   };
 
-  return { workspaceProject, openWorkspaceFolder, expandedFolders, toggleFolder, handleFileClick, createNewDocument };
+  return { workspaceProject, isReadingFolder, openWorkspaceFolder, expandedFolders, toggleFolder, handleFileClick, createNewDocument };
 }

@@ -11,6 +11,12 @@ Lumina is a Windows desktop application for reading, editing, annotating and exp
 
 ---
 
+## ⬇️ Download
+
+Get `Lumina-Setup-<version>.exe` from the [latest release](https://github.com/AbdullahNasim97/LuminaMD/releases/latest). It needs 64-bit Windows 10 or later. The installer is not code-signed, so Windows may ask you to confirm: choose **More info**, then **Run anyway**.
+
+---
+
 ## 🚀 Key Highlights
 
 - **Command Palette (`Ctrl+P`)**: Search open tabs, document headings, recent files and every registered command from one box. Also opens with `Ctrl+Shift+P`, `F1` or the search pill in the title bar.

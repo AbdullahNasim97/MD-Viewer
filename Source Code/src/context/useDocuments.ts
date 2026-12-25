@@ -1,14 +1,17 @@
 import { useCallback } from 'react';
 import { useDocumentTabs, useRecentFiles, useUndoRedo } from '../hooks';
+import { fileNameOf } from '../hooks/documentTabs/tabSession';
+import type { RunBusy } from './useBusy';
 
 interface UseDocumentsOptions {
   autoSaveEnabled: boolean;
   setIsHomeOpen: (open: boolean) => void;
   notify: (message: string) => void;
+  runBusy: RunBusy;
 }
 
 /** Open documents together with their undo history and the recent-files list */
-export function useDocuments({ autoSaveEnabled, setIsHomeOpen, notify }: UseDocumentsOptions) {
+export function useDocuments({ autoSaveEnabled, setIsHomeOpen, notify, runBusy }: UseDocumentsOptions) {
   const recent = useRecentFiles();
   const history = useUndoRedo();
   const showEditor = useCallback(() => setIsHomeOpen(false), [setIsHomeOpen]);
@@ -24,7 +27,12 @@ export function useDocuments({ autoSaveEnabled, setIsHomeOpen, notify }: UseDocu
     autoSaveEnabled,
   });
 
-  const { activeTabId, activeDocument, updateActiveContent } = documents;
+  const { activeTabId, activeDocument, updateActiveContent, openFilePath: readAndOpen } = documents;
+  const openFilePath = useCallback(
+    (path: string) => runBusy(`Opening ${fileNameOf(path)}…`, () => readAndOpen(path)),
+    [runBusy, readAndOpen]
+  );
+
   const { undo: stepBack, redo: stepForward } = history;
   const applyHistory = useCallback((content: string) => updateActiveContent(content, false), [updateActiveContent]);
 
@@ -40,6 +48,7 @@ export function useDocuments({ autoSaveEnabled, setIsHomeOpen, notify }: UseDocu
   return {
     ...recent,
     ...documents,
+    openFilePath,
     undo,
     redo,
     canUndo: history.canUndo(activeTabId),

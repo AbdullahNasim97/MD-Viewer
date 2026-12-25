@@ -125,6 +125,12 @@ Source Code/
     └── utils/
 ```
 
+### Loading states
+- **Start:** `index.html` holds a start screen in the saved theme (`public/boot.js`). `main.tsx` loads the app after it has been painted, and the window is shown at that moment.
+- **Placeholders:** `components/common/Skeletons.tsx` stands in for a long document, a diagram or a folder until it is ready.
+- **Longer work:** `runBusy(label, work)` from `useViewer()` shows a message until the work ends. It appears only after a quarter of a second.
+- **Word export:** the conversion runs in its own process (`electron/docxProcess.ts`), so the window keeps responding.
+
 ### LaTeX preview
 `latexParser.parse` runs in steps: `preprocess/` strips comments and expands the document's own macros without moving lines, `parsers/frontMatterParser` reads the title block, then the handlers in `blocks/` turn each block into a node. `components/latex/LatexNode.tsx` maps every node type to a component, and `latex/inline/` turns text inside a block into React elements.
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { ContextMenu, HomePage, ModalHost, Navbar, NoticeToast, WordStatusBar, WorkspaceLayout } from './components';
+import { BusyIndicator } from './components/common/BusyIndicator';
 import { DocumentToolbar } from './components/chrome/DocumentToolbar';
 import { useGlobalKeybindings } from './hooks';
 
@@ -16,6 +17,7 @@ export const App: React.FC = () => {
       <ContextMenu />
       <ModalHost />
       <NoticeToast />
+      <BusyIndicator />
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useComments, useDocumentOutline, useExportSuite, useViewerSettings, useWorkspaceProject } from '../hooks';
 import { isLatexDocument } from '../utils/formatDetector';
+import { useBusy } from './useBusy';
 import { useDocuments } from './useDocuments';
 import { useInsertText } from './useInsertText';
 import { useNotice } from './useNotice';
@@ -12,12 +13,15 @@ export function useViewerState() {
   const panels = usePanels();
   const notices = useNotice();
   const { notify } = notices;
+  const busy = useBusy();
+  const { runBusy } = busy;
   const { showInspectorTab } = panels;
 
   const documents = useDocuments({
     autoSaveEnabled: viewerSettings.settings.autoSave,
     setIsHomeOpen: panels.setIsHomeOpen,
     notify,
+    runBusy,
   });
   const { tabs, activeDocument, openDocument, openFilePath, updateActiveContent } = documents;
 
@@ -29,6 +33,7 @@ export function useViewerState() {
     setViewMode: panels.setViewMode,
     setThemeOverride: viewerSettings.setThemeOverride,
     notify,
+    runBusy,
   });
   const workspace = useWorkspaceProject({ tabs, activeDocument, openDocument, openFilePath, showInspectorTab, notify });
   const outline = useDocumentOutline(activeDocument.content, isLatexDocument(activeDocument));
@@ -37,6 +42,7 @@ export function useViewerState() {
     ...viewerSettings,
     ...panels,
     ...notices,
+    ...busy,
     ...documents,
     ...insertion,
     ...comments,

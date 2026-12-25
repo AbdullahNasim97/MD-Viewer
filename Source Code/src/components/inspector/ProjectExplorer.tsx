@@ -1,12 +1,15 @@
 import React from 'react';
 import { FolderPlus, FilePlus } from 'lucide-react';
 import { useProjectExplorer } from '../../hooks/useProjectExplorer';
+import { TreeSkeleton } from '../common/Skeletons';
 import { ProjectTreeNode } from './ProjectTreeNode';
 import { Button } from '../ui/Button';
 
 export const ProjectExplorer: React.FC = () => {
-  const { workspaceProject, openWorkspaceFolder, expandedFolders, handleFileClick, createNewDocument } =
+  const { workspaceProject, isReadingFolder, openWorkspaceFolder, expandedFolders, handleFileClick, createNewDocument } =
     useProjectExplorer();
+
+  if (isReadingFolder) return <TreeSkeleton />;
 
   if (!workspaceProject || !workspaceProject.tree || workspaceProject.tree.length === 0) {
     return (

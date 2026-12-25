@@ -1,8 +1,9 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import type { SaveResult } from '../../electron/preload';
+import type { RunBusy } from '../context/useBusy';
 import { DocumentTab, ThemeMode, ViewMode } from '../types';
 import { downloadTextFile } from '../utils/downloadFile';
-import { cloneForExport, findPreview, htmlPage } from '../utils/exportDocument';
+import { cloneForExport, htmlPage, previewWhenReady } from '../utils/exportDocument';
 import { replaceDiagrams } from '../utils/svgToPng';
 
 interface UseExportSuiteOptions {
@@ -11,22 +12,18 @@ interface UseExportSuiteOptions {
   setViewMode: (mode: ViewMode) => void;
   setThemeOverride: (theme: ThemeMode | null) => void;
   notify: (message: string) => void;
+  runBusy: RunBusy;
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-export function useExportSuite({ activeDocument, viewMode, setViewMode, setThemeOverride, notify }: UseExportSuiteOptions) {
+export function useExportSuite({ activeDocument, viewMode, setViewMode, setThemeOverride, notify, runBusy }: UseExportSuiteOptions) {
   /** Exports copy the rendered preview, so show it (in light colours) while they run */
-  const withPreview = useCallback(
+  const exportPreview = useCallback(
     async (run: (preview: Element) => Promise<SaveResult | void>) => {
       const needsPreview = viewMode === 'source';
       if (needsPreview) setViewMode('continuous');
       setThemeOverride('light');
       try {
-        await wait(needsPreview ? 400 : 100);
-        // Diagrams are redrawn for the light theme, which takes longer than text
-        if (document.querySelector('.mermaid-diagram')) await wait(1200);
-        const preview = findPreview();
+        const preview = await previewWhenReady();
         if (!preview) {
           notify('There is nothing to export yet.');
           return;
@@ -44,17 +41,28 @@ export function useExportSuite({ activeDocument, viewMode, setViewMode, setTheme
     [viewMode, setViewMode, setThemeOverride, notify]
   );
 
+  const isExporting = useRef(false);
+  const withPreview = useCallback(
+    async (format: string, run: (preview: Element) => Promise<SaveResult | void>) => {
+      if (isExporting.current) return;
+      isExporting.current = true;
+      await runBusy(`Exporting to ${format}…`, () => exportPreview(run));
+      isExporting.current = false;
+    },
+    [runBusy, exportPreview]
+  );
+
   const { name } = activeDocument;
   const baseName = name.replace(/\.[^.]+$/, '') || 'document';
 
   const exportToPdf = useCallback(
-    () => withPreview(async () => (window.electronAPI ? window.electronAPI.exportPdf(name) : window.print())),
+    () => withPreview('PDF', async () => (window.electronAPI ? window.electronAPI.exportPdf(name) : window.print())),
     [withPreview, name]
   );
 
   const exportToHtml = useCallback(
     () =>
-      withPreview(async (preview) => {
+      withPreview('HTML', async (preview) => {
         const htmlContent = htmlPage(baseName, cloneForExport(preview, 'mathml').innerHTML);
         if (window.electronAPI) return window.electronAPI.exportHtml({ htmlContent, defaultName: name });
         downloadTextFile(`${baseName}.html`, htmlContent, 'text/html');
@@ -64,7 +72,7 @@ export function useExportSuite({ activeDocument, viewMode, setViewMode, setTheme
 
   const exportToDocx = useCallback(
     () =>
-      withPreview(async (preview) => {
+      withPreview('Word', async (preview) => {
         const clone = cloneForExport(preview, 'tex');
         await replaceDiagrams(clone);
         const htmlContent = htmlPage(baseName, clone.innerHTML, '');

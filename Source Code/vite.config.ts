@@ -9,8 +9,8 @@ export default defineConfig({
     react(),
     electron([
       {
-        // Main process entry file
-        entry: 'electron/main.ts',
+        // The main process, and the process it starts for Word exports
+        entry: ['electron/main.ts', 'electron/docxProcess.ts'],
         onstart(options) {
           options.startup();
         },

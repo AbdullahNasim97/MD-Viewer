@@ -9,9 +9,42 @@
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https: file:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';"
     />
     <title>Lumina</title>
+    <script src="/boot.js"></script>
+    <style>
+      /* The start screen: the app's outline, shown until its code has loaded. Colours match styles/palette.css. */
+      :root { --boot-bar: #f6f6f4; --boot-page: #fff; --boot-desk: #e7e7e4; --boot-edge: #d6d6d2; }
+      .dark { --boot-bar: #202022; --boot-page: #252527; --boot-desk: #161617; --boot-edge: #3a3a3e; }
+      .theme-sepia { --boot-bar: #f2ead9; --boot-page: #fdf9f0; --boot-desk: #e5dac4; --boot-edge: #d0c1a4; }
+      .boot * { box-sizing: border-box; }
+      .boot { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--boot-bar); }
+      .boot-bar { height: 36px; flex: none; border-bottom: 1px solid var(--boot-edge); -webkit-app-region: drag; }
+      .boot-main { flex: 1; display: flex; min-height: 0; }
+      .boot-side { width: 240px; padding: 48px 16px; border-right: 1px solid var(--boot-edge); }
+      .boot-code { flex: 1 1 0; padding: 48px 56px; background: var(--boot-page); border-right: 1px solid var(--boot-edge); }
+      .boot-desk { flex: 1 1 0; padding: 56px 24px 0; background: var(--boot-desk); }
+      .boot-page { height: 100%; padding: 48px; background: var(--boot-page); }
+      .boot-main i { display: block; height: 12px; margin-bottom: 14px; border-radius: 2px; background: var(--boot-edge); animation: bootPulse 1.4s ease-in-out infinite; }
+      .boot-main i:nth-child(3n) { width: 60%; }
+      .boot-main i:first-child { width: 45%; margin-bottom: 28px; }
+      .boot-foot { height: 24px; flex: none; border-top: 1px solid var(--boot-edge); }
+      @keyframes bootPulse { 50% { opacity: 0.45; } }
+      @media (max-width: 1199px) { .boot-side { display: none; } }
+      @media (prefers-reduced-motion: reduce) { .boot-main i { animation: none; } }
+    </style>
   </head>
-  <body class="bg-neutral-50 dark:bg-[#121417] text-neutral-900 dark:text-neutral-100 overflow-hidden select-text antialiased">
-    <div id="root"></div>
+  <body class="bg-chrome text-ink overflow-hidden select-text antialiased">
+    <div id="root">
+      <div class="boot" role="status" aria-label="Lumina is starting">
+        <div class="boot-bar"></div>
+        <div class="boot-bar"></div>
+        <div class="boot-main">
+          <div class="boot-side"><i></i><i></i><i></i><i></i></div>
+          <div class="boot-code"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="boot-desk"><div class="boot-page"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="boot-foot"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

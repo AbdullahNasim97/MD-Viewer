@@ -21,6 +21,7 @@ export const PageBreak: React.FC<NodeViewProps> = (props) => {
   return (
     <>
       <PageFootnotes doc={props.doc} page={page - 1} />
+      <div className="hidden print:block break-after-page" />
       <div {...sourceProps(props)} className="pagebreak-divider my-8 flex items-center gap-3 text-2xs font-sans text-muted select-none no-print">
         <span className="flex-1 border-t border-dashed border-neutral-300 dark:border-neutral-700" />
         Page {page}

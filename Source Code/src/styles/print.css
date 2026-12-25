@@ -39,6 +39,19 @@
     background: transparent !important;
   }
 
+  /* The app fills the screen and pages have a minimum height; on paper that adds grey areas and blank pages */
+  #root > div {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+  }
+
+  .latex-preview,
+  .rendered-document-sheet {
+    min-height: 0 !important;
+  }
+
   /* Reset all flex/scroll containers so multi-page documents print seamlessly */
   .flex-1,
   div {

@@ -1,6 +1,7 @@
 import { dialog, ipcMain } from 'electron';
 import fs from 'fs';
 import path from 'path';
+import { convertToDocx } from './convertToDocx';
 import { embedImages } from './embedImages';
 import { WINDOW_COLOR, windowOf } from './mainWindow';
 
@@ -34,17 +35,8 @@ async function exportTo(
   }
 }
 
-async function toDocx({ htmlContent, defaultName }: HtmlExport): Promise<Uint8Array> {
-  const module = await import('html-to-docx');
-  const convert = (module as any).default ?? module;
-  const docx = await convert(await embedImages(htmlContent, 'word'), null, {
-    table: { row: { cantSplit: true } },
-    footer: true,
-    pageNumber: true,
-    title: baseName(defaultName),
-  });
-  return Buffer.from(docx);
-}
+const toDocx = async ({ htmlContent, defaultName }: HtmlExport) =>
+  convertToDocx(await embedImages(htmlContent, 'word'), baseName(defaultName));
 
 async function toPdf(win: Electron.BrowserWindow): Promise<Uint8Array> {
   win.setBackgroundColor('#ffffff'); // It would fill the page margins

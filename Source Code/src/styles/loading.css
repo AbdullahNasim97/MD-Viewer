@@ -1,0 +1,25 @@
+/* Placeholders shown while something loads. index.html has its own copy for the time before this file is read. */
+@keyframes skeletonPulse {
+  50% { opacity: 0.45; }
+}
+
+.skeleton {
+  border-radius: 2px;
+  background: rgb(var(--edge));
+  animation: skeletonPulse 1.4s ease-in-out infinite;
+}
+
+/* Quick work finishes before the message would appear, so it does not flash */
+@keyframes appearLate {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.appear-late {
+  opacity: 0;
+  animation: appearLate 0.15s ease-out 0.25s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

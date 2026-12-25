@@ -33,6 +33,7 @@ export function useWorkspaceProject({
   notify,
 }: UseWorkspaceProjectOptions) {
   const [workspaceProject, setWorkspaceProject] = useState<OpenDirectoryResult | null>(null);
+  const [isReadingFolder, setIsReadingFolder] = useState(false);
 
   const downloadProjectZip = useCallback(() => {
     const baseName = workspaceProject?.folderName || activeDocument.name.replace(/\.[^/.]+$/, '') || 'project-source';
@@ -44,7 +45,14 @@ export function useWorkspaceProject({
       notify('Folders can only be opened in the desktop app.');
       return;
     }
-    const folder = await window.electronAPI.openDirectoryDialog();
+    const stopListening = window.electronAPI.onFolderReading(() => {
+      setIsReadingFolder(true);
+      showInspectorTab('explorer');
+    });
+    const folder = await window.electronAPI.openDirectoryDialog().finally(() => {
+      stopListening();
+      setIsReadingFolder(false);
+    });
     if (!folder) return;
     if (folder.error) {
       notify(`Could not open the folder: ${folder.error}`);
@@ -59,5 +67,5 @@ export function useWorkspaceProject({
   // Files opened from Windows Explorer while the app is running or starting
   useEffect(() => window.electronAPI?.onFileOpenedFromSystem(openDocument), [openDocument]);
 
-  return { workspaceProject, openWorkspaceFolder, downloadProjectZip };
+  return { workspaceProject, isReadingFolder, openWorkspaceFolder, downloadProjectZip };
 }

@@ -25,6 +25,7 @@ export function createWindow() {
     minWidth: 850,
     minHeight: 580,
     backgroundColor: WINDOW_COLOR,
+    show: false, // Until the start screen is drawn
     frame: false, // The header draws its own titlebar and window buttons
     titleBarStyle: 'hidden',
     title: 'Lumina',
@@ -39,7 +40,9 @@ export function createWindow() {
   mainWindow = win;
   guardNavigation(win.webContents);
 
+  win.once('ready-to-show', () => win.show());
   win.webContents.on('did-fail-load', (_event, code, description, url) => {
+    win.show();
     console.error('Failed to load the app:', code, description, url);
   });
   win.on('maximize', () => win.webContents.send('window:maximized-change', true));
